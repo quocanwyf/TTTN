@@ -26,7 +26,10 @@ dependencies:
       - annotated-doc==0.0.4
       - annotated-types==0.8.0
       - anyio==4.14.2
-      - bcrypt==5.0.0
+      # bcrypt>=4.1 gỡ bỏ `bcrypt.__about__` mà passlib 1.7.4 (chưa update từ 2020) dùng để
+      # dò version backend -> làm mọi lệnh hash/verify password crash (AttributeError).
+      # Ghim 4.0.1 (bản cuối còn __about__) cho tới khi thay passlib bằng thư viện khác.
+      - bcrypt==4.0.1
       - certifi==2026.7.22
       - cffi==2.1.0
       - charset-normalizer==3.4.9

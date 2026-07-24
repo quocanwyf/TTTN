@@ -1,6 +1,6 @@
 # EXECUTION PLAN — TRACK LIST TỪ ĐẦU ĐẾN DONE
 
-**Phiên bản:** 1.3 (24/07/2026 — Giai đoạn 2 xong: FPS webcam thật 18.2 FPS, ĐẠT mục tiêu ≥15, đưa vào BCĐK2; phát hiện bug DB auth "tttn" cần fix trước khi qua Giai đoạn 3; chốt phương án demo cả live + video dự phòng)
+**Phiên bản:** 1.4 (24/07/2026 — Giai đoạn 3 xong: API auth + admin + users/enrollment/CRUD đầy đủ theo docs 07-RestApi, RBAC 2 role, test end-to-end qua curl; phát hiện + fix bug bcrypt/passlib không tương thích làm crash mọi lệnh hash password)
 **Mục đích:** Checklist theo dõi tiến độ thực hiện. Tick `[x]` khi xong. Mục có nhãn **[BẠN LÀM]** là việc cần thu thập/thực hiện ngoài đời — làm xong thì report lại để tiếp tục.
 **Mốc thời gian:** BCĐK2 nộp **27–28/07** · Kết thúc thực tập **08/08** · Nộp quyển **10–11/08**
 
@@ -45,10 +45,14 @@
 - [x] **Fix bug DB auth (24/07/2026):** lỗi `password authentication failed for user "tttn"` KHÔNG phải do lệch mật khẩu — nguyên nhân là máy có sẵn **PostgreSQL 17 cài native chạy dưới dạng Windows Service** (`postgresql-x64-17`) chiếm cổng 5432 song song với container Docker `tttn_db`, khiến kết nối `localhost:5432` từ host đôi khi rơi vào server native thay vì Docker. Fix: đổi cổng map Docker sang **5433** (`docker-compose.yml` `"5433:5432"`, cập nhật `DATABASE_URL` mặc định trong `backend/app/core/config.py` + `backend/.env.example`) — không đụng tới service Windows. Đã verify: `docker compose up -d` lại container, script load được `0 user` (không còn lỗi auth, 0 vì chưa enroll ai).
 
 ## GIAI ĐOẠN 3 — ENROLLMENT + CRUD (1–2 ngày)
-- [ ] API auth: login/logout/đổi mật khẩu, JWT + bcrypt, RBAC super_admin/staff (FR-14)
-- [ ] API users CRUD + soft-delete/restore (1 transaction user + embeddings) (FR-01, FR-15)
-- [ ] Enrollment: upload/chụp 5–8 ảnh → validate detect → tạo user + embeddings (tối thiểu 5 ảnh hợp lệ)
-- [ ] Reload embedding cache khi enrollment/soft-delete
+- [x] API auth: login/logout/đổi mật khẩu, JWT + bcrypt, RBAC super_admin/staff (FR-14) — `backend/app/routers/auth.py` + `core/deps.py` (get_current_admin, require_roles). forgot/reset-password (qua email) BỎ theo nguyên tắc cắt mục 1, giữ 501.
+- [x] API admins CRUD (chỉ super_admin) — `backend/app/routers/admins.py`: list/create/khóa-mở khóa, chặn tự khóa chính mình.
+- [x] API users CRUD + soft-delete/restore (1 transaction user + embeddings) (FR-01, FR-15) — `backend/app/routers/users.py`. Restore kích hoạt lại cả User lẫn FaceEmbedding liên quan (UC-08), chỉ super_admin.
+- [x] Enrollment: upload/chụp 5–8 ảnh → validate detect → tạo user + embeddings (tối thiểu 5 ảnh hợp lệ) — `backend/app/services/enrollment.py` (evaluate_images dùng chung cho enroll mới + bổ sung ảnh), format lỗi thống nhất `{"error":{code,message,details}}` qua `core/errors.py`.
+- [x] Reload embedding cache khi enrollment/soft-delete/restore/xóa embedding — gọi `embedding_cache.reload(db)` sau mỗi mutation liên quan.
+- [x] **Fix bug bcrypt/passlib (24/07/2026):** `passlib==1.7.4` (không update từ 2020) đọc `bcrypt.__about__.__version__` để dò backend — thuộc tính này bị gỡ khỏi `bcrypt>=4.1`, môi trường đang pin `bcrypt==5.0.0` nên MỌI lệnh hash/verify password đều crash (`AttributeError`). Fix: ghim `bcrypt==4.0.1` (bản cuối còn `__about__`) trong `environment.yml`, đã verify hash/verify chạy được.
+- [x] Seed 1 tài khoản `super_admin` (`superadmin` / `ChangeMe123`, đổi trước khi bảo vệ) — thêm vào `db/init/001_schema.sql` (setup mới) + insert trực tiếp vào container `tttn_db` đang chạy (volume đã init từ trước, không tự áp dụng lại).
+- [x] Test end-to-end qua curl: login (đúng/sai mật khẩu), RBAC 403 (staff gọi API super_admin), tạo admin, enroll user (6 ảnh crop từ ảnh mẫu insightface, verify từng ảnh detect đúng 1 mặt trước khi upload), get/update user, xóa embedding tới còn 1 → chặn LAST_EMBEDDING, soft-delete/restore, đổi mật khẩu, refresh/logout. Dữ liệu test đã dọn sạch khỏi DB + `data/enrollment/` sau khi xong.
 - [ ] UI: login, danh sách user, form enrollment
 
 ## GIAI ĐOẠN 4 — ACCESS LOGIC (2 ngày) — trái tim nghiệp vụ

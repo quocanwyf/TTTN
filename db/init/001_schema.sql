@@ -167,3 +167,6 @@ INSERT INTO system_config (config_key, config_value, description) VALUES
     ('cooldown_minutes', '5', 'Thời gian cooldown giữa 2 sự kiện AccessLog liên tiếp của cùng 1 user'),
     ('unknown_retention_days', '30', 'Số ngày giữ lại UnknownLog trước khi bị retention job xóa'),
     ('unknown_cooldown_seconds', '60', 'Cooldown giữa 2 UnknownLog liên tiếp của cùng 1 camera (BR-12 anti-spam)');
+
+INSERT INTO admin (username, password_hash, email, full_name, role) VALUES
+    ('superadmin', '$2b$12$TXc8JKRyuzta.BenJzyEieSrO0p34oaRUB6igQOCA5kfY1OcutuMW', 'superadmin@tttn.local', 'Super Admin', 'super_admin');
