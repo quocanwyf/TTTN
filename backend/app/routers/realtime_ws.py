@@ -11,11 +11,14 @@ Xác thực: JWT access token qua query param `?token=` (WebSocket không có he
 tiện dụng từ trình duyệt) — cùng cơ chế decode với REST, tái dùng `decode_token`.
 """
 
+import asyncio
+import logging
 from datetime import datetime
 
 import cv2
 import numpy as np
 from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -23,6 +26,7 @@ from app.core.database import get_db
 from app.core.security import decode_token
 from app.models.admin import Admin
 from app.models.camera import Camera
+from app.models.user import User
 from app.services.access_control import (
     FrameAccumulator,
     is_unknown_loggable,
@@ -34,7 +38,13 @@ from app.services.face_pipeline import detect_and_embed
 from app.services.matching import embedding_cache
 from app.services.ws_manager import dashboard_manager
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(tags=["Realtime WebSocket"])
+
+# AC#8 — nếu không nhận được frame nào trong khoảng này, coi camera là mất kết nối
+# (client vẫn có thể gửi lại sau đó, kết nối WS không bị đóng, chỉ đổi trạng thái).
+FRAME_IDLE_TIMEOUT_SECONDS = 10.0
 
 
 def _authenticate(token: str | None, db: Session) -> Admin | None:
@@ -106,9 +116,43 @@ async def ws_recognition(
     db.commit()
 
     accumulator = FrameAccumulator()
+    db_healthy = True
+
+    async def mark_db_status(healthy: bool) -> None:
+        """Chỉ broadcast khi trạng thái THAY ĐỔI (tránh spam mỗi frame lúc DB down kéo dài)."""
+        nonlocal db_healthy
+        if healthy == db_healthy:
+            return
+        db_healthy = healthy
+        db.rollback()
+        await dashboard_manager.broadcast(
+            {"type": "db_status", "healthy": healthy, "camera_id": camera_id}
+        )
+
+    async def mark_camera_status(new_status: str) -> None:
+        if camera.status == new_status:
+            return
+        camera.status = new_status
+        try:
+            db.commit()
+        except OperationalError:
+            db.rollback()
+        await dashboard_manager.broadcast(
+            {"type": "camera_status", "camera_id": camera_id, "status": new_status}
+        )
+
     try:
         while True:
-            raw = await websocket.receive_bytes()
+            try:
+                raw = await asyncio.wait_for(websocket.receive_bytes(), timeout=FRAME_IDLE_TIMEOUT_SECONDS)
+            except asyncio.TimeoutError:
+                # AC#8 — mất kết nối webcam: không đóng WS (client có thể tự retry/backoff
+                # phía trình duyệt), chỉ phản ánh trạng thái lỗi cho Dashboard biết.
+                await mark_camera_status("ERROR")
+                continue
+
+            await mark_camera_status("ONLINE")
+
             frame = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
             if frame is None:
                 await websocket.send_json({"event": "invalid_frame"})
@@ -121,7 +165,11 @@ async def ws_recognition(
             if not faces:
                 accumulator.observe(None)
                 await websocket.send_json({"event": "no_face"})
-                db.commit()
+                try:
+                    db.commit()
+                    await mark_db_status(True)
+                except OperationalError:
+                    await mark_db_status(False)
                 continue
 
             # Đơn giản hóa theo phạm vi đồ án: pipeline theo dõi 1 track/camera
@@ -129,52 +177,74 @@ async def ws_recognition(
             # nếu frame vô tình chứa nhiều mặt.
             face = max(faces, key=lambda f: f.det_score)
             match = embedding_cache.match(face.embedding)
+            bbox = [round(v, 1) for v in face.bbox]
 
             if match is None:
                 accumulator.observe(None)
-                await websocket.send_json({"event": "unknown", "det_score": face.det_score})
+                await websocket.send_json({"event": "unknown", "det_score": face.det_score, "bbox": bbox})
 
-                if is_unknown_loggable(db, camera_id, now):
-                    image_path = save_unknown_crop(settings.media_root, frame, face.bbox)
-                    unknown = log_unknown(db, camera_id, image_path, None, now)
-                    await dashboard_manager.broadcast(
-                        {
-                            "type": "unknown",
-                            "unknown_log_id": unknown.unknown_log_id,
-                            "image_path": unknown.image_path,
-                            "captured_at": unknown.captured_at.isoformat(),
-                            "camera_id": camera_id,
-                        }
-                    )
-                db.commit()
+                try:
+                    if is_unknown_loggable(db, camera_id, now):
+                        image_path = save_unknown_crop(settings.media_root, frame, face.bbox)
+                        unknown = log_unknown(db, camera_id, image_path, None, now)
+                        await dashboard_manager.broadcast(
+                            {
+                                "type": "unknown",
+                                "unknown_log_id": unknown.unknown_log_id,
+                                "image_path": unknown.image_path,
+                                "captured_at": unknown.captured_at.isoformat(),
+                                "camera_id": camera_id,
+                            }
+                        )
+                    db.commit()
+                    await mark_db_status(True)
+                except OperationalError:
+                    await mark_db_status(False)
                 continue
 
             confirmed = accumulator.observe(match.user_id)
+            full_name = None
+            try:
+                user = db.get(User, match.user_id)
+                full_name = user.full_name if user is not None else None
+                await mark_db_status(True)
+            except OperationalError:
+                await mark_db_status(False)
+
             await websocket.send_json(
                 {
                     "event": "match",
                     "user_id": match.user_id,
+                    "full_name": full_name,
                     "similarity": match.similarity,
                     "confirmed": confirmed,
+                    "bbox": bbox,
                 }
             )
 
             if confirmed:
-                log = try_record_access_event(db, match.user_id, camera_id, now)
-                if log is not None:
-                    await dashboard_manager.broadcast(
-                        {
-                            "type": "access",
-                            "access_log_id": log.access_log_id,
-                            "user_id": log.user_id,
-                            "direction": log.direction,
-                            "event_time": log.event_time.isoformat(),
-                            "camera_id": camera_id,
-                        }
-                    )
-            db.commit()
+                try:
+                    log = try_record_access_event(db, match.user_id, camera_id, now)
+                    await mark_db_status(True)
+                    if log is not None:
+                        await dashboard_manager.broadcast(
+                            {
+                                "type": "access",
+                                "access_log_id": log.access_log_id,
+                                "user_id": log.user_id,
+                                "full_name": full_name,
+                                "direction": log.direction,
+                                "event_time": log.event_time.isoformat(),
+                                "camera_id": camera_id,
+                            }
+                        )
+                except OperationalError:
+                    await mark_db_status(False)
     except WebSocketDisconnect:
         pass
     finally:
-        camera.status = "OFFLINE"
-        db.commit()
+        try:
+            camera.status = "OFFLINE"
+            db.commit()
+        except OperationalError:
+            db.rollback()

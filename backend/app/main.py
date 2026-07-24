@@ -1,10 +1,14 @@
+import asyncio
+import logging
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
+from app.core.database import SessionLocal
 from app.core.errors import register_error_handlers
 from app.routers import (
     access_logs,
@@ -19,11 +23,46 @@ from app.routers import (
     unknown_logs,
     users,
 )
+from app.services.matching import embedding_cache
+from app.services.retention import run_retention_loop
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Fail-fast (AC#8, docs/01-Requirement.md): tải model + embedding cache NGAY khi
+    khởi động, không đợi đến request/kết nối WS đầu tiên — nếu model load lỗi (thiếu
+    checkpoint/sai đường dẫn), server phải sập kèm log rõ ràng thay vì chạy ở trạng thái
+    model rỗng."""
+    from app.services.face_pipeline import get_face_app
+
+    try:
+        get_face_app()
+    except Exception:
+        logger.critical("Model load fail — dừng khởi động server (fail-fast, xem AC#8)", exc_info=True)
+        raise
+
+    db = SessionLocal()
+    try:
+        embedding_cache.reload(db)
+    except Exception:
+        logger.exception("Không load được embedding cache lúc khởi động (DB có thể chưa sẵn sàng) — sẽ thử lại khi có kết nối WS đầu tiên")
+    finally:
+        db.close()
+
+    retention_task = asyncio.create_task(run_retention_loop(SessionLocal))
+    try:
+        yield
+    finally:
+        retention_task.cancel()
+
 
 app = FastAPI(
     title="Hệ thống điểm danh & kiểm soát ra vào bằng nhận dạng khuôn mặt",
     version="0.1.0",
     description="API backend — xem docs/07-RestApi.md cho đặc tả đầy đủ.",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -55,5 +94,24 @@ app.mount("/media", StaticFiles(directory=settings.media_root), name="media")
 
 @app.get("/health", tags=["Health"])
 def health_check():
-    """Smoke test Giai đoạn 1: xác nhận service sống (chưa kiểm tra kết nối DB)."""
-    return {"status": "ok"}
+    """Giai đoạn 5 — mở rộng smoke test Giai đoạn 1 để phản ánh AC#8 (DB down phải
+    trả lỗi có kiểm soát): kiểm tra kết nối DB thật thay vì chỉ trả "ok" cố định."""
+    from sqlalchemy import text
+
+    from app.core.database import SessionLocal
+
+    db_status = "ok"
+    db = SessionLocal()
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception:
+        logger.warning("Health check: DB không phản hồi", exc_info=True)
+        db_status = "down"
+    finally:
+        db.close()
+
+    return {
+        "status": "ok" if db_status == "ok" else "degraded",
+        "database": db_status,
+        "model_loaded": True,
+    }

@@ -1,6 +1,6 @@
 # EXECUTION PLAN — TRACK LIST TỪ ĐẦU ĐẾN DONE
 
-**Phiên bản:** 1.5 (24/07/2026 — Giai đoạn 4 xong: 3 guard chống nhiễu + AccessLog/UnknownLog + WebSocket realtime, test qua pytest (guard thuần) + script E2E trên Postgres/WS thật; phát hiện + fix gap chưa từng seed bảng `camera`)
+**Phiên bản:** 1.6 (24/07/2026 — Giai đoạn 5 xong: Dashboard realtime monitor (camera capture ở trình duyệt) + AccessLog/UnknownLog/Camera UI + thống kê biểu đồ + retention job + error handling 3 tình huống hạ tầng AC#8)
 **Mục đích:** Checklist theo dõi tiến độ thực hiện. Tick `[x]` khi xong. Mục có nhãn **[BẠN LÀM]** là việc cần thu thập/thực hiện ngoài đời — làm xong thì report lại để tiếp tục.
 **Mốc thời gian:** BCĐK2 nộp **27–28/07** · Kết thúc thực tập **08/08** · Nộp quyển **10–11/08**
 
@@ -65,11 +65,14 @@
 - [x] **Gap phát hiện khi test:** DB chưa từng seed bảng `camera` (0 row) — không API nào tạo camera (ngoài phạm vi CRUD theo docs/07-RestApi.md mục 6) nên phải seed. Thêm 1 row `Webcam Laptop` / `connection_string='0'` (khớp quy ước `cv2.VideoCapture(0)` đã dùng ở `notebooks/01_webcam_pipeline_demo.py`) vào `db/init/001_schema.sql` + áp dụng trực tiếp vào container đang chạy.
 
 ## GIAI ĐOẠN 5 — DASHBOARD (1–2 ngày)
-- [ ] Màn hình monitor realtime (video + sự kiện WebSocket)
-- [ ] Lịch sử AccessLog (lọc theo user/ngày), current-status IN/OUT, UnknownLog viewer
-- [ ] Thống kê cơ bản + biểu đồ
-- [ ] Retention job xóa Unknown > 30 ngày (scheduler)
-- [ ] Error handling 3 tình huống: mất webcam / DB down / model load fail (AC#8)
+- [x] **Quyết định kiến trúc:** camera capture chạy NGAY TẠI trình duyệt (`getUserMedia` + canvas → JPEG → gửi qua `/ws/recognition/{camera_id}`), không dựng script camera-worker riêng — hợp lý vì đồ án chỉ demo trên đúng laptop đang chạy backend, và endpoint WS Giai đoạn 4 vốn đã trung lập với danh tính client gửi frame. `frontend/src/pages/DashboardPage.tsx`: video hiển thị trực tiếp webcam cục bộ + canvas overlay vẽ bbox/tên từ response WS, đồng thời lắng nghe `/ws/dashboard/events` để có feed access/unknown/camera_status/db_status realtime.
+- [x] Lịch sử AccessLog (lọc user/ngày/chiều, phân trang) + current-status IN/OUT (tra theo user) + UnknownLog viewer (gallery, duyệt/xóa) — `pages/AccessLogsPage.tsx`, `pages/UnknownLogsPage.tsx`, `pages/CamerasPage.tsx` + `api/{accessLogs,unknownLogs,cameras}.ts`. Kèm luôn UI cho FR-16 (hiệu chỉnh AccessLog thủ công, chỉ super_admin) vốn mới chỉ có API ở Giai đoạn 4.
+- [x] Thống kê cơ bản + biểu đồ — `components/charts/AccessBarChart.tsx`: cột nhóm IN/OUT theo ngày, tự vẽ bằng SVG (không thêm dependency chart lib) theo skill dataviz nội bộ (màu categorical slot 1/2 đã validate CVD, legend, tooltip hover, gridline mờ).
+- [x] Retention job xóa UnknownLog > 30 ngày — `backend/app/services/retention.py` (`purge_old_unknown_logs` + vòng lặp asyncio nền khởi động cùng lifespan FastAPI, check mỗi 6h, không cần thêm APScheduler chỉ cho 1 job/ngày).
+- [x] Error handling 3 tình huống hạ tầng (AC#8):
+  - **Mất webcam:** browser-side (`getUserMedia` lỗi NotFound/NotAllowed/NotReadable → thông báo rõ nguyên nhân; track `ended` → tự thử kết nối lại mỗi 2s); WS `/ws/recognition` cũng tự phát hiện im lặng > 10s (`FRAME_IDLE_TIMEOUT_SECONDS`) → đổi `Camera.status = ERROR` + broadcast Dashboard, không đóng kết nối.
+  - **DB down:** `core/database.py` thêm `connect_args={"connect_timeout": 3}` (tránh treo hàng chục giây theo timeout TCP mặc định của mạng ảo Docker Desktop/Windows) + handler `OperationalError → 503 DATABASE_UNAVAILABLE` (`core/errors.py`) cho toàn bộ REST API; `/health` trả `{"status":"degraded","database":"down"}`; WS `/ws/recognition` khi DB lỗi giữa chừng vẫn tiếp tục nhận diện (không ghi log được thì bỏ qua, không crash kết nối) + broadcast `db_status` cho Dashboard. Đã test thật bằng cách `docker stop/start tttn_db` giữa phiên chạy.
+  - **Model load fail:** chuyển từ lazy-load (`lru_cache` gọi lần đầu khi có request) sang eager-load trong FastAPI `lifespan` — lỗi load model log `critical` + re-raise để server dừng khởi động luôn (fail-fast), không chạy ở trạng thái model rỗng.
 
 ## GIAI ĐOẠN 6 — THỰC NGHIỆM (2–3 ngày) ← cần dữ liệu mục A xong
 - [ ] Enroll toàn bộ 10–15 người từ `data/enrollment/`
