@@ -1,6 +1,7 @@
 import { ConfigProvider } from "antd";
 import viVN from "antd/locale/vi_VN";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import RequireAuth from "./components/RequireAuth";
 import AppLayout from "./layouts/AppLayout";
 import AccessLogsPage from "./pages/AccessLogsPage";
 import CamerasPage from "./pages/CamerasPage";
@@ -17,14 +18,16 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          <Route element={<AppLayout />}>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/users" element={<UsersPage />} />
-            <Route path="/access-logs" element={<AccessLogsPage />} />
-            <Route path="/unknown-logs" element={<UnknownLogsPage />} />
-            <Route path="/cameras" element={<CamerasPage />} />
-            <Route path="/evaluations" element={<EvaluationsPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
+          <Route element={<RequireAuth />}>
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/users" element={<UsersPage />} />
+              <Route path="/access-logs" element={<AccessLogsPage />} />
+              <Route path="/unknown-logs" element={<UnknownLogsPage />} />
+              <Route path="/cameras" element={<CamerasPage />} />
+              <Route path="/evaluations" element={<EvaluationsPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+            </Route>
           </Route>
         </Routes>
       </BrowserRouter>

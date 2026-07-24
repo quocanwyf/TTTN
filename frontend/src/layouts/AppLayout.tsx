@@ -3,13 +3,16 @@ import {
   DashboardOutlined,
   ExperimentOutlined,
   IdcardOutlined,
+  LogoutOutlined,
   SettingOutlined,
   TeamOutlined,
   WarningOutlined,
 } from "@ant-design/icons";
-import { Layout, Menu } from "antd";
+import { Button, Layout, Menu, Space, Typography } from "antd";
 import { useMemo } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { logout as logoutApi } from "../api/auth";
+import { useAuthStore } from "../store/authStore";
 
 const { Header, Sider, Content } = Layout;
 
@@ -25,10 +28,26 @@ const menuItems = [
 
 export default function AppLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const admin = useAuthStore((s) => s.admin);
+  const refreshToken = useAuthStore((s) => s.refreshToken);
+  const clear = useAuthStore((s) => s.clear);
+
   const selectedKey = useMemo(() => {
     const match = menuItems.find((item) => item.key !== "/" && location.pathname.startsWith(item.key));
     return match ? match.key : "/";
   }, [location.pathname]);
+
+  async function handleLogout() {
+    try {
+      if (refreshToken) await logoutApi(refreshToken);
+    } catch {
+      // best-effort — dù API lỗi vẫn xóa session phía client
+    } finally {
+      clear();
+      navigate("/login", { replace: true });
+    }
+  }
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
@@ -39,8 +58,16 @@ export default function AppLayout() {
         <Menu theme="dark" mode="inline" selectedKeys={[selectedKey]} items={menuItems} />
       </Sider>
       <Layout>
-        <Header style={{ background: "#fff", padding: "0 16px" }}>
-          Hệ thống điểm danh & kiểm soát ra vào bằng nhận dạng khuôn mặt
+        <Header style={{ background: "#fff", padding: "0 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <span>Hệ thống điểm danh & kiểm soát ra vào bằng nhận dạng khuôn mặt</span>
+          <Space>
+            <Typography.Text>
+              {admin?.full_name} ({admin?.role === "super_admin" ? "Super Admin" : "Staff"})
+            </Typography.Text>
+            <Button icon={<LogoutOutlined />} onClick={handleLogout}>
+              Đăng xuất
+            </Button>
+          </Space>
         </Header>
         <Content style={{ margin: 16 }}>
           <Outlet />
