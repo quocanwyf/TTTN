@@ -1,0 +1,22 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: tttn_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tttn
+      POSTGRES_USER: tttn
+      POSTGRES_PASSWORD: tttn_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - tttn_pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tttn -d tttn"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  tttn_pgdata:

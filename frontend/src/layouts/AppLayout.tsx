@@ -1,0 +1,51 @@
+import {
+  CameraOutlined,
+  DashboardOutlined,
+  ExperimentOutlined,
+  IdcardOutlined,
+  SettingOutlined,
+  TeamOutlined,
+  WarningOutlined,
+} from "@ant-design/icons";
+import { Layout, Menu } from "antd";
+import { useMemo } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
+
+const { Header, Sider, Content } = Layout;
+
+const menuItems = [
+  { key: "/", icon: <DashboardOutlined />, label: <Link to="/">Dashboard</Link> },
+  { key: "/users", icon: <TeamOutlined />, label: <Link to="/users">Người dùng</Link> },
+  { key: "/access-logs", icon: <IdcardOutlined />, label: <Link to="/access-logs">Lịch sử ra/vào</Link> },
+  { key: "/unknown-logs", icon: <WarningOutlined />, label: <Link to="/unknown-logs">Unknown Log</Link> },
+  { key: "/cameras", icon: <CameraOutlined />, label: <Link to="/cameras">Camera</Link> },
+  { key: "/evaluations", icon: <ExperimentOutlined />, label: <Link to="/evaluations">Đánh giá & Benchmark</Link> },
+  { key: "/settings", icon: <SettingOutlined />, label: <Link to="/settings">Cấu hình hệ thống</Link> },
+];
+
+export default function AppLayout() {
+  const location = useLocation();
+  const selectedKey = useMemo(() => {
+    const match = menuItems.find((item) => item.key !== "/" && location.pathname.startsWith(item.key));
+    return match ? match.key : "/";
+  }, [location.pathname]);
+
+  return (
+    <Layout style={{ minHeight: "100vh" }}>
+      <Sider breakpoint="lg" collapsedWidth="0">
+        <div style={{ color: "#fff", textAlign: "center", padding: 16, fontWeight: 600 }}>
+          TTTN Access Control
+        </div>
+        <Menu theme="dark" mode="inline" selectedKeys={[selectedKey]} items={menuItems} />
+      </Sider>
+      <Layout>
+        <Header style={{ background: "#fff", padding: "0 16px" }}>
+          Hệ thống điểm danh & kiểm soát ra vào bằng nhận dạng khuôn mặt
+        </Header>
+        <Content style={{ margin: 16 }}>
+          <Outlet />
+        </Content>
+      </Layout>
+    </Layout>
+  );
+}

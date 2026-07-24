@@ -1,6 +1,6 @@
 # EXECUTION PLAN — TRACK LIST TỪ ĐẦU ĐẾN DONE
 
-**Phiên bản:** 1.0 (24/07/2026)
+**Phiên bản:** 1.1 (24/07/2026 — hoàn thành Giai đoạn 1 Setup: repo skeleton, conda env + CUDA verified, Docker Postgres+pgvector, FastAPI/React skeleton, model pretrained smoke test)
 **Mục đích:** Checklist theo dõi tiến độ thực hiện. Tick `[x]` khi xong. Mục có nhãn **[BẠN LÀM]** là việc cần thu thập/thực hiện ngoài đời — làm xong thì report lại để tiếp tục.
 **Mốc thời gian:** BCĐK2 nộp **27–28/07** · Kết thúc thực tập **08/08** · Nộp quyển **10–11/08**
 
@@ -29,11 +29,11 @@
 ---
 
 ## GIAI ĐOẠN 1 — SETUP (0.5–1 ngày)
-- [ ] Cấu trúc repo: `backend/`, `frontend/`, `notebooks/`, `models/`, `docs/`, `data/` (gitignore ảnh + checkpoint)
-- [ ] Conda env `tttn` (Python 3.10): torch CUDA, insightface, onnxruntime-gpu, opencv, fastapi, uvicorn, sqlalchemy, psycopg, passlib, python-jose → xuất `environment.yml` (pin version)
-- [ ] PostgreSQL + pgvector qua Docker (`pgvector/pgvector:pg16`) + script tạo schema theo docs 06-Database
-- [ ] Skeleton FastAPI (cấu trúc router theo 07-RestApi) + Vite React + Ant Design
-- [ ] Tải model pretrained: SCRFD + ArcFace (insightface buffalo_l), YOLOv11n-face, FaceNet → `models/`, chạy thử 1 ảnh
+- [x] Cấu trúc repo: `backend/`, `frontend/`, `notebooks/`, `models/`, `docs/`, `data/` (gitignore ảnh + checkpoint)
+- [x] Conda env `tttn` (Python 3.10): torch CUDA (2.6.0+cu124, xác nhận nhận RTX 3050), insightface, onnxruntime-gpu, opencv, fastapi, uvicorn, sqlalchemy, psycopg, passlib, python-jose → xuất `environment.yml` (pin version)
+- [x] PostgreSQL + pgvector qua Docker (`pgvector/pgvector:pg16`) + script tạo schema theo docs 06-Database (10 bảng, đã seed SystemConfig)
+- [x] Skeleton FastAPI (cấu trúc router theo 07-RestApi, endpoint thật cho GET /cameras + /system-configs làm smoke test) + Vite React + Ant Design (layout + routing 8 trang placeholder)
+- [x] Tải model pretrained: SCRFD + ArcFace (insightface buffalo_l), YOLOv11n-face, FaceNet → `models/`, chạy thử 1 ảnh — thành công (onnxruntime tạm chạy CPU do thiếu cuDNN, cần xử lý ở Giai đoạn 2 nếu ảnh hưởng FPS)
 - [ ] Push commit đầu tiên lên GitHub
 
 ## GIAI ĐOẠN 2 — PIPELINE CORE (1–2 ngày) ⚠️ rủi ro số 1, làm sớm

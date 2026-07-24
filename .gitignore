@@ -1,8 +1,9 @@
 # Data & models (không push ảnh sinh trắc học / checkpoint nặng)
-data/
-models/
+/data/
+/models/
 *.pth
 *.onnx
+*.pt
 
 # Python
 __pycache__/
