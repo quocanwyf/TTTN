@@ -1,6 +1,6 @@
 # EXECUTION PLAN — TRACK LIST TỪ ĐẦU ĐẾN DONE
 
-**Phiên bản:** 1.1 (24/07/2026 — hoàn thành Giai đoạn 1 Setup: repo skeleton, conda env + CUDA verified, Docker Postgres+pgvector, FastAPI/React skeleton, model pretrained smoke test)
+**Phiên bản:** 1.3 (24/07/2026 — Giai đoạn 2 xong: FPS webcam thật 18.2 FPS, ĐẠT mục tiêu ≥15, đưa vào BCĐK2; phát hiện bug DB auth "tttn" cần fix trước khi qua Giai đoạn 3; chốt phương án demo cả live + video dự phòng)
 **Mục đích:** Checklist theo dõi tiến độ thực hiện. Tick `[x]` khi xong. Mục có nhãn **[BẠN LÀM]** là việc cần thu thập/thực hiện ngoài đời — làm xong thì report lại để tiếp tục.
 **Mốc thời gian:** BCĐK2 nộp **27–28/07** · Kết thúc thực tập **08/08** · Nộp quyển **10–11/08**
 
@@ -19,7 +19,7 @@
 ### B. Máy & môi trường demo
 - [x] Máy dev/demo: laptop này (Ryzen 5 5600H, RTX 3050, 15GB RAM, webcam tích hợp) — ĐỦ, chạy local hoàn toàn, không cần Colab/Kaggle.
 - [ ] **[BẠN LÀM]** Xác nhận buổi bảo vệ dùng máy này demo trực tiếp (nếu phải dùng máy khác/máy chiếu → báo sớm để tính phương án).
-- [ ] **[BẠN LÀM]** Hỏi GVHD: demo live bằng webcam tại chỗ hay quay video demo dự phòng? (nên chuẩn bị cả 2)
+- [x] Đã quyết định (24/07/2026, không cần hỏi GVHD): chuẩn bị **cả 2** — demo live webcam làm chính, quay video dự phòng làm nền. Cách làm gộp 1 công: `notebooks/01_webcam_pipeline_demo.py` (Giai đoạn 2) chính là kịch bản demo — chạy trực tiếp trước hội đồng (live), đồng thời quay màn hình lại 1 lần lúc test là có ngay video dự phòng, không cần dựng riêng. Video dự phòng "chính thức" (dài hơn, mượt hơn) sẽ quay lại ở Giai đoạn 7 lúc chạy thử end-to-end ≥ 30 phút.
 
 ### C. Hành chính / báo cáo
 - [ ] **[BẠN LÀM]** BCĐK2 (27–28/07): điền tiến độ thực tế — sẽ có số liệu FPS + demo pipeline từ Giai đoạn 1–2 để ghi vào.
@@ -34,13 +34,15 @@
 - [x] PostgreSQL + pgvector qua Docker (`pgvector/pgvector:pg16`) + script tạo schema theo docs 06-Database (10 bảng, đã seed SystemConfig)
 - [x] Skeleton FastAPI (cấu trúc router theo 07-RestApi, endpoint thật cho GET /cameras + /system-configs làm smoke test) + Vite React + Ant Design (layout + routing 8 trang placeholder)
 - [x] Tải model pretrained: SCRFD + ArcFace (insightface buffalo_l), YOLOv11n-face, FaceNet → `models/`, chạy thử 1 ảnh — thành công (onnxruntime tạm chạy CPU do thiếu cuDNN, cần xử lý ở Giai đoạn 2 nếu ảnh hưởng FPS)
-- [ ] Push commit đầu tiên lên GitHub
+- [x] Push commit đầu tiên lên GitHub
 
 ## GIAI ĐOẠN 2 — PIPELINE CORE (1–2 ngày) ⚠️ rủi ro số 1, làm sớm
-- [ ] Webcam capture → SCRFD detect → align (5 landmark) → ArcFace embed
-- [ ] Matching max-similarity per user trên embedding cache in-memory
-- [ ] **Đo FPS thực tế trên RTX 3050** — mục tiêu ≥ 15 (kết quả này đưa vào BCĐK2)
-- [ ] Nếu FPS < 15: chuyển ONNX runtime GPU / giảm resolution / skip frame
+- [x] Webcam capture → SCRFD detect → align (5 landmark) → ArcFace embed — `backend/app/services/face_pipeline.py` (dùng `insightface.FaceAnalysis`, giới hạn `allowed_modules=["detection","recognition"]` để bớt tải genderage/landmark 2D-3D không dùng tới) + script cầm tay `notebooks/01_webcam_pipeline_demo.py` (webcam realtime, vẽ bbox/FPS, cũng dùng làm demo/quay video)
+- [x] Matching max-similarity per user trên embedding cache in-memory — `backend/app/services/matching.py` (`EmbeddingCache`, threshold đọc từ `SystemConfig.matching_threshold`) + `POST /recognition/test` để test ảnh tĩnh qua pipeline đầy đủ
+- [x] **Sửa lỗi CUDA EP không load được** (đã ghi chú từ Giai đoạn 1: onnxruntime chạy CPU do "thiếu cuDNN"): nguyên nhân thật là cài **song song** `onnxruntime` (CPU) + `onnxruntime-gpu` — 2 gói ghi đè lẫn file trong cùng thư mục site-packages, khiến `CUDAExecutionProvider` load lỗi `WinError 1114` dù cudart/cuDNN (đi kèm sẵn trong `torch`) đều đủ. Fix: gỡ cả 2, cài lại **chỉ** `onnxruntime-gpu` (đã cập nhật `environment.yml`) + thêm `torch/lib` vào DLL search path (`os.add_dll_directory`, xem `face_pipeline.py`). Xác nhận lại bằng `nvidia-smi` (driver 596.08, RTX 3050 4GB nhận đủ).
+- [x] **Đo FPS thực tế trên RTX 3050 (đo bằng script)** — test ảnh 1280x886 có 6 mặt: CPU 1.5 FPS → sau khi bật GPU thành công **10.1 FPS** (đã tính cả 6 mặt cùng lúc; demo thật chỉ 1 người trong khung nên detect (chi phí chính, gần như không đổi theo số mặt) sẽ cho FPS cao hơn nhiều).
+- [x] **Đo FPS webcam thật (24/07/2026)** — `python notebooks/01_webcam_pipeline_demo.py --duration 20`, 213 frame / 20.5s: **trung bình 18.2 FPS** (54.9ms/frame), min/max 25.6ms/5462.4ms (đỉnh 5.4s là lúc load model, không phải steady-state). **Mục tiêu ≥ 15 FPS: ĐẠT** → số liệu chính thức đưa vào BCĐK2. Det_size 640×640 giữ nguyên, không cần giảm.
+- [x] **Fix bug DB auth (24/07/2026):** lỗi `password authentication failed for user "tttn"` KHÔNG phải do lệch mật khẩu — nguyên nhân là máy có sẵn **PostgreSQL 17 cài native chạy dưới dạng Windows Service** (`postgresql-x64-17`) chiếm cổng 5432 song song với container Docker `tttn_db`, khiến kết nối `localhost:5432` từ host đôi khi rơi vào server native thay vì Docker. Fix: đổi cổng map Docker sang **5433** (`docker-compose.yml` `"5433:5432"`, cập nhật `DATABASE_URL` mặc định trong `backend/app/core/config.py` + `backend/.env.example`) — không đụng tới service Windows. Đã verify: `docker compose up -d` lại container, script load được `0 user` (không còn lỗi auth, 0 vì chưa enroll ai).
 
 ## GIAI ĐOẠN 3 — ENROLLMENT + CRUD (1–2 ngày)
 - [ ] API auth: login/logout/đổi mật khẩu, JWT + bcrypt, RBAC super_admin/staff (FR-14)

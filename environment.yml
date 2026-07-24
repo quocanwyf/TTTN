@@ -66,7 +66,9 @@ dependencies:
       - numpy==2.2.6
       - nvidia-ml-py==13.610.43
       - onnx==1.22.0
-      - onnxruntime==1.23.2
+      # KHÔNG cài thêm `onnxruntime` (bản CPU) chung với `onnxruntime-gpu` — cả 2 ghi đè
+      # cùng thư mục site-packages/onnxruntime, gây lẫn file giữa 2 bản build và làm
+      # CUDAExecutionProvider load lỗi (WinError 1114) dù cudart/cudnn đều có đủ.
       - onnxruntime-gpu==1.23.2
       - opencv-python==5.0.0.93
       - passlib==1.7.4

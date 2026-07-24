@@ -1,17 +1,44 @@
 """Nhóm 9 — Recognition Pipeline hỗ trợ (docs/07-RestApi.md mục 9).
 
 Luồng camera realtime chính dùng WebSocket (/ws/recognition/{camera_id}), không phải REST —
-xem docs/07-RestApi.md phần "ĐỀ XUẤT API NÊN DÙNG WEBSOCKET". Endpoint dưới đây chỉ phục vụ
-test/debug ảnh tĩnh qua pipeline, triển khai ở Giai đoạn 2 (Pipeline core).
+xem docs/07-RestApi.md phần "ĐỀ XUẤT API NÊN DÙNG WEBSOCKET" (triển khai ở Giai đoạn 4).
+Endpoint dưới đây chỉ phục vụ test/debug ảnh tĩnh qua pipeline detect+align+embed+match,
+triển khai ở Giai đoạn 2 (Pipeline core).
 """
 
-from fastapi import APIRouter, HTTPException, status
+import cv2
+import numpy as np
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.services.face_pipeline import detect_and_embed
+from app.services.matching import embedding_cache
 
 router = APIRouter(prefix="/recognition", tags=["Recognition Pipeline"])
 
-_NOT_IMPLEMENTED = "Chưa triển khai — xem docs/08-ExecutionPlan.md Giai đoạn 2"
-
 
 @router.post("/test")
-def test_recognition():
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, _NOT_IMPLEMENTED)
+async def test_recognition(file: UploadFile = File(...), db: Session = Depends(get_db)):
+    """Upload 1 ảnh tĩnh -> chạy detect + align + embed + match — phục vụ demo/debug,
+    KHÔNG dùng cho luồng camera thời gian thực (luồng đó dùng WebSocket)."""
+    raw = await file.read()
+    frame = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if frame is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Không đọc được ảnh, kiểm tra định dạng file")
+
+    if embedding_cache.is_empty():
+        embedding_cache.reload(db)
+
+    faces = detect_and_embed(frame)
+    results = []
+    for face in faces:
+        match = embedding_cache.match(face.embedding)
+        results.append(
+            {
+                "bbox": face.bbox,
+                "det_score": face.det_score,
+                "match": {"user_id": match.user_id, "similarity": match.similarity} if match else None,
+            }
+        )
+    return {"num_faces": len(faces), "faces": results}

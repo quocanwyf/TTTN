@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # Database
-    database_url: str = "postgresql+psycopg://tttn:tttn_dev_password@localhost:5432/tttn"
+    database_url: str = "postgresql+psycopg://tttn:tttn_dev_password@localhost:5433/tttn"
 
     # JWT (BR-10)
     jwt_secret_key: str = "CHANGE_ME_DEV_ONLY_SECRET"
