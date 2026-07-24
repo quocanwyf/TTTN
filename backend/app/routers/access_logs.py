@@ -1,33 +1,225 @@
-"""Nhóm 4 — Access Log (docs/07-RestApi.md mục 4). Triển khai ở Giai đoạn 4 (trái tim nghiệp vụ)."""
+"""Nhóm 4 — Access Log (docs/07-RestApi.md mục 4). Giai đoạn 4 (trái tim nghiệp vụ)."""
 
-from fastapi import APIRouter, HTTPException, status
+from datetime import date, datetime, time, timezone
+
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy import Date, case, func, select
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.deps import get_current_admin, require_roles
+from app.core.errors import ApiError
+from app.models.access_log import AccessLog
+from app.models.admin import Admin
+from app.models.user import User
+from app.schemas.access_log import ManualAccessLogRequest
+from app.services.access_control import get_last_access_log
 
 router = APIRouter(prefix="/access-logs", tags=["Access Log"])
 
-_NOT_IMPLEMENTED = "Chưa triển khai — xem docs/08-ExecutionPlan.md Giai đoạn 4"
+
+def _to_naive_utc(dt: datetime) -> datetime:
+    if dt.tzinfo is not None:
+        return dt.astimezone(timezone.utc).replace(tzinfo=None)
+    return dt
 
 
 @router.get("")
-def list_access_logs():
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, _NOT_IMPLEMENTED)
+def list_access_logs(
+    user_id: int | None = Query(default=None),
+    date_from: date | None = Query(default=None, alias="from"),
+    date_to: date | None = Query(default=None, alias="to"),
+    direction: str | None = Query(default=None, pattern="^(IN|OUT)$"),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_db),
+    admin: Admin = Depends(get_current_admin),
+):
+    if date_from is not None and date_to is not None and date_from > date_to:
+        raise ApiError(status.HTTP_400_BAD_REQUEST, "INVALID_DATE_RANGE", "Khoảng thời gian không hợp lệ")
+
+    query = select(AccessLog, User.full_name).join(User, AccessLog.user_id == User.user_id)
+    if user_id is not None:
+        query = query.where(AccessLog.user_id == user_id)
+    if date_from is not None:
+        query = query.where(AccessLog.event_time >= datetime.combine(date_from, time.min))
+    if date_to is not None:
+        query = query.where(AccessLog.event_time <= datetime.combine(date_to, time.max))
+    if direction is not None:
+        query = query.where(AccessLog.direction == direction)
+
+    total = db.scalar(select(func.count()).select_from(query.subquery()))
+    rows = db.execute(
+        query.order_by(AccessLog.event_time.desc()).offset((page - 1) * limit).limit(limit)
+    ).all()
+
+    return {
+        "data": [
+            {
+                "access_log_id": log.access_log_id,
+                "user_id": log.user_id,
+                "full_name": full_name,
+                "event_time": log.event_time,
+                "direction": log.direction,
+                "camera_id": log.camera_id,
+            }
+            for log, full_name in rows
+        ],
+        "meta": {"page": page, "limit": limit, "total": total},
+    }
 
 
 @router.get("/statistics")
-def access_log_statistics():
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, _NOT_IMPLEMENTED)
+def access_log_statistics(
+    date_from: date = Query(..., alias="from"),
+    date_to: date = Query(..., alias="to"),
+    group_by: str = Query(..., pattern="^(day|user)$"),
+    user_id: int | None = Query(default=None),
+    db: Session = Depends(get_db),
+    admin: Admin = Depends(get_current_admin),
+):
+    if date_from > date_to:
+        raise ApiError(status.HTTP_400_BAD_REQUEST, "INVALID_DATE_RANGE", "Khoảng thời gian không hợp lệ")
+
+    range_start = datetime.combine(date_from, time.min)
+    range_end = datetime.combine(date_to, time.max)
+    day_expr = func.cast(AccessLog.event_time, Date)
+    total_in = func.sum(case((AccessLog.direction == "IN", 1), else_=0))
+    total_out = func.sum(case((AccessLog.direction == "OUT", 1), else_=0))
+
+    if group_by == "day":
+        rows = db.execute(
+            select(day_expr.label("date"), total_in.label("total_in"), total_out.label("total_out"), func.count().label("total_events"))
+            .where(AccessLog.event_time.between(range_start, range_end))
+            .group_by(day_expr)
+            .order_by(day_expr)
+        ).all()
+        return {
+            "group_by": "day",
+            "data": [
+                {
+                    "date": row.date.isoformat(),
+                    "total_in": row.total_in,
+                    "total_out": row.total_out,
+                    "total_events": row.total_events,
+                }
+                for row in rows
+            ],
+        }
+
+    query = (
+        select(
+            AccessLog.user_id,
+            User.full_name,
+            day_expr.label("date"),
+            total_in.label("total_in"),
+            total_out.label("total_out"),
+            func.count().label("total_events"),
+        )
+        .join(User, AccessLog.user_id == User.user_id)
+        .where(AccessLog.event_time.between(range_start, range_end))
+    )
+    if user_id is not None:
+        query = query.where(AccessLog.user_id == user_id)
+    query = query.group_by(AccessLog.user_id, User.full_name, day_expr).order_by(day_expr, AccessLog.user_id)
+    rows = db.execute(query).all()
+
+    return {
+        "group_by": "user",
+        "data": [
+            {
+                "user_id": row.user_id,
+                "full_name": row.full_name,
+                "date": row.date.isoformat(),
+                "total_in": row.total_in,
+                "total_out": row.total_out,
+                "total_events": row.total_events,
+            }
+            for row in rows
+        ],
+    }
 
 
 @router.get("/current-status/{user_id}")
-def current_status(user_id: int):
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, _NOT_IMPLEMENTED)
+def current_status(user_id: int, db: Session = Depends(get_db), admin: Admin = Depends(get_current_admin)):
+    user = db.get(User, user_id)
+    if user is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "USER_NOT_FOUND", "Không tìm thấy người dùng")
+
+    last = get_last_access_log(db, user_id)
+    current_state = "INSIDE" if (last is not None and last.direction == "IN") else "OUTSIDE"
+
+    return {
+        "user_id": user_id,
+        "current_state": current_state,
+        "last_event": {"direction": last.direction, "event_time": last.event_time} if last is not None else None,
+    }
 
 
 @router.get("/{access_log_id}")
-def get_access_log(access_log_id: int):
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, _NOT_IMPLEMENTED)
+def get_access_log(access_log_id: int, db: Session = Depends(get_db), admin: Admin = Depends(get_current_admin)):
+    log = db.get(AccessLog, access_log_id)
+    if log is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "ACCESS_LOG_NOT_FOUND", "Không tìm thấy bản ghi sự kiện ra/vào")
+
+    return {
+        "access_log_id": log.access_log_id,
+        "user_id": log.user_id,
+        "event_time": log.event_time,
+        "direction": log.direction,
+        "camera_id": log.camera_id,
+        "source": log.source,
+    }
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_manual_access_log():
-    """FR-16/UC-23 — hiệu chỉnh thủ công direction desync."""
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, _NOT_IMPLEMENTED)
+def create_manual_access_log(
+    payload: ManualAccessLogRequest,
+    db: Session = Depends(get_db),
+    admin: Admin = Depends(require_roles("super_admin")),
+):
+    """FR-16/UC-23 — hiệu chỉnh thủ công direction desync. BR-13: KHÔNG áp dụng 3 guard
+    chống nhiễu (n-frame/presence/cooldown) — đây là thao tác chủ đích của Admin."""
+    user = db.get(User, payload.user_id)
+    if user is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "USER_NOT_FOUND", "Không tìm thấy người dùng")
+
+    now = datetime.utcnow()
+    event_time = _to_naive_utc(payload.event_time) if payload.event_time is not None else now
+    if event_time > now:
+        raise ApiError(
+            status.HTTP_400_BAD_REQUEST,
+            "VALIDATION_ERROR",
+            "Thời điểm sự kiện không được ở tương lai",
+            [{"field": "event_time", "issue": "event_time is in the future"}],
+        )
+
+    last = get_last_access_log(db, payload.user_id)
+    if last is not None and event_time <= last.event_time:
+        raise ApiError(
+            status.HTTP_409_CONFLICT,
+            "EVENT_TIME_NOT_LATEST",
+            "Thời điểm sự kiện phải mới hơn sự kiện gần nhất của người dùng",
+        )
+
+    log = AccessLog(
+        user_id=payload.user_id,
+        event_time=event_time,
+        direction=payload.direction,
+        camera_id=None,
+        source="MANUAL",
+        created_by_admin=admin.admin_id,
+        note=payload.note,
+    )
+    db.add(log)
+    db.commit()
+    db.refresh(log)
+
+    return {
+        "access_log_id": log.access_log_id,
+        "user_id": log.user_id,
+        "direction": log.direction,
+        "event_time": log.event_time,
+        "source": log.source,
+        "created_by_admin": log.created_by_admin,
+    }

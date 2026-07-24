@@ -1,0 +1,180 @@
+"""WebSocket routes — luồng camera realtime chính, KHÔNG phải REST (xem
+docs/07-RestApi.md "ĐỀ XUẤT API NÊN DÙNG WEBSOCKET"):
+
+- `/ws/recognition/{camera_id}`: client (camera worker) gửi frame (binary JPEG),
+  server chạy detect+embed+match (Giai đoạn 2) + 3 guard chống nhiễu (Giai đoạn 4,
+  app/services/access_control.py) rồi trả kết quả + tự ghi AccessLog/UnknownLog.
+- `/ws/dashboard/events`: server push {access.created, unknown.detected} cho toàn bộ
+  Dashboard client đang mở (SEQ04/SEQ05 bước cuối).
+
+Xác thực: JWT access token qua query param `?token=` (WebSocket không có header Bearer
+tiện dụng từ trình duyệt) — cùng cơ chế decode với REST, tái dùng `decode_token`.
+"""
+
+from datetime import datetime
+
+import cv2
+import numpy as np
+from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.database import get_db
+from app.core.security import decode_token
+from app.models.admin import Admin
+from app.models.camera import Camera
+from app.services.access_control import (
+    FrameAccumulator,
+    is_unknown_loggable,
+    log_unknown,
+    save_unknown_crop,
+    try_record_access_event,
+)
+from app.services.face_pipeline import detect_and_embed
+from app.services.matching import embedding_cache
+from app.services.ws_manager import dashboard_manager
+
+router = APIRouter(tags=["Realtime WebSocket"])
+
+
+def _authenticate(token: str | None, db: Session) -> Admin | None:
+    if not token:
+        return None
+    payload = decode_token(token)
+    if payload is None or payload.get("type") != "access":
+        return None
+    admin = db.get(Admin, int(payload["sub"]))
+    if admin is None or not admin.is_active:
+        return None
+    return admin
+
+
+async def _reject(websocket: WebSocket, code: int, error_code: str, message: str) -> None:
+    """Starlette gửi HTTP 403 trần (không kèm lý do) nếu close() được gọi TRƯỚC accept() —
+    browser WebSocket API cũng không cho JS đọc status/reason của handshake bị từ chối.
+    Nên accept() trước, gửi 1 JSON lỗi để client (Frontend) phân biệt được nguyên nhân
+    (token sai -> điều hướng lại login; camera không tồn tại -> báo lỗi khác), rồi mới close."""
+    await websocket.accept()
+    await websocket.send_json({"event": "error", "code": error_code, "message": message})
+    await websocket.close(code=code)
+
+
+@router.websocket("/ws/dashboard/events")
+async def ws_dashboard_events(
+    websocket: WebSocket,
+    token: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    admin = _authenticate(token, db)
+    if admin is None:
+        await _reject(websocket, 4401, "UNAUTHORIZED", "Token không hợp lệ")
+        return
+
+    await dashboard_manager.connect(websocket)
+    try:
+        while True:
+            await websocket.receive_text()  # giữ kết nối sống; không xử lý message từ client
+    except WebSocketDisconnect:
+        pass
+    finally:
+        dashboard_manager.disconnect(websocket)
+
+
+@router.websocket("/ws/recognition/{camera_id}")
+async def ws_recognition(
+    websocket: WebSocket,
+    camera_id: int,
+    token: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    admin = _authenticate(token, db)
+    if admin is None:
+        await _reject(websocket, 4401, "UNAUTHORIZED", "Token không hợp lệ")
+        return
+
+    camera = db.get(Camera, camera_id)
+    if camera is None:
+        await _reject(websocket, 4404, "CAMERA_NOT_FOUND", "Không tìm thấy camera")
+        return
+
+    await websocket.accept()
+    if embedding_cache.is_empty():
+        embedding_cache.reload(db)
+
+    camera.status = "ONLINE"
+    camera.last_heartbeat = datetime.utcnow()
+    db.commit()
+
+    accumulator = FrameAccumulator()
+    try:
+        while True:
+            raw = await websocket.receive_bytes()
+            frame = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
+            if frame is None:
+                await websocket.send_json({"event": "invalid_frame"})
+                continue
+
+            faces = detect_and_embed(frame)
+            now = datetime.utcnow()
+            camera.last_heartbeat = now
+
+            if not faces:
+                accumulator.observe(None)
+                await websocket.send_json({"event": "no_face"})
+                db.commit()
+                continue
+
+            # Đơn giản hóa theo phạm vi đồ án: pipeline theo dõi 1 track/camera
+            # (SM-02 mô tả 1 khuôn mặt/luồng) — chọn khuôn mặt có det_score cao nhất
+            # nếu frame vô tình chứa nhiều mặt.
+            face = max(faces, key=lambda f: f.det_score)
+            match = embedding_cache.match(face.embedding)
+
+            if match is None:
+                accumulator.observe(None)
+                await websocket.send_json({"event": "unknown", "det_score": face.det_score})
+
+                if is_unknown_loggable(db, camera_id, now):
+                    image_path = save_unknown_crop(settings.media_root, frame, face.bbox)
+                    unknown = log_unknown(db, camera_id, image_path, None, now)
+                    await dashboard_manager.broadcast(
+                        {
+                            "type": "unknown",
+                            "unknown_log_id": unknown.unknown_log_id,
+                            "image_path": unknown.image_path,
+                            "captured_at": unknown.captured_at.isoformat(),
+                            "camera_id": camera_id,
+                        }
+                    )
+                db.commit()
+                continue
+
+            confirmed = accumulator.observe(match.user_id)
+            await websocket.send_json(
+                {
+                    "event": "match",
+                    "user_id": match.user_id,
+                    "similarity": match.similarity,
+                    "confirmed": confirmed,
+                }
+            )
+
+            if confirmed:
+                log = try_record_access_event(db, match.user_id, camera_id, now)
+                if log is not None:
+                    await dashboard_manager.broadcast(
+                        {
+                            "type": "access",
+                            "access_log_id": log.access_log_id,
+                            "user_id": log.user_id,
+                            "direction": log.direction,
+                            "event_time": log.event_time.isoformat(),
+                            "camera_id": camera_id,
+                        }
+                    )
+            db.commit()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        camera.status = "OFFLINE"
+        db.commit()

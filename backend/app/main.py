@@ -1,5 +1,8 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.errors import register_error_handlers
@@ -10,6 +13,7 @@ from app.routers import (
     benchmarks,
     cameras,
     evaluations,
+    realtime_ws,
     recognition,
     system_configs,
     unknown_logs,
@@ -43,6 +47,10 @@ app.include_router(system_configs.router, prefix=API_PREFIX)
 app.include_router(evaluations.router, prefix=API_PREFIX)
 app.include_router(benchmarks.router, prefix=API_PREFIX)
 app.include_router(recognition.router, prefix=API_PREFIX)
+app.include_router(realtime_ws.router, prefix=API_PREFIX)
+
+os.makedirs(settings.media_root, exist_ok=True)
+app.mount("/media", StaticFiles(directory=settings.media_root), name="media")
 
 
 @app.get("/health", tags=["Health"])

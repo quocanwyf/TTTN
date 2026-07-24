@@ -170,3 +170,10 @@ INSERT INTO system_config (config_key, config_value, description) VALUES
 
 INSERT INTO admin (username, password_hash, email, full_name, role) VALUES
     ('superadmin', '$2b$12$TXc8JKRyuzta.BenJzyEieSrO0p34oaRUB6igQOCA5kfY1OcutuMW', 'superadmin@tttn.local', 'Super Admin', 'super_admin');
+
+-- Camera duy nhất dùng cho demo (Giai đoạn 4+): webcam tích hợp của máy dev/demo,
+-- connection_string='0' khớp quy ước OpenCV VideoCapture(0) đã dùng ở
+-- notebooks/01_webcam_pipeline_demo.py (Giai đoạn 2). Không có API POST /cameras
+-- (ngoài phạm vi CRUD theo docs/07-RestApi.md mục 6) nên camera được provision qua seed.
+INSERT INTO camera (camera_name, location, connection_string, status) VALUES
+    ('Webcam Laptop', 'Demo cục bộ', '0', 'OFFLINE');

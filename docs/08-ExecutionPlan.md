@@ -1,6 +1,6 @@
 # EXECUTION PLAN — TRACK LIST TỪ ĐẦU ĐẾN DONE
 
-**Phiên bản:** 1.4 (24/07/2026 — Giai đoạn 3 xong: API auth + admin + users/enrollment/CRUD đầy đủ theo docs 07-RestApi, RBAC 2 role, test end-to-end qua curl; phát hiện + fix bug bcrypt/passlib không tương thích làm crash mọi lệnh hash password)
+**Phiên bản:** 1.5 (24/07/2026 — Giai đoạn 4 xong: 3 guard chống nhiễu + AccessLog/UnknownLog + WebSocket realtime, test qua pytest (guard thuần) + script E2E trên Postgres/WS thật; phát hiện + fix gap chưa từng seed bảng `camera`)
 **Mục đích:** Checklist theo dõi tiến độ thực hiện. Tick `[x]` khi xong. Mục có nhãn **[BẠN LÀM]** là việc cần thu thập/thực hiện ngoài đời — làm xong thì report lại để tiếp tục.
 **Mốc thời gian:** BCĐK2 nộp **27–28/07** · Kết thúc thực tập **08/08** · Nộp quyển **10–11/08**
 
@@ -56,12 +56,13 @@
 - [x] UI: login, danh sách user, form enrollment — `frontend/src/pages/LoginPage.tsx`, `pages/UsersPage.tsx` + `pages/users/{EnrollmentModal,UserDetailDrawer}.tsx`. Auth qua zustand store (`store/authStore.ts`, persist localStorage) + axios interceptor tự refresh token khi 401 (`api/client.ts`). Route guard `components/RequireAuth.tsx`. Test qua Browser tool: login/redirect/logout, danh sách fetch dữ liệu thật, modal enrollment (validate 5-8 ảnh phía client), drawer chi tiết hiển thị đúng dữ liệu thật (embeddings, trạng thái, form sửa). Không test được thao tác chọn file thật (Browser tool không hỗ trợ) và click-through Popconfirm (lỗi map tọa độ sau khi resize) — các handler đã review lại code, gọi đúng API đã verify qua curl.
 
 ## GIAI ĐOẠN 4 — ACCESS LOGIC (2 ngày) — trái tim nghiệp vụ
-- [ ] Track session + 3 guard: n-frame (3, đếm-trước-kiểm-sau) → presence T_absence 3–5s → cooldown 5 phút
-- [ ] Direction đảo chiều theo sự kiện gần nhất, AccessLog INSERT-only, state derive runtime (FR-04)
-- [ ] UnknownLog + BR-12 anti-spam (1 log/track, cooldown 60s/camera) (FR-05)
-- [ ] FR-16: API POST /access-logs manual (source=MANUAL, audit, validate event_time)
-- [ ] WebSocket push sự kiện realtime lên Dashboard
-- [ ] Test case minh chứng cho cả 3 guard (AC#4)
+- [x] Track session + 3 guard: n-frame (3, đếm-trước-kiểm-sau) → presence T_absence 3–5s → cooldown 5 phút — `backend/app/services/access_control.py` (`FrameAccumulator` cho n-frame, sống trong scope 1 kết nối WS/camera; `PresenceTracker` in-memory cho T_absence, key theo `(loại, id)` dùng chung cho cả user (access) lẫn camera (unknown); cooldown so với sự kiện đã PERSIST gần nhất trong DB, không phải in-memory — khớp đúng SEQ04/SEQ05)
+- [x] Direction đảo chiều theo sự kiện gần nhất, AccessLog INSERT-only, state derive runtime (FR-04) — `log_access_event()` + `GET /access-logs/current-status/{user_id}` (`routers/access_logs.py`) derive từ `ORDER BY event_time DESC LIMIT 1`, không có cột state riêng
+- [x] UnknownLog + BR-12 anti-spam (1 log/track, cooldown 60s/camera) (FR-05) — `is_unknown_loggable()`/`log_unknown()`, track theo `camera_id` (không có danh tính để track theo user); `save_unknown_crop()` lưu `/unknown_logs/YYYYMMDD/`
+- [x] FR-16: API POST /access-logs manual (source=MANUAL, audit, validate event_time) — `routers/access_logs.py::create_manual_access_log` (chỉ super_admin, KHÔNG áp dụng 3 guard, validate không ở tương lai + phải mới hơn sự kiện gần nhất → 409 `EVENT_TIME_NOT_LATEST`)
+- [x] WebSocket push sự kiện realtime lên Dashboard — `backend/app/routers/realtime_ws.py`: `/ws/recognition/{camera_id}` (nhận frame JPEG binary, chạy detect+embed+match Giai đoạn 2 + 3 guard, tự cập nhật `Camera.status` ONLINE/OFFLINE theo kết nối) + `/ws/dashboard/events` (broadcast qua `services/ws_manager.py`); auth qua JWT `?token=` query param (WS không tiện header Bearer từ browser); lỗi auth/camera-not-found: accept() trước rồi gửi 1 JSON `{event:"error",code,message}` trước khi close (Starlette trả HTTP 403 trần không kèm lý do nếu close() trước accept() — browser WebSocket API cũng không đọc được status đó)
+- [x] Test case minh chứng cho cả 3 guard (AC#4) — `backend/tests/test_access_control.py` (13 test pytest thuần cho FrameAccumulator/PresenceTracker/cooldown, không cần DB) + script E2E thủ công trên Postgres + WS thật (toggling direction, guard 2/3 chặn đúng lúc, BR-12, RBAC 403, FR-16 409/201, camera status, dashboard broadcast) — dữ liệu test đã dọn sạch sau khi chạy
+- [x] **Gap phát hiện khi test:** DB chưa từng seed bảng `camera` (0 row) — không API nào tạo camera (ngoài phạm vi CRUD theo docs/07-RestApi.md mục 6) nên phải seed. Thêm 1 row `Webcam Laptop` / `connection_string='0'` (khớp quy ước `cv2.VideoCapture(0)` đã dùng ở `notebooks/01_webcam_pipeline_demo.py`) vào `db/init/001_schema.sql` + áp dụng trực tiếp vào container đang chạy.
 
 ## GIAI ĐOẠN 5 — DASHBOARD (1–2 ngày)
 - [ ] Màn hình monitor realtime (video + sự kiện WebSocket)
