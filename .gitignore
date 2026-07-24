@@ -1,0 +1,18 @@
+# Data & models (không push ảnh sinh trắc học / checkpoint nặng)
+data/
+models/
+*.pth
+*.onnx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Node
+node_modules/
+dist/
+
+# Word temp
+~$*
