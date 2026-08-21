@@ -36,11 +36,11 @@ Test xanh, frontend build xanh, runtime lỗi chắc chắn được sửa và f
 
 ## Session 0.3 — Fresh database
 
-- [ ] Chọn một schema nguồn duy nhất.
-- [ ] Loại việc `001` tạo bảng rồi `002-004` tạo/alter lại.
-- [ ] Dựng database từ volume mới.
-- [ ] Xác nhận seed admin, camera và SystemConfig.
-- [ ] Kiểm tra model SQLAlchemy khớp schema thật.
+- [x] Chọn một schema nguồn duy nhất.
+- [x] Loại việc `001` tạo bảng rồi `002-004` tạo/alter lại.
+- [x] Dựng database từ volume mới.
+- [x] Xác nhận seed admin, camera và SystemConfig.
+- [x] Kiểm tra model SQLAlchemy khớp schema thật.
 
 ### Gate Phase 0
 

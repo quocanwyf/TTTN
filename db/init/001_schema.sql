@@ -1,6 +1,7 @@
 -- Schema: Hệ thống điểm danh & kiểm soát ra vào bằng nhận dạng khuôn mặt
 -- Nguồn: docs/06-Database.md v1.2 (mentor review 13/07/2026)
 -- Thứ tự tạo bảng tôn trọng phụ thuộc FK: Admin, Camera -> User -> FaceEmbedding, AccessLog, ...
+-- Đây là nguồn schema duy nhất cho fresh DB; mọi bảng/cột phải được khai báo trực tiếp tại đây.
 
 CREATE EXTENSION IF NOT EXISTS vector;
 

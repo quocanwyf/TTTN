@@ -2,31 +2,29 @@
 
 ## Session hiện tại
 
-- **Phase:** 0 — Khôi phục baseline
-- **Session:** 0.3 — Fresh database
+- **Phase:** 1 — Domain và Enrollment
+- **Session:** 1.1 — Chuẩn hóa domain
 - **Status:** `READY`
 - **Branch dự kiến:** `codex/demo-pipeline`
 - **Cập nhật gần nhất:** 2026-08-21
 
 ## Bằng chứng baseline đã biết
 
-- Backend test: `8 failed, 21 passed`.
-- Frontend `npm run build`: thất bại do TypeScript và unused imports.
-- Frontend `npm run lint`: pass, có 3 warning.
+- Backend test: `30 passed`, có 1 warning dependency.
+- Frontend `npm run build`: pass, có cảnh báo bundle lớn.
+- Frontend `npm run lint`: pass, không warning.
 - Python `compileall`: pass.
-- Docker Desktop chưa chạy nên chưa kiểm chứng DB/API end-to-end.
+- Fresh PostgreSQL volume, backend startup, health DB và seed admin login: pass.
 - Working tree có nhiều file modified và untracked; không được reset/xóa.
 
 ## Blocker hiện tại
 
-- Đã có snapshot source an toàn tại commit `7ef1e9a` trên branch `codex/demo-pipeline`.
-- `db/init` có schema và migration trùng nhau.
+- Không còn blocker Phase 0.
 
 ## Việc tiếp theo
 
-1. Thực hiện Session 0.3 dựng fresh database trong `PHASE-0-BASELINE.md`.
-2. Không chuyển Phase 1 trước khi fresh DB và health endpoint qua gate Phase 0.
-3. Không làm ESP32, Telegram hoặc deploy trong Phase 0.
+1. Thực hiện Session 1.1 chuẩn hóa domain trong `PHASE-1-DOMAIN-ENROLLMENT.md`.
+2. Không chuyển Session 1.2 trước khi domain SQL/API/SQLAlchemy thống nhất.
 
 ## Mẫu ghi khi kết thúc session
 
@@ -44,6 +42,26 @@
 ```
 
 ## Lịch sử
+
+### 2026-08-21 — Session 0.3 — Fresh database
+
+- Status: `DONE`
+- Mục tiêu: chọn một nguồn schema, dựng PostgreSQL từ volume mới và kiểm chứng backend/model/DB thật.
+- File đã đổi:
+  - `db/init/001_schema.sql`
+  - Xóa `db/init/002_visitor.sql`, `003_visitor_access_log.sql`, `004_enrollment_request.sql`
+  - `docs/demo-plan/README.md`, `SESSION-LOG.md`, `PHASE-0-BASELINE.md`
+- Kiểm chứng đã chạy:
+  - `docker compose down --volumes` rồi `docker compose up -d --wait` -> PASS; volume `tttn_tttn_pgdata` cũ bị xóa và fresh volume mới healthy.
+  - `docker compose logs --no-color db` -> PASS; entrypoint chỉ chạy `001_schema.sql`, toàn bộ DDL và seed không lỗi.
+  - Truy vấn `psql` seed -> PASS; 1 super admin, 1 camera và 7 SystemConfig đúng giá trị.
+  - SQLAlchemy Inspector so với `Base.metadata` -> PASS; 13/13 bảng trùng và không có column mismatch.
+  - Khởi động `uvicorn app.main:app` -> PASS; InsightFace detection/recognition model load xong và application startup complete.
+  - `GET /health` -> PASS; HTTP 200, `status=ok`, `database=ok`, `model_loaded=true`.
+  - `POST /api/v1/auth/login` bằng seed development -> PASS; trả superadmin/super_admin và access token.
+- Quyết định nghiệp vụ/kỹ thuật: `001_schema.sql` là nguồn duy nhất cho fresh DB; migration `002-004` đã được nhập vào `001` từ trước nên phải xóa để tránh tạo/alter trùng.
+- Lỗi còn lại: không còn blocker Phase 0; cảnh báo Starlette/httpx và Vite bundle size không chặn demo baseline.
+- Session tiếp theo: Phase 1, Session 1.1 — Chuẩn hóa domain.
 
 ### 2026-08-21 — Session 0.2 — Sửa test, build và runtime lỗi chắc chắn
 
