@@ -3,7 +3,7 @@
 ## Session hiện tại
 
 - **Phase:** 6 — Deferred
-- **Session:** 6.10 — DEMO_READY release freeze
+- **Session:** 6.11 — Isolated restore validation
 - **Status:** `DONE — RELEASE_FROZEN / FIELD_VALIDATION_BLOCKED`
 - **Branch dự kiến:** `codex/demo-pipeline`
 - **Cập nhật gần nhất:** 2026-08-21
@@ -45,6 +45,24 @@
 ```
 
 ## Lịch sử
+
+### 2026-08-21 — Phase 6, Session 6.11 — Isolated restore validation
+
+- Status: `DONE`.
+- Mục tiêu: chạy restore thật mà không ghi đè PostgreSQL hoặc media demo hiện tại.
+- File đã đổi: `tools/Restore-Demo.ps1`, `tools/Validate-Restore.ps1`,
+  `PHASE-6-DEFERRED.md`, `SESSION-LOG.md`.
+- Chốt an toàn: restore kiểm SHA-256, bắt buộc `-ConfirmOverwrite`, từ chối
+  filesystem root và kiểm container đang chạy; validator chỉ cleanup container
+  và thư mục tạm có prefix riêng do chính nó tạo.
+- Kiểm chứng:
+  - PowerShell parser cho hai script -> PASS.
+  - Không truyền `-ConfirmOverwrite` -> PASS: dừng trước mọi thao tác ghi đè.
+  - Restore backup `20260821-130318` vào PostgreSQL và media root tạm -> PASS:
+    16 bảng, 2 admin, 1 camera và 14.585 file media.
+  - Container và thư mục validation tạm -> cleanup thành công; DB/media demo
+    hiện tại không bị thay đổi.
+- Session tiếp theo: field validation khi có dependency ngoài.
 
 ### 2026-08-21 — Phase 6, Session 6.10 — DEMO_READY release freeze
 

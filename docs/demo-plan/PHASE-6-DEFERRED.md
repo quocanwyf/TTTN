@@ -37,8 +37,9 @@ refresh rotation/revocation đã có; email delivery production chưa cấu hìn
 
 ## Session 6.4 — Đóng gói offline
 
-**DONE (local):** self-host browser assets, hai Docker image, Compose runtime và
-backup thật đạt; restore chỉ syntax/review, không chạy vì sẽ ghi đè DB/media.
+**DONE (local):** self-host browser assets, hai Docker image, Compose runtime,
+backup thật và restore cô lập đều đạt. Restore kiểm SHA-256, bắt buộc xác nhận
+ghi đè và cho phép chọn container/media root để kiểm chứng không đụng dữ liệu demo.
 
 - Self-host MediaPipe wasm/model và fonts.
 - Dockerfile backend/frontend.
