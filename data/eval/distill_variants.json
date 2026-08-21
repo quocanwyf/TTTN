@@ -1,0 +1,427 @@
+{
+  "created_at": "2026-08-01 17:09:59",
+  "far_budget": 0.01,
+  "note": "Ngưỡng riêng từng biến thể (N6), chốt trên điều kiện clean. Latency batch=1 112x112 RTX 3050.",
+  "variants": [
+    {
+      "variant": "E0",
+      "depths": [
+        3,
+        4,
+        14,
+        3
+      ],
+      "head_type": "flatten_fc",
+      "question": "đối chứng — chưng cất không đổi kiến trúc (N3, bắt buộc)",
+      "param_count": 43585600,
+      "threshold": 0.28,
+      "latency_ms": 12.679,
+      "clean": {
+        "macro_f1": 0.9975,
+        "macro_recall": 0.9952,
+        "macro_far": 0.0,
+        "genuine_mean": 0.7133,
+        "auc": 0.9993
+      },
+      "mixed": {
+        "macro_f1": 0.9406,
+        "macro_recall": 0.8929,
+        "macro_far": 0.0,
+        "genuine_mean": 0.5709,
+        "auc": 0.998
+      },
+      "mixed_hard": {
+        "macro_f1": 0.69,
+        "macro_recall": 0.536,
+        "macro_far": 0.0,
+        "genuine_mean": 0.3898,
+        "auc": 0.9778
+      }
+    },
+    {
+      "variant": "E1",
+      "depths": [
+        3,
+        4,
+        14,
+        3
+      ],
+      "head_type": "gap_fc",
+      "question": "25088->512 có cần thật không?",
+      "param_count": 31002688,
+      "threshold": 0.39,
+      "latency_ms": 13.175,
+      "clean": {
+        "macro_f1": 0.9772,
+        "macro_recall": 0.9602,
+        "macro_far": 0.01,
+        "genuine_mean": 0.645,
+        "auc": 0.9978
+      },
+      "mixed": {
+        "macro_f1": 0.7698,
+        "macro_recall": 0.6475,
+        "macro_far": 0.0,
+        "genuine_mean": 0.4902,
+        "auc": 0.9731
+      },
+      "mixed_hard": {
+        "macro_f1": 0.423,
+        "macro_recall": 0.2828,
+        "macro_far": 0.0,
+        "genuine_mean": 0.3211,
+        "auc": 0.9083
+      }
+    },
+    {
+      "variant": "E2",
+      "depths": [
+        3,
+        4,
+        14,
+        3
+      ],
+      "head_type": "gdc_fc",
+      "question": "GDC ~26k tham số có tái tạo được hiệu ứng vị trí (D1)?",
+      "param_count": 31028800,
+      "threshold": 0.32,
+      "latency_ms": 13.176,
+      "clean": {
+        "macro_f1": 0.9958,
+        "macro_recall": 0.9924,
+        "macro_far": 0.01,
+        "genuine_mean": 0.6524,
+        "auc": 0.9989
+      },
+      "mixed": {
+        "macro_f1": 0.8754,
+        "macro_recall": 0.7852,
+        "macro_far": 0.0,
+        "genuine_mean": 0.5102,
+        "auc": 0.9934
+      },
+      "mixed_hard": {
+        "macro_f1": 0.5295,
+        "macro_recall": 0.3715,
+        "macro_far": 0.0,
+        "genuine_mean": 0.338,
+        "auc": 0.9657
+      }
+    },
+    {
+      "variant": "E3",
+      "depths": [
+        3,
+        4,
+        8,
+        3
+      ],
+      "head_type": "flatten_fc",
+      "question": "stage3 (sâu nhất) có dư thừa?",
+      "param_count": 36496960,
+      "threshold": 0.29,
+      "latency_ms": 10.505,
+      "clean": {
+        "macro_f1": 0.9963,
+        "macro_recall": 0.9928,
+        "macro_far": 0.0,
+        "genuine_mean": 0.6864,
+        "auc": 0.9989
+      },
+      "mixed": {
+        "macro_f1": 0.908,
+        "macro_recall": 0.8376,
+        "macro_far": 0.0,
+        "genuine_mean": 0.5398,
+        "auc": 0.9962
+      },
+      "mixed_hard": {
+        "macro_f1": 0.6139,
+        "macro_recall": 0.4519,
+        "macro_far": 0.0,
+        "genuine_mean": 0.3525,
+        "auc": 0.9675
+      }
+    },
+    {
+      "variant": "E4",
+      "depths": [
+        2,
+        3,
+        4,
+        2
+      ],
+      "head_type": "flatten_fc",
+      "question": "giới hạn nén ở đâu (IR-26)?",
+      "param_count": 26679040,
+      "threshold": 0.25,
+      "latency_ms": 7.265,
+      "clean": {
+        "macro_f1": 0.9941,
+        "macro_recall": 0.9892,
+        "macro_far": 0.01,
+        "genuine_mean": 0.6068,
+        "auc": 0.999
+      },
+      "mixed": {
+        "macro_f1": 0.8826,
+        "macro_recall": 0.7963,
+        "macro_far": 0.0,
+        "genuine_mean": 0.4532,
+        "auc": 0.9879
+      },
+      "mixed_hard": {
+        "macro_f1": 0.5519,
+        "macro_recall": 0.39,
+        "macro_far": 0.0,
+        "genuine_mean": 0.2774,
+        "auc": 0.9378
+      }
+    },
+    {
+      "variant": "E5",
+      "depths": [
+        3,
+        4,
+        8,
+        3
+      ],
+      "head_type": "gdc_fc",
+      "question": "E2 + E3 gộp — hai cách cắt có cộng dồn?",
+      "param_count": 23940160,
+      "threshold": 0.31,
+      "latency_ms": 9.725,
+      "clean": {
+        "macro_f1": 0.9878,
+        "macro_recall": 0.9774,
+        "macro_far": 0.0067,
+        "genuine_mean": 0.6128,
+        "auc": 0.9981
+      },
+      "mixed": {
+        "macro_f1": 0.8402,
+        "macro_recall": 0.7354,
+        "macro_far": 0.0,
+        "genuine_mean": 0.4682,
+        "auc": 0.9846
+      },
+      "mixed_hard": {
+        "macro_f1": 0.4866,
+        "macro_recall": 0.3308,
+        "macro_far": 0.0,
+        "genuine_mean": 0.2976,
+        "auc": 0.9309
+      }
+    },
+    {
+      "variant": "E0_aug",
+      "depths": [
+        3,
+        4,
+        14,
+        3
+      ],
+      "head_type": "flatten_fc",
+      "question": "cùng kiến trúc hệt E0 — chỉ khác 50% ảnh train là bản suy giảm (docs/15 §8, §2): khoảng cách 15.3pp F1 mixed_hard của E0 so với teacher gốc là do KIẾN TRÚC hay do quy trình chưng cất chỉ thấy ảnh sạch (\"distillation forgetting\")?",
+      "param_count": 43585600,
+      "threshold": 0.29,
+      "latency_ms": 14.048,
+      "clean": {
+        "macro_f1": 0.9975,
+        "macro_recall": 0.9952,
+        "macro_far": 0.0,
+        "genuine_mean": 0.7054,
+        "auc": 0.9995
+      },
+      "mixed": {
+        "macro_f1": 0.9664,
+        "macro_recall": 0.9383,
+        "macro_far": 0.0,
+        "genuine_mean": 0.6027,
+        "auc": 0.9989
+      },
+      "mixed_hard": {
+        "macro_f1": 0.7655,
+        "macro_recall": 0.6369,
+        "macro_far": 0.0,
+        "genuine_mean": 0.4497,
+        "auc": 0.9948
+      }
+    },
+    {
+      "variant": "E6",
+      "depths": [
+        3,
+        4,
+        14,
+        3
+      ],
+      "head_type": "flatten_fc",
+      "question": "SE gate/mỗi residual block (khởi tạo identity tuyệt đối) — thêm ~0.5% tham số có giúp gì không, hay chỉ tốn thêm mà không đổi gì?",
+      "param_count": 43814872,
+      "threshold": 0.27,
+      "latency_ms": 21.262,
+      "clean": {
+        "macro_f1": 0.9975,
+        "macro_recall": 0.9952,
+        "macro_far": 0.0,
+        "genuine_mean": 0.7117,
+        "auc": 0.9989
+      },
+      "mixed": {
+        "macro_f1": 0.9499,
+        "macro_recall": 0.9089,
+        "macro_far": 0.0,
+        "genuine_mean": 0.5728,
+        "auc": 0.9983
+      },
+      "mixed_hard": {
+        "macro_f1": 0.7125,
+        "macro_recall": 0.5666,
+        "macro_far": 0.0,
+        "genuine_mean": 0.3945,
+        "auc": 0.9835
+      }
+    },
+    {
+      "variant": "E7",
+      "depths": [
+        3,
+        4,
+        14,
+        3
+      ],
+      "head_type": "fusion",
+      "question": "nhánh hợp nhất đa tầng (tap stage2+3+4) — D2-D5 xác nhận H_info thắng (thông tin mất sớm ở tầng nông): cho head nhìn thấy CẢ tầng nông lẫn tầng sâu có tận dụng được phần thông tin đó không, thay vì chỉ dùng tầng sâu nhất như mọi head khác?",
+      "param_count": 31200064,
+      "threshold": 0.38,
+      "latency_ms": 13.322,
+      "clean": {
+        "macro_f1": 0.9219,
+        "macro_recall": 0.9379,
+        "macro_far": 0.34,
+        "genuine_mean": 0.6289,
+        "auc": 0.99
+      },
+      "mixed": {
+        "macro_f1": 0.7331,
+        "macro_recall": 0.6435,
+        "macro_far": 0.2,
+        "genuine_mean": 0.4732,
+        "auc": 0.9424
+      },
+      "mixed_hard": {
+        "macro_f1": 0.3166,
+        "macro_recall": 0.21,
+        "macro_far": 0.13,
+        "genuine_mean": 0.2821,
+        "auc": 0.8268
+      }
+    },
+    {
+      "variant": "E8",
+      "depths": [
+        3,
+        4,
+        18,
+        3
+      ],
+      "head_type": "flatten_fc",
+      "question": "đối chứng ÂM — THÊM 4 block vào stage3 (14->18, ngược hướng E3 vốn CẮT 14->8): thêm block có tự động tốt lên không, hay chỉ tốn thêm tham số (N4)?",
+      "param_count": 48311360,
+      "threshold": 0.28,
+      "latency_ms": 15.816,
+      "clean": {
+        "macro_f1": 0.9975,
+        "macro_recall": 0.9952,
+        "macro_far": 0.0,
+        "genuine_mean": 0.711,
+        "auc": 0.9988
+      },
+      "mixed": {
+        "macro_f1": 0.9494,
+        "macro_recall": 0.9081,
+        "macro_far": 0.0,
+        "genuine_mean": 0.5757,
+        "auc": 0.9981
+      },
+      "mixed_hard": {
+        "macro_f1": 0.6892,
+        "macro_recall": 0.5374,
+        "macro_far": 0.0,
+        "genuine_mean": 0.3943,
+        "auc": 0.983
+      }
+    },
+    {
+      "variant": "E7b",
+      "depths": [
+        3,
+        4,
+        14,
+        3
+      ],
+      "head_type": "fusion",
+      "question": "GIỐNG HỆT kiến trúc E7 (fusion đa tầng) — chỉ train NHIỀU EPOCH HƠN (12 thay vì 3) để kiểm tra công bằng: E7 gốc dừng ở loss 0.644 (còn giảm đều, chưa hội tụ, head 461k tham số train từ đầu) nên F1 mixed_hard 0.3166 của nó KHÔNG kết luận được gì về giá trị ý tưởng fusion, chỉ nói lên 3 epoch không đủ. Checkpoint riêng (E7b.pt), không ghi đè E7.pt.",
+      "param_count": 31200064,
+      "threshold": 0.38,
+      "latency_ms": 13.04,
+      "clean": {
+        "macro_f1": 0.9599,
+        "macro_recall": 0.9274,
+        "macro_far": 0.0,
+        "genuine_mean": 0.5869,
+        "auc": 0.9977
+      },
+      "mixed": {
+        "macro_f1": 0.7363,
+        "macro_recall": 0.5961,
+        "macro_far": 0.0,
+        "genuine_mean": 0.4495,
+        "auc": 0.9801
+      },
+      "mixed_hard": {
+        "macro_f1": 0.3208,
+        "macro_recall": 0.2003,
+        "macro_far": 0.0,
+        "genuine_mean": 0.2842,
+        "auc": 0.9219
+      }
+    },
+    {
+      "variant": "E0_aug_ext",
+      "depths": [
+        3,
+        4,
+        14,
+        3
+      ],
+      "head_type": "flatten_fc",
+      "question": "GIỐNG HỆT kiến trúc + dữ liệu E0_aug (50% ảnh train suy giảm, target=teacher-trên-ảnh-suy-giảm) — chỉ train NHIỀU EPOCH HƠN (9 thay vì 3) để kiểm tra 1 trong 2 giả thuyết còn treo ở docs/15 §9.3 cho 7.8pp chưa giải thích được của E0_aug so với teacher gốc: loss đã gần hội tụ ở 3 epoch (0.106, gần floor 0.094 của E0 thuần) nên dự đoán chủ quan là 'thêm epoch' KHÔNG phải nguyên nhân chính. Checkpoint riêng (E0_aug_ext.pt), không ghi đè E0_aug.pt.",
+      "param_count": 43585600,
+      "threshold": 0.28,
+      "latency_ms": 14.21,
+      "clean": {
+        "macro_f1": 0.9975,
+        "macro_recall": 0.9952,
+        "macro_far": 0.0,
+        "genuine_mean": 0.7062,
+        "auc": 0.9988
+      },
+      "mixed": {
+        "macro_f1": 0.9715,
+        "macro_recall": 0.9475,
+        "macro_far": 0.0,
+        "genuine_mean": 0.6008,
+        "auc": 0.9987
+      },
+      "mixed_hard": {
+        "macro_f1": 0.7916,
+        "macro_recall": 0.6665,
+        "macro_far": 0.0,
+        "genuine_mean": 0.4482,
+        "auc": 0.9963
+      }
+    }
+  ]
+}

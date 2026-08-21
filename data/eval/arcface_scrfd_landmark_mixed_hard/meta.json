@@ -1,0 +1,44 @@
+{
+  "tag": "arcface_scrfd_landmark_mixed_hard",
+  "created_at": "2026-07-31 00:21:39",
+  "detector": "scrfd",
+  "aligner": "landmark",
+  "embedder": "arcface_r50_w600k",
+  "degrade": "mixed_hard",
+  "batch_size": 32,
+  "sanity_check": {
+    "embedder": "arcface_r50_w600k",
+    "detector": "scrfd",
+    "aligner": "landmark",
+    "intra_mean": 0.6695788949728012,
+    "inter_mean": 0.0036840343369955297,
+    "gap": 0.6658948606358057,
+    "n_intra": 60,
+    "n_inter": 190,
+    "suspect_preprocessing": false
+  },
+  "counts": {
+    "enrollment": {
+      "images": 100,
+      "detected": 100
+    },
+    "test": {
+      "images": 804,
+      "detected": 702
+    },
+    "stranger": {
+      "images": 64,
+      "detected": 54
+    }
+  },
+  "gallery_vectors": 100,
+  "timing_ms": {
+    "detect_ms_mean": 21.785,
+    "detect_ms_median": 21.682,
+    "detect_ms_p90": 22.79,
+    "embed_ms_per_image_mean": 4.508,
+    "total_pipeline_ms_mean": 26.293,
+    "n_images": 968,
+    "note": "embed đo theo LÔ (batch) rồi chia đều — thấp hơn chế độ realtime 1 ảnh/lần của webcam"
+  }
+}

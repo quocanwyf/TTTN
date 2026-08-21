@@ -27,6 +27,7 @@ from app.core.security import decode_token
 from app.models.admin import Admin
 from app.models.camera import Camera
 from app.models.user import User
+from app.models.visitor import Visitor
 from app.services.access_control import (
     FrameAccumulator,
     is_unknown_loggable,
@@ -163,7 +164,7 @@ async def ws_recognition(
             camera.last_heartbeat = now
 
             if not faces:
-                accumulator.observe(None)
+                accumulator.observe(None, None)
                 await websocket.send_json({"event": "no_face"})
                 try:
                     db.commit()
@@ -180,7 +181,7 @@ async def ws_recognition(
             bbox = [round(v, 1) for v in face.bbox]
 
             if match is None:
-                accumulator.observe(None)
+                accumulator.observe(None, None)
                 await websocket.send_json({"event": "unknown", "det_score": face.det_score, "bbox": bbox})
 
                 try:
@@ -202,11 +203,44 @@ async def ws_recognition(
                     await mark_db_status(False)
                 continue
 
-            confirmed = accumulator.observe(match.user_id)
+            # B1 (Giai đoạn 6B): nạp cả embedding + tín hiệu chất lượng vào bộ tích luỹ.
+            # Chất lượng = det_score × norm embedding thô — hai tín hiệu đã có sẵn, không
+            # tốn thêm một phép tính suy luận nào (xem services/matching.py::fuse_embeddings).
+            quality = face.det_score * face.embedding_norm
+            confirmed = accumulator.observe(match.subject_type, match.subject_id, face.embedding, quality)
+
+            if confirmed:
+                # Quyết định cuối KHÔNG dùng riêng frame cuối nữa mà dùng vector hợp nhất
+                # của cả chuỗi n-frame; nếu vector hợp nhất lại khớp sang người khác thì
+                # tin theo nó, vì nó dựa trên nhiều bằng chứng hơn.
+                fused = accumulator.consume_fused()
+                if fused is not None:
+                    fused_match = embedding_cache.match(fused)
+                    if fused_match is not None:
+                        match = fused_match
+                    else:
+                        # Hợp nhất xong lại rớt dưới ngưỡng -> chuỗi này thực chất mơ hồ,
+                        # không ghi log (thà bỏ sót còn hơn ghi sai danh tính).
+                        confirmed = False
+
             full_name = None
+            user_id = None
+            visitor_id = None
             try:
-                user = db.get(User, match.user_id)
-                full_name = user.full_name if user is not None else None
+                if match.subject_type == "user":
+                    user_id = match.subject_id
+                    user = db.get(User, user_id)
+                    if user is None or not user.is_active:
+                        confirmed = False
+                    else:
+                        full_name = user.full_name
+                elif match.subject_type == "visitor":
+                    visitor_id = match.subject_id
+                    visitor = db.get(Visitor, visitor_id)
+                    if visitor is None or not (visitor.valid_from <= now <= visitor.valid_until):
+                        confirmed = False
+                    else:
+                        full_name = visitor.full_name
                 await mark_db_status(True)
             except OperationalError:
                 await mark_db_status(False)
@@ -214,7 +248,8 @@ async def ws_recognition(
             await websocket.send_json(
                 {
                     "event": "match",
-                    "user_id": match.user_id,
+                    "subject_type": match.subject_type,
+                    "subject_id": match.subject_id,
                     "full_name": full_name,
                     "similarity": match.similarity,
                     "confirmed": confirmed,
@@ -224,14 +259,15 @@ async def ws_recognition(
 
             if confirmed:
                 try:
-                    log = try_record_access_event(db, match.user_id, camera_id, now)
+                    log = try_record_access_event(db, user_id, visitor_id, camera_id, now)
                     await mark_db_status(True)
                     if log is not None:
                         await dashboard_manager.broadcast(
                             {
                                 "type": "access",
                                 "access_log_id": log.access_log_id,
-                                "user_id": log.user_id,
+                                "subject_type": match.subject_type,
+                                "subject_id": match.subject_id,
                                 "full_name": full_name,
                                 "direction": log.direction,
                                 "event_time": log.event_time.isoformat(),

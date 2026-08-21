@@ -1,0 +1,111 @@
+{
+  "created_at": "2026-07-31 15:04:29",
+  "experiment": "6C-D3 — hiệu chỉnh lại BatchNorm (không train trọng số nào)",
+  "model": "AdaFace IR-50 (MS1MV2)",
+  "calibration": {
+    "source": "data/trainset_manifest.json — rời hẳn 70 ID đánh giá (N5)",
+    "n_images_requested": 2000,
+    "n_images_used": 1988,
+    "degradation": "clean",
+    "degradation_ops": {},
+    "n_bn_layers": 78,
+    "gradients": 0,
+    "trained_weights": 0,
+    "momentum": null
+  },
+  "thresholds": {
+    "before": 0.27,
+    "after": 0.23,
+    "note": "ngưỡng riêng từng mô hình (N6), chốt trên điều kiện SẠCH rồi áp cho mọi điều kiện"
+  },
+  "before": {
+    "clean": {
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "macro_far": 0.0,
+      "genuine_mean": 0.7385,
+      "impostor_mean": 0.0428,
+      "auc": 0.9999,
+      "n_detected": 868,
+      "n_probe": 868
+    },
+    "blur13": {
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "macro_far": 0.0,
+      "genuine_mean": 0.6694,
+      "impostor_mean": 0.0431,
+      "auc": 0.9994,
+      "n_detected": 868,
+      "n_probe": 868
+    },
+    "small24_blur7": {
+      "macro_recall": 0.3869,
+      "macro_f1": 0.4851,
+      "macro_far": 0.02,
+      "genuine_mean": 0.2592,
+      "impostor_mean": 0.0429,
+      "auc": 0.983,
+      "n_detected": 864,
+      "n_probe": 868
+    }
+  },
+  "after": {
+    "clean": {
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "macro_far": 0.0,
+      "genuine_mean": 0.7324,
+      "impostor_mean": 0.041,
+      "auc": 0.9997,
+      "n_detected": 868,
+      "n_probe": 868
+    },
+    "blur13": {
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "macro_far": 0.0,
+      "genuine_mean": 0.652,
+      "impostor_mean": 0.0405,
+      "auc": 0.9992,
+      "n_detected": 868,
+      "n_probe": 868
+    },
+    "small24_blur7": {
+      "macro_recall": 0.4692,
+      "macro_f1": 0.5826,
+      "macro_far": 0.02,
+      "genuine_mean": 0.2357,
+      "impostor_mean": 0.0414,
+      "auc": 0.9729,
+      "n_detected": 864,
+      "n_probe": 868
+    }
+  },
+  "deltas": {
+    "clean": {
+      "genuine_mean": -0.0061,
+      "auc": -0.0002,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "macro_far": 0.0
+    },
+    "blur13": {
+      "genuine_mean": -0.0174,
+      "auc": -0.0002,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "macro_far": 0.0
+    },
+    "small24_blur7": {
+      "genuine_mean": -0.0235,
+      "auc": -0.0101,
+      "macro_recall": 0.0823,
+      "macro_f1": 0.0975,
+      "macro_far": 0.0
+    }
+  },
+  "verdict": "H_info THẮNG TUYỆT ĐỐI — cách chữa rẻ đã thử và không đủ; E7 được biện minh bằng bằng chứng.",
+  "control_check": "Ảnh sạch gần như không đổi (+0.0000 macro-recall)",
+  "verdict_rule": "Ba ngưỡng phán định (>0.15 / <0.02 / ở giữa) ghi trong data/eval/preregistered_predictions.md §D3 TRƯỚC khi chạy."
+}

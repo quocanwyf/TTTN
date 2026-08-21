@@ -1,0 +1,21 @@
+{
+  "created_at": "2026-08-01 19:29:31",
+  "experiment": "E7-D1 — đầu fusion (E7b) bỏ qua nhánh nông, hay cả 3 nhánh đều bị suy giảm như nhau?",
+  "checkpoint": "C:\\Programming\\TTTN\\models\\distilled\\E7b.pt",
+  "n_images_used": 702,
+  "contrib_share": {
+    "stage2": 0.0532,
+    "stage3": 0.2897,
+    "stage4": 0.6571
+  },
+  "branch_cos_clean_vs_hard": {
+    "stage2": 0.1402,
+    "stage3": 0.2919,
+    "stage4": 0.3283
+  },
+  "delta_stage2_minus_stage4": -0.1881,
+  "delta_stage3_minus_stage4": -0.0364,
+  "verdict_ignore": "MẬP MỜ (tỉ trọng stage4=65.7%, giữa 60-70%) — không đủ để phán định H_ignore",
+  "verdict_robust": "MẬP MỜ — chênh lệch giữa ngưỡng H_equally_corrupted (<0.05) và ngưỡng 'nhánh nông bền hơn' (>=0.15)",
+  "note": "Ngưỡng phán định đăng ký trước ở data/eval/preregistered_predictions.md, phụ lục E7-D1. Đo 1 (contrib_share) là ước lượng đóng góp TUYẾN TÍNH (bỏ qua tương tác Dropout+BN1d sau fc), không phải ablation nhân quả thật."
+}

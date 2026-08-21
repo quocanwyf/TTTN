@@ -16,7 +16,8 @@ class AccessLog(Base):
     )
 
     access_log_id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.user_id"), nullable=False)
+    user_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("user.user_id"), nullable=True)
+    visitor_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("visitor.visitor_id"), nullable=True)
     event_time: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
     direction: Mapped[str] = mapped_column(String(10), nullable=False)
     camera_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("camera.camera_id"), nullable=True)

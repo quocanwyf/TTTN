@@ -47,6 +47,7 @@ def list_users(
                 "user_code": u.user_code,
                 "full_name": u.full_name,
                 "email": u.email,
+                "role": u.role,
                 "is_active": u.is_active,
             }
             for u in rows
@@ -67,6 +68,7 @@ def get_user(user_id: int, db: Session = Depends(get_db), admin: Admin = Depends
         "user_code": user.user_code,
         "full_name": user.full_name,
         "email": user.email,
+        "role": user.role,
         "is_active": user.is_active,
         "created_by": user.created_by,
         "created_at": user.created_at,
@@ -87,6 +89,7 @@ def enroll_user(
     user_code: str = Form(..., max_length=30),
     full_name: str = Form(..., max_length=100),
     email: str | None = Form(default=None, max_length=100),
+    role: str = Form(default="resident", pattern="^(resident|staff|contractor)$"),
     images: list[UploadFile] = File(...),
     db: Session = Depends(get_db),
     admin: Admin = Depends(get_current_admin),
@@ -118,7 +121,7 @@ def enroll_user(
             [{"field": "images", "issue": f"only {len(valid)}/{len(images)} images passed face detection"}],
         )
 
-    user = User(user_code=user_code, full_name=full_name, email=email, created_by=admin.admin_id)
+    user = User(user_code=user_code, full_name=full_name, email=email, role=role, created_by=admin.admin_id)
     db.add(user)
     db.flush()  # cần user_id để đặt đường dẫn ảnh, chưa commit
 
@@ -134,6 +137,7 @@ def enroll_user(
         "user_id": user.user_id,
         "user_code": user.user_code,
         "full_name": user.full_name,
+        "role": user.role,
         "is_active": user.is_active,
         "embeddings_created": len(valid),
         "rejected_images": rejected,
@@ -157,10 +161,16 @@ def update_user(
     if payload.email and db.query(User).filter(User.email == payload.email, User.user_id != user_id).first():
         raise ApiError(status.HTTP_409_CONFLICT, "DUPLICATE_EMAIL", "Email đã tồn tại")
 
+    # Chỉ super_admin được đổi role
+    if payload.role is not None and admin.role != "super_admin":
+        raise ApiError(status.HTTP_403_FORBIDDEN, "FORBIDDEN", "Chỉ Super Admin được thay đổi vai trò người dùng")
+
     if payload.full_name is not None:
         user.full_name = payload.full_name
     if payload.email is not None:
         user.email = payload.email
+    if payload.role is not None:
+        user.role = payload.role
 
     db.commit()
     db.refresh(user)
@@ -169,6 +179,7 @@ def update_user(
         "user_id": user.user_id,
         "full_name": user.full_name,
         "email": user.email,
+        "role": user.role,
         "updated_at": user.updated_at,
     }
 

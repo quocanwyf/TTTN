@@ -1,0 +1,83 @@
+{
+  "created_at": "2026-07-31 15:44:14",
+  "experiment": "6C-D5 — làm mượt nearest (chỉ xoá thông tin, không thêm) để tách méo tái tạo khỏi lệch thống kê",
+  "model": "AdaFace IR-50 (MS1MV2)",
+  "target_width": 11,
+  "preregistered_rule": "recovery=(gen_smooth-gen_nearest)/(gen_cubic-gen_nearest); >=0.5 ca hai muc va tang theo lieu => H_shift con song; <0.2 ca hai muc => H_shift bi loai; con lai => map mo",
+  "arms": {
+    "clean_reference": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.2004,
+      "genuine_mean": 0.7385,
+      "auc": 0.9999,
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "threshold": 0.27
+    },
+    "nearest": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.2712,
+      "genuine_mean": 0.1485,
+      "auc": 0.8875,
+      "macro_recall": 0.447,
+      "macro_f1": 0.364,
+      "threshold": 0.105
+    },
+    "linear": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1739,
+      "genuine_mean": 0.1997,
+      "auc": 0.9632,
+      "macro_recall": 0.6898,
+      "macro_f1": 0.6537,
+      "threshold": 0.13
+    },
+    "cubic": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1731,
+      "genuine_mean": 0.2172,
+      "auc": 0.9691,
+      "macro_recall": 0.7369,
+      "macro_f1": 0.7284,
+      "threshold": 0.145
+    },
+    "nearest_smooth_lo": {
+      "sigma": 0.8,
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1651,
+      "genuine_mean": 0.1274,
+      "auc": 0.8448,
+      "macro_recall": 0.2988,
+      "macro_f1": 0.2585,
+      "threshold": 0.145
+    },
+    "nearest_smooth_hi": {
+      "sigma": 1.6,
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1614,
+      "genuine_mean": 0.1599,
+      "auc": 0.9159,
+      "macro_recall": 0.5337,
+      "macro_f1": 0.4743,
+      "threshold": 0.115
+    }
+  },
+  "recoveries": {
+    "nearest_smooth_lo": -0.3071,
+    "nearest_smooth_hi": 0.1659
+  },
+  "stat_shifted_precondition": true,
+  "verdict": "H_shift bị loại — làm mượt gần như không phục hồi được gì dù thống kê đã dịch chuyển; méo tái tạo (H_info) là nguyên nhân chính"
+}

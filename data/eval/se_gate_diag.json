@@ -1,0 +1,283 @@
+{
+  "created_at": "2026-08-01 12:48:36",
+  "experiment": "E6-D1 — gate SE thích nghi theo suy giảm hay chỉ dung lượng tĩnh?",
+  "checkpoint": "C:\\Programming\\TTTN\\models\\distilled\\E6.pt",
+  "n_images_used": 702,
+  "n_blocks": 24,
+  "overall_ratio": 2.3444,
+  "by_stage_ratio": {
+    "stage1": 2.1725,
+    "stage2": 3.4517,
+    "stage3": 2.0643,
+    "stage4": 2.3472
+  },
+  "stage_trend_note": "Ratio KHÔNG tăng đơn điệu theo stage — không khớp mẫu hình D1-D5, cần ghi rõ là điểm bất thường",
+  "per_block": [
+    {
+      "block": 0,
+      "stage": "stage1",
+      "depth": 64,
+      "same_image_delta": 0.60645,
+      "cross_image_delta": 0.25667,
+      "ratio": 2.3628,
+      "mean_abs_gate_clean": 0.03114,
+      "mean_abs_gate_hard": 0.08034,
+      "magnitude_ratio": 2.5798
+    },
+    {
+      "block": 1,
+      "stage": "stage1",
+      "depth": 64,
+      "same_image_delta": 0.30818,
+      "cross_image_delta": 0.19715,
+      "ratio": 1.5632,
+      "mean_abs_gate_clean": 0.03701,
+      "mean_abs_gate_hard": 0.03049,
+      "magnitude_ratio": 0.8239
+    },
+    {
+      "block": 2,
+      "stage": "stage1",
+      "depth": 64,
+      "same_image_delta": 0.18153,
+      "cross_image_delta": 0.07005,
+      "ratio": 2.5914,
+      "mean_abs_gate_clean": 0.03086,
+      "mean_abs_gate_hard": 0.02639,
+      "magnitude_ratio": 0.855
+    },
+    {
+      "block": 3,
+      "stage": "stage2",
+      "depth": 128,
+      "same_image_delta": 0.83179,
+      "cross_image_delta": 0.32826,
+      "ratio": 2.534,
+      "mean_abs_gate_clean": 0.04057,
+      "mean_abs_gate_hard": 0.07782,
+      "magnitude_ratio": 1.918
+    },
+    {
+      "block": 4,
+      "stage": "stage2",
+      "depth": 128,
+      "same_image_delta": 1.40073,
+      "cross_image_delta": 0.28142,
+      "ratio": 4.9774,
+      "mean_abs_gate_clean": 0.03306,
+      "mean_abs_gate_hard": 0.12428,
+      "magnitude_ratio": 3.7588
+    },
+    {
+      "block": 5,
+      "stage": "stage2",
+      "depth": 128,
+      "same_image_delta": 0.97714,
+      "cross_image_delta": 0.28851,
+      "ratio": 3.3869,
+      "mean_abs_gate_clean": 0.05311,
+      "mean_abs_gate_hard": 0.07096,
+      "magnitude_ratio": 1.3361
+    },
+    {
+      "block": 6,
+      "stage": "stage2",
+      "depth": 128,
+      "same_image_delta": 0.84581,
+      "cross_image_delta": 0.29082,
+      "ratio": 2.9084,
+      "mean_abs_gate_clean": 0.04696,
+      "mean_abs_gate_hard": 0.04147,
+      "magnitude_ratio": 0.8833
+    },
+    {
+      "block": 7,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 1.84656,
+      "cross_image_delta": 0.5015,
+      "ratio": 3.6821,
+      "mean_abs_gate_clean": 0.11981,
+      "mean_abs_gate_hard": 0.21574,
+      "magnitude_ratio": 1.8007
+    },
+    {
+      "block": 8,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 0.99467,
+      "cross_image_delta": 0.41363,
+      "ratio": 2.4047,
+      "mean_abs_gate_clean": 0.06512,
+      "mean_abs_gate_hard": 0.07129,
+      "magnitude_ratio": 1.0947
+    },
+    {
+      "block": 9,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 0.84753,
+      "cross_image_delta": 0.3315,
+      "ratio": 2.5567,
+      "mean_abs_gate_clean": 0.04305,
+      "mean_abs_gate_hard": 0.06116,
+      "magnitude_ratio": 1.4206
+    },
+    {
+      "block": 10,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 0.95633,
+      "cross_image_delta": 0.33626,
+      "ratio": 2.844,
+      "mean_abs_gate_clean": 0.04948,
+      "mean_abs_gate_hard": 0.05165,
+      "magnitude_ratio": 1.0438
+    },
+    {
+      "block": 11,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 0.82603,
+      "cross_image_delta": 0.29549,
+      "ratio": 2.7955,
+      "mean_abs_gate_clean": 0.0396,
+      "mean_abs_gate_hard": 0.06937,
+      "magnitude_ratio": 1.7516
+    },
+    {
+      "block": 12,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 1.38348,
+      "cross_image_delta": 0.62498,
+      "ratio": 2.2136,
+      "mean_abs_gate_clean": 0.04767,
+      "mean_abs_gate_hard": 0.07552,
+      "magnitude_ratio": 1.5843
+    },
+    {
+      "block": 13,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 1.40103,
+      "cross_image_delta": 0.51791,
+      "ratio": 2.7051,
+      "mean_abs_gate_clean": 0.04379,
+      "mean_abs_gate_hard": 0.07892,
+      "magnitude_ratio": 1.8024
+    },
+    {
+      "block": 14,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 0.48064,
+      "cross_image_delta": 0.56129,
+      "ratio": 0.8563,
+      "mean_abs_gate_clean": 0.08099,
+      "mean_abs_gate_hard": 0.06997,
+      "magnitude_ratio": 0.8639
+    },
+    {
+      "block": 15,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 0.57141,
+      "cross_image_delta": 0.58982,
+      "ratio": 0.9688,
+      "mean_abs_gate_clean": 0.06404,
+      "mean_abs_gate_hard": 0.07654,
+      "magnitude_ratio": 1.1952
+    },
+    {
+      "block": 16,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 0.71431,
+      "cross_image_delta": 0.62848,
+      "ratio": 1.1366,
+      "mean_abs_gate_clean": 0.05496,
+      "mean_abs_gate_hard": 0.07569,
+      "magnitude_ratio": 1.3772
+    },
+    {
+      "block": 17,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 0.84706,
+      "cross_image_delta": 0.39617,
+      "ratio": 2.1381,
+      "mean_abs_gate_clean": 0.03446,
+      "mean_abs_gate_hard": 0.06285,
+      "magnitude_ratio": 1.8241
+    },
+    {
+      "block": 18,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 0.97226,
+      "cross_image_delta": 0.61984,
+      "ratio": 1.5686,
+      "mean_abs_gate_clean": 0.04392,
+      "mean_abs_gate_hard": 0.04484,
+      "magnitude_ratio": 1.021
+    },
+    {
+      "block": 19,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 1.14705,
+      "cross_image_delta": 0.59551,
+      "ratio": 1.9262,
+      "mean_abs_gate_clean": 0.05201,
+      "mean_abs_gate_hard": 0.05862,
+      "magnitude_ratio": 1.1271
+    },
+    {
+      "block": 20,
+      "stage": "stage3",
+      "depth": 256,
+      "same_image_delta": 0.67149,
+      "cross_image_delta": 0.60825,
+      "ratio": 1.104,
+      "mean_abs_gate_clean": 0.04697,
+      "mean_abs_gate_hard": 0.04677,
+      "magnitude_ratio": 0.9959
+    },
+    {
+      "block": 21,
+      "stage": "stage4",
+      "depth": 512,
+      "same_image_delta": 5.10871,
+      "cross_image_delta": 1.456,
+      "ratio": 3.5087,
+      "mean_abs_gate_clean": 0.11417,
+      "mean_abs_gate_hard": 0.30611,
+      "magnitude_ratio": 2.6812
+    },
+    {
+      "block": 22,
+      "stage": "stage4",
+      "depth": 512,
+      "same_image_delta": 2.54694,
+      "cross_image_delta": 1.22757,
+      "ratio": 2.0748,
+      "mean_abs_gate_clean": 0.11614,
+      "mean_abs_gate_hard": 0.04905,
+      "magnitude_ratio": 0.4223
+    },
+    {
+      "block": 23,
+      "stage": "stage4",
+      "depth": 512,
+      "same_image_delta": 1.61327,
+      "cross_image_delta": 1.10634,
+      "ratio": 1.4582,
+      "mean_abs_gate_clean": 0.06318,
+      "mean_abs_gate_hard": 0.10596,
+      "magnitude_ratio": 1.6771
+    }
+  ],
+  "verdict": "H_thích_nghi thắng (ratio >= 1.3) — gate SE phản ứng với suy giảm ảnh mạnh hơn khác biệt tự nhiên giữa hai người",
+  "note": "Ngưỡng phán định (>=1.3 = H_thích_nghi, <=0.8 = H_dung_lượng_tĩnh) đăng ký trước ở data/eval/preregistered_predictions.md, phụ lục E6-D1."
+}

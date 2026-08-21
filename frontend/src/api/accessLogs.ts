@@ -30,3 +30,32 @@ export function createManualAccessLog(payload: {
 }) {
   return apiClient.post("/access-logs", payload).then((r) => r.data);
 }
+
+export interface ExportAccessLogsParams {
+  user_id?: number;
+  from?: string;
+  to?: string;
+  direction?: AccessDirection;
+}
+
+/** Tải file Excel từ /access-logs/export và trigger browser download */
+export async function exportAccessLogsExcel(params: ExportAccessLogsParams): Promise<void> {
+  const res = await apiClient.get("/access-logs/export", {
+    params,
+    responseType: "blob",
+  });
+
+  // Lấy tên file từ header Content-Disposition hoặc fallback
+  const disposition: string = res.headers["content-disposition"] ?? "";
+  const match = disposition.match(/filename=([^;]+)/);
+  const filename = match ? match[1].trim() : "access_log.xlsx";
+
+  // Trigger download
+  const url = URL.createObjectURL(new Blob([res.data as BlobPart]));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+

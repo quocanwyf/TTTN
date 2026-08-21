@@ -48,6 +48,16 @@ export default function UsersPage() {
     { title: "Họ tên", dataIndex: "full_name", key: "full_name" },
     { title: "Email", dataIndex: "email", key: "email", render: (v: string | null) => v ?? "—" },
     {
+      title: "Vai trò",
+      dataIndex: "role",
+      key: "role",
+      render: (role: string) => (
+        <Tag color={role === "staff" ? "blue" : role === "contractor" ? "orange" : "default"}>
+          {role.toUpperCase()}
+        </Tag>
+      ),
+    },
+    {
       title: "Trạng thái",
       dataIndex: "is_active",
       key: "is_active",

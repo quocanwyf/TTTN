@@ -40,6 +40,12 @@ class FaceResult:
     det_score: float
     kps: np.ndarray
     embedding: np.ndarray  # 512-dim, đã L2-normalize (insightface normed_embedding)
+    # Norm (độ dài) của embedding THÔ trước khi L2-normalize. Bước normalize vứt bỏ
+    # đại lượng này, nhưng theo MagFace/AdaFace nó tương quan với CHẤT LƯỢNG ảnh
+    # (mặt rõ/chính diện -> norm lớn; mờ/nghiêng/thiếu sáng -> norm nhỏ). Giữ lại để
+    # dùng làm trọng số khi hợp nhất embedding đa frame — xem docs/08-ExecutionPlan.md
+    # Giai đoạn 6B, cải tiến B1-improve.
+    embedding_norm: float = 0.0
 
 
 @lru_cache(maxsize=1)
@@ -73,6 +79,7 @@ def detect_and_embed(frame: np.ndarray) -> list[FaceResult]:
             det_score=float(face.det_score),
             kps=face.kps,
             embedding=face.normed_embedding,
+            embedding_norm=float(np.linalg.norm(face.embedding)),
         )
         for face in faces
     ]

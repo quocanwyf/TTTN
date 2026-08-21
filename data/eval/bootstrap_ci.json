@@ -1,0 +1,385 @@
+{
+  "n_boot": 2000,
+  "seed": 42,
+  "method": "stratified-by-identity bootstrap (resample images within each of 20 test + N stranger identities, identities always present, threshold fixed at N6 value), paired across variants within a condition",
+  "per_variant": [
+    {
+      "variant": "E0",
+      "condition": "clean",
+      "point": 0.9975,
+      "boot_mean": 0.9974,
+      "ci_lo": 0.9918,
+      "ci_hi": 1.0,
+      "ci_width": 0.0082
+    },
+    {
+      "variant": "E1",
+      "condition": "clean",
+      "point": 0.9772,
+      "boot_mean": 0.9764,
+      "ci_lo": 0.9615,
+      "ci_hi": 0.9883,
+      "ci_width": 0.0267
+    },
+    {
+      "variant": "E2",
+      "condition": "clean",
+      "point": 0.9958,
+      "boot_mean": 0.9957,
+      "ci_lo": 0.9895,
+      "ci_hi": 0.9995,
+      "ci_width": 0.01
+    },
+    {
+      "variant": "E3",
+      "condition": "clean",
+      "point": 0.9963,
+      "boot_mean": 0.9961,
+      "ci_lo": 0.9901,
+      "ci_hi": 0.9999,
+      "ci_width": 0.0097
+    },
+    {
+      "variant": "E4",
+      "condition": "clean",
+      "point": 0.9941,
+      "boot_mean": 0.9939,
+      "ci_lo": 0.9867,
+      "ci_hi": 0.9993,
+      "ci_width": 0.0125
+    },
+    {
+      "variant": "E5",
+      "condition": "clean",
+      "point": 0.9878,
+      "boot_mean": 0.9873,
+      "ci_lo": 0.9764,
+      "ci_hi": 0.9961,
+      "ci_width": 0.0197
+    },
+    {
+      "variant": "E0_aug",
+      "condition": "clean",
+      "point": 0.9975,
+      "boot_mean": 0.9974,
+      "ci_lo": 0.9918,
+      "ci_hi": 1.0,
+      "ci_width": 0.0082
+    },
+    {
+      "variant": "E6",
+      "condition": "clean",
+      "point": 0.9975,
+      "boot_mean": 0.9974,
+      "ci_lo": 0.9918,
+      "ci_hi": 1.0,
+      "ci_width": 0.0082
+    },
+    {
+      "variant": "E7",
+      "condition": "clean",
+      "point": 0.9219,
+      "boot_mean": 0.9214,
+      "ci_lo": 0.9007,
+      "ci_hi": 0.9401,
+      "ci_width": 0.0394
+    },
+    {
+      "variant": "E8",
+      "condition": "clean",
+      "point": 0.9975,
+      "boot_mean": 0.9974,
+      "ci_lo": 0.9918,
+      "ci_hi": 1.0,
+      "ci_width": 0.0082
+    },
+    {
+      "variant": "E0",
+      "condition": "mixed",
+      "point": 0.9406,
+      "boot_mean": 0.9384,
+      "ci_lo": 0.9151,
+      "ci_hi": 0.9584,
+      "ci_width": 0.0433
+    },
+    {
+      "variant": "E1",
+      "condition": "mixed",
+      "point": 0.7698,
+      "boot_mean": 0.7644,
+      "ci_lo": 0.7236,
+      "ci_hi": 0.8033,
+      "ci_width": 0.0797
+    },
+    {
+      "variant": "E2",
+      "condition": "mixed",
+      "point": 0.8754,
+      "boot_mean": 0.8716,
+      "ci_lo": 0.8395,
+      "ci_hi": 0.9009,
+      "ci_width": 0.0614
+    },
+    {
+      "variant": "E3",
+      "condition": "mixed",
+      "point": 0.908,
+      "boot_mean": 0.905,
+      "ci_lo": 0.8757,
+      "ci_hi": 0.9298,
+      "ci_width": 0.0541
+    },
+    {
+      "variant": "E4",
+      "condition": "mixed",
+      "point": 0.8826,
+      "boot_mean": 0.8791,
+      "ci_lo": 0.8484,
+      "ci_hi": 0.9075,
+      "ci_width": 0.0591
+    },
+    {
+      "variant": "E5",
+      "condition": "mixed",
+      "point": 0.8402,
+      "boot_mean": 0.8357,
+      "ci_lo": 0.8006,
+      "ci_hi": 0.8691,
+      "ci_width": 0.0684
+    },
+    {
+      "variant": "E0_aug",
+      "condition": "mixed",
+      "point": 0.9664,
+      "boot_mean": 0.9649,
+      "ci_lo": 0.9469,
+      "ci_hi": 0.98,
+      "ci_width": 0.0331
+    },
+    {
+      "variant": "E6",
+      "condition": "mixed",
+      "point": 0.9499,
+      "boot_mean": 0.9481,
+      "ci_lo": 0.9268,
+      "ci_hi": 0.9669,
+      "ci_width": 0.0401
+    },
+    {
+      "variant": "E7",
+      "condition": "mixed",
+      "point": 0.7331,
+      "boot_mean": 0.7293,
+      "ci_lo": 0.6902,
+      "ci_hi": 0.7683,
+      "ci_width": 0.078
+    },
+    {
+      "variant": "E8",
+      "condition": "mixed",
+      "point": 0.9494,
+      "boot_mean": 0.9475,
+      "ci_lo": 0.9265,
+      "ci_hi": 0.9663,
+      "ci_width": 0.0398
+    },
+    {
+      "variant": "E0",
+      "condition": "mixed_hard",
+      "point": 0.69,
+      "boot_mean": 0.6827,
+      "ci_lo": 0.6356,
+      "ci_hi": 0.7258,
+      "ci_width": 0.0902
+    },
+    {
+      "variant": "E1",
+      "condition": "mixed_hard",
+      "point": 0.423,
+      "boot_mean": 0.4155,
+      "ci_lo": 0.3642,
+      "ci_hi": 0.4654,
+      "ci_width": 0.1013
+    },
+    {
+      "variant": "E2",
+      "condition": "mixed_hard",
+      "point": 0.5295,
+      "boot_mean": 0.5209,
+      "ci_lo": 0.4686,
+      "ci_hi": 0.5698,
+      "ci_width": 0.1012
+    },
+    {
+      "variant": "E3",
+      "condition": "mixed_hard",
+      "point": 0.6139,
+      "boot_mean": 0.6054,
+      "ci_lo": 0.555,
+      "ci_hi": 0.6528,
+      "ci_width": 0.0978
+    },
+    {
+      "variant": "E4",
+      "condition": "mixed_hard",
+      "point": 0.5519,
+      "boot_mean": 0.5431,
+      "ci_lo": 0.4904,
+      "ci_hi": 0.5913,
+      "ci_width": 0.1009
+    },
+    {
+      "variant": "E5",
+      "condition": "mixed_hard",
+      "point": 0.4866,
+      "boot_mean": 0.4779,
+      "ci_lo": 0.425,
+      "ci_hi": 0.5278,
+      "ci_width": 0.1028
+    },
+    {
+      "variant": "E0_aug",
+      "condition": "mixed_hard",
+      "point": 0.7655,
+      "boot_mean": 0.7595,
+      "ci_lo": 0.7181,
+      "ci_hi": 0.799,
+      "ci_width": 0.0809
+    },
+    {
+      "variant": "E6",
+      "condition": "mixed_hard",
+      "point": 0.7125,
+      "boot_mean": 0.7055,
+      "ci_lo": 0.6609,
+      "ci_hi": 0.7476,
+      "ci_width": 0.0868
+    },
+    {
+      "variant": "E7",
+      "condition": "mixed_hard",
+      "point": 0.3166,
+      "boot_mean": 0.3101,
+      "ci_lo": 0.2642,
+      "ci_hi": 0.3583,
+      "ci_width": 0.0941
+    },
+    {
+      "variant": "E8",
+      "condition": "mixed_hard",
+      "point": 0.6892,
+      "boot_mean": 0.6819,
+      "ci_lo": 0.6345,
+      "ci_hi": 0.7259,
+      "ci_width": 0.0915
+    }
+  ],
+  "pairs": [
+    {
+      "a": "E1",
+      "b": "E2",
+      "condition": "mixed_hard",
+      "point_diff_pp": 10.64,
+      "ci_lo_pp": 7.62,
+      "ci_hi_pp": 13.71,
+      "excludes_zero": true,
+      "p_approx": 0.0
+    },
+    {
+      "a": "E1",
+      "b": "E2",
+      "condition": "clean",
+      "point_diff_pp": 1.87,
+      "ci_lo_pp": 0.89,
+      "ci_hi_pp": 3.18,
+      "excludes_zero": true,
+      "p_approx": 0.0
+    },
+    {
+      "a": "E3",
+      "b": "E4",
+      "condition": "mixed_hard",
+      "point_diff_pp": -6.2,
+      "ci_lo_pp": -9.5,
+      "ci_hi_pp": -3.15,
+      "excludes_zero": true,
+      "p_approx": 0.0
+    },
+    {
+      "a": "E4",
+      "b": "E2",
+      "condition": "mixed_hard",
+      "point_diff_pp": -2.24,
+      "ci_lo_pp": -5.69,
+      "ci_hi_pp": 1.08,
+      "excludes_zero": false,
+      "p_approx": 0.202
+    },
+    {
+      "a": "E2",
+      "b": "E5",
+      "condition": "mixed_hard",
+      "point_diff_pp": -4.28,
+      "ci_lo_pp": -7.49,
+      "ci_hi_pp": -1.23,
+      "excludes_zero": true,
+      "p_approx": 0.005
+    },
+    {
+      "a": "E5",
+      "b": "E1",
+      "condition": "mixed_hard",
+      "point_diff_pp": -6.36,
+      "ci_lo_pp": -9.2,
+      "ci_hi_pp": -3.27,
+      "excludes_zero": true,
+      "p_approx": 0.0
+    },
+    {
+      "a": "E0",
+      "b": "E6",
+      "condition": "mixed_hard",
+      "point_diff_pp": 2.25,
+      "ci_lo_pp": 0.02,
+      "ci_hi_pp": 4.67,
+      "excludes_zero": true,
+      "p_approx": 0.045
+    },
+    {
+      "a": "E0",
+      "b": "E8",
+      "condition": "mixed_hard",
+      "point_diff_pp": -0.08,
+      "ci_lo_pp": -2.27,
+      "ci_hi_pp": 2.03,
+      "excludes_zero": false,
+      "p_approx": 0.944
+    },
+    {
+      "a": "E0",
+      "b": "E0_aug",
+      "condition": "mixed_hard",
+      "point_diff_pp": 7.55,
+      "ci_lo_pp": 4.84,
+      "ci_hi_pp": 10.59,
+      "excludes_zero": true,
+      "p_approx": 0.0
+    },
+    {
+      "a": "E0",
+      "b": "E0_aug",
+      "condition": "clean",
+      "point_diff_pp": 0.0,
+      "ci_lo_pp": 0.0,
+      "ci_hi_pp": 0.0,
+      "excludes_zero": false,
+      "p_approx": 2.0
+    }
+  ],
+  "spearman_final_loss_vs_f1_mixed_hard": {
+    "n_points": 9,
+    "point_estimate": -0.9833,
+    "ci_lo": -1.0,
+    "ci_hi": -0.8165
+  }
+}

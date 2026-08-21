@@ -1,10 +1,11 @@
-import { PlusOutlined } from "@ant-design/icons";
+import { DownloadOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, Card, DatePicker, Form, Input, Modal, Select, Space, Table, Tag, Typography, message } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import dayjs, { Dayjs } from "dayjs";
 import { useEffect, useState } from "react";
 import {
   createManualAccessLog,
+  exportAccessLogsExcel,
   getAccessLogStatistics,
   getCurrentStatus,
   listAccessLogs,
@@ -47,6 +48,7 @@ export default function AccessLogsPage() {
   const [manualOpen, setManualOpen] = useState(false);
   const [manualForm] = Form.useForm();
   const [manualSubmitting, setManualSubmitting] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     listUsers({ limit: 100 })
@@ -135,9 +137,31 @@ export default function AccessLogsPage() {
     }
   }
 
+  async function handleExport() {
+    setExporting(true);
+    try {
+      await exportAccessLogsExcel({
+        user_id: userId,
+        from: range[0].format(DATE_FMT),
+        to: range[1].format(DATE_FMT),
+        direction,
+      });
+      message.success("Đã xuất file Excel thành công");
+    } catch (err) {
+      message.error(extractErrorMessage(err, "Không xuất được file Excel"));
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const columns: ColumnsType<AccessLogItem> = [
     { title: "Thời điểm", dataIndex: "event_time", key: "event_time", render: (v: string) => dayjs(v).format("DD/MM/YYYY HH:mm:ss") },
-    { title: "Người dùng", dataIndex: "full_name", key: "full_name" },
+    { 
+      title: "Họ tên", 
+      dataIndex: "full_name", 
+      key: "full_name",
+      render: (v: string, record: AccessLogItem) => `${v} (${record.subject_type === 'visitor' ? 'Khách' : 'Cư dân'})`
+    },
     {
       title: "Chiều",
       dataIndex: "direction",
@@ -222,11 +246,32 @@ export default function AccessLogsPage() {
               }}
             />
           </Space>
-          {isSuperAdmin && (
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => setManualOpen(true)}>
-              Hiệu chỉnh thủ công
+          <Space>
+            <Button
+              icon={<DownloadOutlined />}
+              loading={exporting}
+              onClick={handleExport}
+              style={{
+                borderRadius: 9999,
+                height: 40,
+                borderColor: "#8C9A84",
+                color: "#8C9A84",
+                fontWeight: 500,
+              }}
+            >
+              Xuất Excel
             </Button>
-          )}
+            {isSuperAdmin && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => setManualOpen(true)}
+                style={{ borderRadius: 9999, height: 40, paddingInline: 20 }}
+              >
+                Hiệu chỉnh thủ công
+              </Button>
+            )}
+          </Space>
         </Space>
 
         <Typography.Text type="secondary">Tổng {total} sự kiện</Typography.Text>

@@ -1,0 +1,92 @@
+{
+  "created_at": "2026-07-31 15:16:56",
+  "experiment": "6C-D4 — cùng nút cổ chai thông tin (24 px, INTER_AREA), khác cách phóng lại",
+  "model": "AdaFace IR-50 (MS1MV2)",
+  "target_width": 24,
+  "design_note": "Mọi cánh dùng CHUNG một phép thu nhỏ INTER_AREA về 24 px => lượng thông tin như nhau. Chỉ khác cách phóng lại => chỉ khác thống kê tầng thấp. Đây là biến độc lập duy nhất.",
+  "arms": {
+    "clean_reference": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.2004,
+      "genuine_mean": 0.7385,
+      "auc": 0.9999,
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "threshold": 0.27
+    },
+    "nearest": {
+      "n_detected": 0,
+      "n_probe": 868,
+      "detect_rate": 0.0,
+      "high_freq_ratio": null,
+      "genuine_mean": null,
+      "auc": null,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "threshold": null,
+      "note": "detector KHÔNG tìm thấy mặt ở bất kỳ ảnh nào"
+    },
+    "linear": {
+      "n_detected": 864,
+      "n_probe": 868,
+      "detect_rate": 0.9954,
+      "high_freq_ratio": 0.1712,
+      "genuine_mean": 0.2611,
+      "auc": 0.9827,
+      "macro_recall": 0.8517,
+      "macro_f1": 0.836,
+      "threshold": 0.14
+    },
+    "cubic": {
+      "n_detected": 863,
+      "n_probe": 868,
+      "detect_rate": 0.9942,
+      "high_freq_ratio": 0.1689,
+      "genuine_mean": 0.2736,
+      "auc": 0.9879,
+      "macro_recall": 0.8806,
+      "macro_f1": 0.8882,
+      "threshold": 0.155
+    },
+    "lanczos4": {
+      "n_detected": 859,
+      "n_probe": 868,
+      "detect_rate": 0.9896,
+      "high_freq_ratio": 0.1688,
+      "genuine_mean": 0.2692,
+      "auc": 0.9888,
+      "macro_recall": 0.841,
+      "macro_f1": 0.8662,
+      "threshold": 0.165
+    },
+    "linear_unsharp": {
+      "n_detected": 846,
+      "n_probe": 868,
+      "detect_rate": 0.9747,
+      "high_freq_ratio": 0.1749,
+      "genuine_mean": 0.2598,
+      "auc": 0.9843,
+      "macro_recall": 0.8275,
+      "macro_f1": 0.8354,
+      "threshold": 0.145
+    }
+  },
+  "arms_with_no_detection": [
+    "nearest"
+  ],
+  "discriminators": {
+    "kernels_compared": [
+      "linear",
+      "cubic",
+      "lanczos4",
+      "linear_unsharp"
+    ],
+    "auc_spread_across_kernels": 0.0061,
+    "genuine_spread_across_kernels": 0.0138,
+    "unsharp_minus_linear_genuine": -0.0013,
+    "high_freq_ratio_spread": 0.0061
+  },
+  "verdict": "VÔ HIỆU — các kernel không tạo ra khác biệt thống kê đủ lớn; thí nghiệm không có biến độc lập"
+}

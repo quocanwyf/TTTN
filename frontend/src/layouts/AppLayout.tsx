@@ -13,12 +13,15 @@ import { useMemo } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { logout as logoutApi } from "../api/auth";
 import { useAuthStore } from "../store/authStore";
+import PaperGrain from "../components/PaperGrain";
 
 const { Header, Sider, Content } = Layout;
 
 const menuItems = [
   { key: "/", icon: <DashboardOutlined />, label: <Link to="/">Dashboard</Link> },
   { key: "/users", icon: <TeamOutlined />, label: <Link to="/users">Người dùng</Link> },
+  { key: "/enrollment-requests", icon: <TeamOutlined />, label: <Link to="/enrollment-requests">Duyệt Yêu cầu</Link> },
+  { key: "/visitors", icon: <IdcardOutlined />, label: <Link to="/visitors">Khách vãng lai</Link> },
   { key: "/access-logs", icon: <IdcardOutlined />, label: <Link to="/access-logs">Lịch sử ra/vào</Link> },
   { key: "/unknown-logs", icon: <WarningOutlined />, label: <Link to="/unknown-logs">Unknown Log</Link> },
   { key: "/cameras", icon: <CameraOutlined />, label: <Link to="/cameras">Camera</Link> },
@@ -50,29 +53,32 @@ export default function AppLayout() {
   }
 
   return (
-    <Layout style={{ minHeight: "100vh" }}>
-      <Sider breakpoint="lg" collapsedWidth="0">
-        <div style={{ color: "#fff", textAlign: "center", padding: 16, fontWeight: 600 }}>
-          TTTN Access Control
-        </div>
-        <Menu theme="dark" mode="inline" selectedKeys={[selectedKey]} items={menuItems} />
-      </Sider>
-      <Layout>
-        <Header style={{ background: "#fff", padding: "0 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span>Hệ thống điểm danh & kiểm soát ra vào bằng nhận dạng khuôn mặt</span>
-          <Space>
-            <Typography.Text>
-              {admin?.full_name} ({admin?.role === "super_admin" ? "Super Admin" : "Staff"})
-            </Typography.Text>
-            <Button icon={<LogoutOutlined />} onClick={handleLogout}>
-              Đăng xuất
-            </Button>
-          </Space>
-        </Header>
-        <Content style={{ margin: 16 }}>
-          <Outlet />
-        </Content>
+    <>
+      <PaperGrain />
+      <Layout style={{ minHeight: "100vh" }}>
+        <Sider breakpoint="lg" collapsedWidth="0">
+          <div style={{ color: "#c8d4c9", textAlign: "center", padding: "24px 16px", fontFamily: "var(--font-heading)", fontStyle: "italic", fontSize: 22, fontWeight: 600, borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+            TTTN Access Control
+          </div>
+          <Menu theme="dark" mode="inline" selectedKeys={[selectedKey]} items={menuItems} />
+        </Sider>
+        <Layout>
+          <Header style={{ background: "transparent", padding: "0 24px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid var(--color-border)" }}>
+            <span>Hệ thống điểm danh & kiểm soát ra vào bằng nhận dạng khuôn mặt</span>
+            <Space>
+              <Typography.Text>
+                {admin?.full_name} ({admin?.role === "super_admin" ? "Super Admin" : "Staff"})
+              </Typography.Text>
+              <Button icon={<LogoutOutlined />} onClick={handleLogout} style={{ borderRadius: 9999 }}>
+                Đăng xuất
+              </Button>
+            </Space>
+          </Header>
+          <Content style={{ margin: 16 }}>
+            <Outlet />
+          </Content>
+        </Layout>
       </Layout>
-    </Layout>
+    </>
   );
 }

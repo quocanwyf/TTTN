@@ -22,6 +22,10 @@ from app.routers import (
     system_configs,
     unknown_logs,
     users,
+    visitors,
+    enrollment_requests,
+    dashboard_stats,
+    hardware,
 )
 from app.services.matching import embedding_cache
 from app.services.retention import run_retention_loop
@@ -59,15 +63,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Hệ thống điểm danh & kiểm soát ra vào bằng nhận dạng khuôn mặt",
-    version="0.1.0",
-    description="API backend — xem docs/07-RestApi.md cho đặc tả đầy đủ.",
+    title="Smart Access Control",
+    description="Backend nhận diện khuôn mặt và quản lý vào ra",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
+# CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -86,7 +91,11 @@ app.include_router(system_configs.router, prefix=API_PREFIX)
 app.include_router(evaluations.router, prefix=API_PREFIX)
 app.include_router(benchmarks.router, prefix=API_PREFIX)
 app.include_router(recognition.router, prefix=API_PREFIX)
+app.include_router(visitors.router, prefix=API_PREFIX)
+app.include_router(enrollment_requests.router, prefix=API_PREFIX)
+app.include_router(dashboard_stats.router, prefix=API_PREFIX)
 app.include_router(realtime_ws.router, prefix=API_PREFIX)
+app.include_router(hardware.router) # Router bắt trực tiếp ở /upload
 
 os.makedirs(settings.media_root, exist_ok=True)
 app.mount("/media", StaticFiles(directory=settings.media_root), name="media")

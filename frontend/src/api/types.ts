@@ -18,6 +18,7 @@ export interface UserListItem {
   user_code: string;
   full_name: string;
   email: string | null;
+  role: "resident" | "staff" | "contractor";
   is_active: boolean;
 }
 
@@ -43,6 +44,7 @@ export interface EnrollResult {
   user_id: number;
   user_code: string;
   full_name: string;
+  role: "resident" | "staff" | "contractor";
   is_active: boolean;
   embeddings_created: number;
   rejected_images: { filename: string; reason: string }[];
@@ -65,7 +67,9 @@ export type AccessDirection = "IN" | "OUT";
 
 export interface AccessLogItem {
   access_log_id: number;
-  user_id: number;
+  user_id: number | null;
+  visitor_id: number | null;
+  subject_type: string;
   full_name: string;
   event_time: string;
   direction: AccessDirection;

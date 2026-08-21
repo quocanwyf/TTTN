@@ -1,0 +1,77 @@
+{
+  "tag": "arcface_scrfd_landmark_mixed_hard",
+  "created_at": "2026-07-31 09:08:52",
+  "threshold": 0.35,
+  "separation": {
+    "intra_mean": 0.5075,
+    "intra_min": 0.0679,
+    "inter_mean": 0.0416,
+    "inter_max": 0.2365,
+    "auc": 0.99896
+  },
+  "quality_signal": {
+    "r_norm_vs_own_similarity": 0.4191,
+    "r_detscore_vs_own_similarity": 0.1375,
+    "r_product_vs_own_similarity": 0.348,
+    "r_detscore_vs_norm": 0.1868,
+    "verdict": "ỦNG HỘ"
+  },
+  "by_condition": [
+    {
+      "condition": "blur13",
+      "n": 174,
+      "recall": 0.9943,
+      "intra_mean": 0.6716,
+      "intra_min": 0.0932,
+      "detect_missed": 0
+    },
+    {
+      "condition": "dark15",
+      "n": 143,
+      "recall": 0.8322,
+      "intra_mean": 0.602,
+      "intra_min": 0.0679,
+      "detect_missed": 22
+    },
+    {
+      "condition": "dark25_jpeg15",
+      "n": 171,
+      "recall": 0.4795,
+      "intra_mean": 0.481,
+      "intra_min": 0.2889,
+      "detect_missed": 79
+    },
+    {
+      "condition": "small24_blur7",
+      "n": 150,
+      "recall": 0.5267,
+      "intra_mean": 0.3482,
+      "intra_min": 0.0892,
+      "detect_missed": 0
+    },
+    {
+      "condition": "small28",
+      "n": 166,
+      "recall": 0.8072,
+      "intra_mean": 0.4246,
+      "intra_min": 0.1468,
+      "detect_missed": 1
+    }
+  ],
+  "n_errors": 217,
+  "error_breakdown": {
+    "DETECT_TRUOT": 102,
+    "TU_CHOI_NHAM": 115,
+    "NHAN_SAI_DANH_TINH": 0,
+    "NHAN_NHAM_NGUOI_LA": 0
+  },
+  "n_detect_missed": 112,
+  "macro_f1_at_threshold": 0.7927,
+  "figures": [
+    "C:\\Programming\\TTTN\\data\\eval\\figures\\arcface_scrfd_landmark_mixed_hard_distribution.png",
+    "C:\\Programming\\TTTN\\data\\eval\\figures\\arcface_scrfd_landmark_mixed_hard_roc.png",
+    "C:\\Programming\\TTTN\\data\\eval\\figures\\arcface_scrfd_landmark_mixed_hard_quality_signal.png",
+    "C:\\Programming\\TTTN\\data\\eval\\figures\\arcface_scrfd_landmark_mixed_hard_tsne.png",
+    "C:\\Programming\\TTTN\\data\\eval\\figures\\arcface_scrfd_landmark_mixed_hard_threshold.png"
+  ]
+}

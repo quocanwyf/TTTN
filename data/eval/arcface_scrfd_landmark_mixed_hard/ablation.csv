@@ -1,0 +1,5 @@
+config,mo_ta,threshold,z_threshold,macro_f1,std_f1,macro_precision,macro_recall,macro_far,macro_frr,misid_rate,intra_mean,intra_min,auc,delta_f1_pp
+baseline,Baseline — chỉ dùng embedding frame CUỐI của chuỗi (code Giai đoạn 4),0.25,,0.9737,0.0394,1.0,0.9516,0.0,0.0484,0.0,0.5117,0.0932,0.999187,0.0
+b1_mean,+B1 (đối chứng) — gộp trung bình ĐỀU cả chuỗi,0.26,,0.9882,0.0335,1.0,0.9786,0.0,0.0214,0.0,0.6077,0.2181,0.999998,1.445
+b1_quality,+B1 — gộp có TRỌNG SỐ chất lượng (det_score × norm),0.25,,0.9953,0.0149,1.0,0.9911,0.0,0.0089,0.0,0.6085,0.2534,1.0,2.159
+b1_quality_b2,+B1+B2 — thêm chuẩn hoá cohort (z ≥ 0.00),0.25,0.0,0.9953,0.0149,1.0,0.9911,0.0,0.0089,0.0,11.9026,0.0,0.9967,2.159

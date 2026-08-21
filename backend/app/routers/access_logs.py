@@ -38,7 +38,19 @@ def list_access_logs(
     if date_from is not None and date_to is not None and date_from > date_to:
         raise ApiError(status.HTTP_400_BAD_REQUEST, "INVALID_DATE_RANGE", "Khoảng thời gian không hợp lệ")
 
-    query = select(AccessLog, User.full_name).join(User, AccessLog.user_id == User.user_id)
+    query = select(
+        AccessLog,
+        case(
+            (AccessLog.user_id.isnot(None), User.full_name),
+            (AccessLog.visitor_id.isnot(None), Visitor.full_name)
+        ).label("full_name"),
+        case(
+            (AccessLog.user_id.isnot(None), "user"),
+            (AccessLog.visitor_id.isnot(None), "visitor")
+        ).label("subject_type")
+    ).outerjoin(User, AccessLog.user_id == User.user_id) \
+     .outerjoin(Visitor, AccessLog.visitor_id == Visitor.visitor_id)
+
     if user_id is not None:
         query = query.where(AccessLog.user_id == user_id)
     if date_from is not None:
@@ -58,12 +70,14 @@ def list_access_logs(
             {
                 "access_log_id": log.access_log_id,
                 "user_id": log.user_id,
+                "visitor_id": log.visitor_id,
+                "subject_type": subject_type,
                 "full_name": full_name,
                 "event_time": log.event_time,
                 "direction": log.direction,
                 "camera_id": log.camera_id,
             }
-            for log, full_name in rows
+            for log, full_name, subject_type in rows
         ],
         "meta": {"page": page, "limit": limit, "total": total},
     }
@@ -154,6 +168,113 @@ def current_status(user_id: int, db: Session = Depends(get_db), admin: Admin = D
         "current_state": current_state,
         "last_event": {"direction": last.direction, "event_time": last.event_time} if last is not None else None,
     }
+
+
+@router.get("/export")
+def export_access_logs_excel(
+    user_id: int | None = Query(default=None),
+    date_from: date | None = Query(default=None, alias="from"),
+    date_to: date | None = Query(default=None, alias="to"),
+    direction: str | None = Query(default=None, pattern="^(IN|OUT)$"),
+    db: Session = Depends(get_db),
+    admin: Admin = Depends(get_current_admin),
+):
+    """Xuất Access Log ra file Excel (.xlsx) với các bộ lọc tương tự list endpoint."""
+    import io
+    import openpyxl
+    from fastapi.responses import StreamingResponse
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
+    query = select(
+        AccessLog,
+        case(
+            (AccessLog.user_id.isnot(None), User.full_name),
+            (AccessLog.visitor_id.isnot(None), Visitor.full_name)
+        ).label("full_name"),
+        case(
+            (AccessLog.user_id.isnot(None), "user"),
+            (AccessLog.visitor_id.isnot(None), "visitor")
+        ).label("subject_type")
+    ).outerjoin(User, AccessLog.user_id == User.user_id) \
+     .outerjoin(Visitor, AccessLog.visitor_id == Visitor.visitor_id)
+     
+    if user_id is not None:
+        query = query.where(AccessLog.user_id == user_id)
+    if date_from is not None:
+        query = query.where(AccessLog.event_time >= datetime.combine(date_from, time.min))
+    if date_to is not None:
+        query = query.where(AccessLog.event_time <= datetime.combine(date_to, time.max))
+    if direction is not None:
+        query = query.where(AccessLog.direction == direction)
+
+    rows = db.execute(query.order_by(AccessLog.event_time.desc()).limit(10000)).all()
+
+    # Tạo workbook
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Lịch sử ra vào"
+
+    # Style header — màu Forest Green của design system
+    header_fill = PatternFill("solid", fgColor="2D3A31")
+    header_font = Font(bold=True, color="FFFFFF", size=11)
+    header_align = Alignment(horizontal="center", vertical="center", wrap_text=True)
+
+    headers = ["STT", "Thời điểm", "Họ tên", "Mã số", "Chiều", "Camera", "Nguồn", "Ghi chú"]
+    col_widths = [6, 22, 25, 15, 8, 10, 10, 30]
+
+    for col_idx, (header, width) in enumerate(zip(headers, col_widths), 1):
+        cell = ws.cell(row=1, column=col_idx, value=header)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = header_align
+        ws.column_dimensions[get_column_letter(col_idx)].width = width
+
+    ws.row_dimensions[1].height = 28
+
+    # Điền dữ liệu
+    direction_label = {"IN": "Vào", "OUT": "Ra"}
+    source_label = {"AUTO": "Tự động", "MANUAL": "Thủ công"}
+
+    for stt, (log, full_name, subject_type) in enumerate(rows, 1):
+        ws.append([
+            stt,
+            log.event_time.strftime("%d/%m/%Y %H:%M:%S") if log.event_time else "",
+            f"{full_name} ({'Khách' if subject_type == 'visitor' else 'Cư dân'})",
+            "",   # user_code — không có trong join hiện tại, để trống
+            direction_label.get(log.direction, log.direction),
+            f"Camera #{log.camera_id}" if log.camera_id else "—",
+            source_label.get(log.source, log.source),
+            log.note or "",
+        ])
+        # Canh giữa cột STT và Chiều
+        ws.cell(row=stt + 1, column=1).alignment = Alignment(horizontal="center")
+        ws.cell(row=stt + 1, column=5).alignment = Alignment(horizontal="center")
+
+    # Thêm dòng tổng kết ở cuối
+    ws.append([])
+    summary_row = ws.max_row + 1
+    ws.cell(row=summary_row, column=1, value=f"Tổng cộng: {len(rows)} sự kiện")
+    ws.cell(row=summary_row, column=1).font = Font(italic=True, color="6B7A6E")
+
+    # Freeze header row
+    ws.freeze_panes = "A2"
+
+    # Xuất ra bytes
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+
+    # Tên file có khoảng thời gian
+    from_str = date_from.strftime("%d%m%Y") if date_from else "all"
+    to_str = date_to.strftime("%d%m%Y") if date_to else "all"
+    filename = f"access_log_{from_str}_{to_str}.xlsx"
+
+    return StreamingResponse(
+        buf,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
 
 
 @router.get("/{access_log_id}")
