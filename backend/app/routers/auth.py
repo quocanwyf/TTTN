@@ -13,7 +13,7 @@ import logging
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
@@ -42,6 +42,7 @@ from app.schemas.auth import (
 from app.models.audit_log import AuditLog
 from app.models.password_reset_token import PasswordResetToken
 from app.models.refresh_session import RefreshSession
+from app.services.email_delivery import password_reset_email_sender
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -149,14 +150,21 @@ def change_password(
 
 
 @router.post("/forgot-password", status_code=status.HTTP_202_ACCEPTED)
-def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
+def forgot_password(
+    payload: ForgotPasswordRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
     admin = db.query(Admin).filter(Admin.email == payload.email).first()
     response = {"message": "Nếu email tồn tại, hướng dẫn đặt lại mật khẩu đã được tạo"}
     if admin is not None and admin.is_active:
         token = secrets.token_urlsafe(32)
         db.add(PasswordResetToken(admin_id=admin.admin_id, token_hash=_digest(token), expires_at=datetime.now(timezone.utc) + timedelta(minutes=settings.password_reset_expire_minutes)))
         db.add(AuditLog(admin_id=admin.admin_id, action="AUTH_PASSWORD_RESET_REQUESTED")); db.commit()
-        logger.warning("Password reset requested for admin_id=%s; configure an email adapter for production", admin.admin_id)
+        if password_reset_email_sender.configured:
+            background_tasks.add_task(password_reset_email_sender.send, admin.email, token)
+        else:
+            logger.warning("Password reset requested for admin_id=%s; SMTP delivery is disabled", admin.admin_id)
         if settings.password_reset_debug_return_token:
             response["reset_token"] = token
     return response

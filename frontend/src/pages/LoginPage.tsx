@@ -1,7 +1,7 @@
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { Button, Card, Form, Input, Typography, message } from "antd";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { login } from "../api/auth";
 import { extractErrorMessage } from "../api/errors";
 import { useAuthStore } from "../store/authStore";
@@ -54,6 +54,7 @@ export default function LoginPage() {
             </Button>
           </Form.Item>
         </Form>
+        <div style={{ textAlign: "center" }}><Link to="/forgot-password">Quên mật khẩu?</Link></div>
         </Card>
       </div>
     </>

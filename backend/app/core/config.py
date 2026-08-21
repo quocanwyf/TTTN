@@ -28,6 +28,14 @@ class Settings(BaseSettings):
     demo_mode: bool = False
     password_reset_expire_minutes: int = 30
     password_reset_debug_return_token: bool = False
+    password_reset_base_url: str = "http://localhost:5173/reset-password"
+    smtp_enabled: bool = False
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_from_email: str | None = None
+    smtp_use_tls: bool = True
     anti_spoof_enabled: bool = False
     anti_spoof_mode: str = "monitor"
     anti_spoof_model_path: str | None = None

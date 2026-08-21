@@ -2,6 +2,7 @@ import numpy as np
 from app.core.config import settings
 from app.services.anti_spoof import AntiSpoofDetector
 from app.services.notifications import TelegramNotifier
+from app.services.email_delivery import PasswordResetEmailSender
 from app.routers.hardware import enhance_esp32_image
 
 
@@ -25,6 +26,49 @@ def test_telegram_disabled_does_not_queue_sensitive_message():
     notifier = TelegramNotifier()
     assert notifier.enqueue("image_path=/private embedding=secret") is False
     assert notifier.queue.empty()
+
+
+def test_password_reset_email_uses_configured_smtp(monkeypatch):
+    sent = []
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout):
+            assert (host, port, timeout) == ("smtp.example.test", 587, 15)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def starttls(self, context):
+            assert context is not None
+
+        def login(self, username, password):
+            assert (username, password) == ("sender@example.test", "app-password")
+
+        def send_message(self, message):
+            sent.append(message)
+
+    monkeypatch.setattr(settings, "smtp_enabled", True)
+    monkeypatch.setattr(settings, "smtp_host", "smtp.example.test")
+    monkeypatch.setattr(settings, "smtp_port", 587)
+    monkeypatch.setattr(settings, "smtp_username", "sender@example.test")
+    monkeypatch.setattr(settings, "smtp_password", "app-password")
+    monkeypatch.setattr(settings, "smtp_from_email", "sender@example.test")
+    monkeypatch.setattr(settings, "smtp_use_tls", True)
+    monkeypatch.setattr(settings, "password_reset_base_url", "https://access.example.test/reset-password")
+    monkeypatch.setattr("app.services.email_delivery.smtplib.SMTP", FakeSMTP)
+
+    assert PasswordResetEmailSender().send("admin@example.test", "one-time-token") is True
+    assert len(sent) == 1
+    assert sent[0]["To"] == "admin@example.test"
+    assert "one-time-token" in sent[0].get_content()
+
+
+def test_password_reset_email_is_disabled_without_credentials(monkeypatch):
+    monkeypatch.setattr(settings, "smtp_enabled", False)
+    assert PasswordResetEmailSender().send("admin@example.test", "secret-token") is False
 
 
 def test_esp32_enhancement_lifts_dark_frame():

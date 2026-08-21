@@ -16,6 +16,8 @@ import VisitorManagementPage from "./pages/visitors/VisitorManagementPage";
 import EvaluationsPage from "./pages/EvaluationsPage";
 import AdminsPage from "./pages/AdminsPage";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 const botanicalTheme = {
   token: {
@@ -75,6 +77,8 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/self-service" element={<SelfServicePage />} />
           <Route element={<RequireAuth />}>
             <Route path="/change-password" element={<ChangePasswordPage />} />

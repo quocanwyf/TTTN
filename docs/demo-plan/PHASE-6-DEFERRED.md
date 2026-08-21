@@ -27,8 +27,9 @@ report đã được kiểm chứng runtime.
 
 ## Session 6.3 — Authentication/Admin nâng cao
 
-**DONE (local):** admin UI, audit log, forgot/reset, forced first-password change,
-refresh rotation/revocation đã có; email delivery production chưa cấu hình.
+**DONE (local) / email field pending:** admin UI, audit log, forgot/reset UI + API,
+SMTP adapter, forced first-password change và refresh rotation/revocation đã có;
+cần tài khoản SMTP thật để xác nhận email và link reset end-to-end.
 
 - Admin management UI.
 - Forgot/reset password.

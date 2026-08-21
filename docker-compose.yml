@@ -29,6 +29,14 @@ services:
       DEMO_MODE: ${DEMO_MODE:-true}
       CORS_ORIGINS: '["http://localhost:8080"]'
       ESP32_DEVICE_TOKEN: ${ESP32_DEVICE_TOKEN:-}
+      PASSWORD_RESET_BASE_URL: ${PASSWORD_RESET_BASE_URL:-http://localhost:8080/reset-password}
+      SMTP_ENABLED: ${SMTP_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
     volumes:
       - ./data:/app/data
     depends_on:
