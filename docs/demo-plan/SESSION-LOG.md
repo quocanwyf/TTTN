@@ -3,7 +3,7 @@
 ## Session hiện tại
 
 - **Phase:** 0 — Khôi phục baseline
-- **Session:** 0.2 — Sửa test, build và runtime lỗi chắc chắn
+- **Session:** 0.3 — Fresh database
 - **Status:** `READY`
 - **Branch dự kiến:** `codex/demo-pipeline`
 - **Cập nhật gần nhất:** 2026-08-21
@@ -19,14 +19,13 @@
 
 ## Blocker hiện tại
 
-- Chưa có snapshot source an toàn.
-- Test/build chưa xanh.
+- Đã có snapshot source an toàn tại commit `7ef1e9a` trên branch `codex/demo-pipeline`.
 - `db/init` có schema và migration trùng nhau.
 
 ## Việc tiếp theo
 
-1. Thực hiện Session 0.1 trong `PHASE-0-BASELINE.md`.
-2. Sau đó làm Session 0.2 sửa test/build/runtime.
+1. Thực hiện Session 0.3 dựng fresh database trong `PHASE-0-BASELINE.md`.
+2. Không chuyển Phase 1 trước khi fresh DB và health endpoint qua gate Phase 0.
 3. Không làm ESP32, Telegram hoặc deploy trong Phase 0.
 
 ## Mẫu ghi khi kết thúc session
@@ -45,6 +44,28 @@
 ```
 
 ## Lịch sử
+
+### 2026-08-21 — Session 0.2 — Sửa test, build và runtime lỗi chắc chắn
+
+- Status: `DONE`
+- Mục tiêu: đưa backend test, frontend lint/build và Python compile về trạng thái xanh; thống nhất contract nhận dạng user/visitor.
+- File đã đổi:
+  - `backend/app/routers/access_logs.py`
+  - `backend/app/routers/recognition.py`
+  - `backend/tests/test_access_control.py`
+  - `backend/tests/test_matching_improvements.py`
+  - `frontend/src/components/charts/HourlyBarChart.tsx`
+  - `frontend/src/pages/SelfServicePage.tsx`
+  - `docs/demo-plan/README.md`, `SESSION-LOG.md`, `PHASE-0-BASELINE.md`
+- Kiểm chứng đã chạy:
+  - `conda run -n tttn --no-capture-output python -m pytest -q` -> PASS; `30 passed`, còn 1 cảnh báo deprecation từ dependency Starlette/httpx.
+  - `npm run lint` -> PASS; không còn warning unused import.
+  - `npm run build` -> PASS; TypeScript và Vite build thành công, còn cảnh báo bundle lớn hơn 500 kB.
+  - `conda run -n tttn --no-capture-output python -m compileall -q app tests` -> PASS.
+  - `rg` toàn backend cho `.observe(`, `match.user_id` và `MatchResult(` -> PASS; mọi call site dùng `subject_type + subject_id`, không còn `match.user_id`.
+- Quyết định nghiệp vụ/kỹ thuật: khóa định danh accumulator bằng cả loại subject và ID, vì `user:10` và `visitor:10` là hai danh tính khác nhau; REST recognition trả `subject_type` và `subject_id` theo đúng `MatchResult`.
+- Lỗi còn lại: chưa dựng fresh DB; `db/init/001_schema.sql` và `002-004` còn chồng chéo. Cảnh báo dependency/bundle không chặn gate 0.2.
+- Session tiếp theo: 0.3 — Fresh database.
 
 ### 2026-08-21 — Session 0.1 — Bảo toàn source và chốt baseline
 

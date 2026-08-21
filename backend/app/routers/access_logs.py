@@ -12,6 +12,7 @@ from app.core.errors import ApiError
 from app.models.access_log import AccessLog
 from app.models.admin import Admin
 from app.models.user import User
+from app.models.visitor import Visitor
 from app.schemas.access_log import ManualAccessLogRequest
 from app.services.access_control import get_last_access_log
 

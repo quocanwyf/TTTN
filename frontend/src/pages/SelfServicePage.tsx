@@ -1,5 +1,5 @@
-import { CameraOutlined, CheckCircleOutlined, LoadingOutlined, UserOutlined } from "@ant-design/icons";
-import { Button, Card, Col, Form, Input, Layout, message, Row, Select, Typography, Space, Progress } from "antd";
+import { CheckCircleOutlined, LoadingOutlined } from "@ant-design/icons";
+import { Button, Card, Col, Form, Input, Layout, message, Progress, Row, Select, Typography } from "antd";
 import { useState, useRef, useCallback, useEffect } from "react";
 import Webcam from "react-webcam";
 import { submitEnrollmentRequest } from "../api/enrollmentRequests";

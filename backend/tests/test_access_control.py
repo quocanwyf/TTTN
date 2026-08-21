@@ -16,40 +16,48 @@ def test_frame_accumulator_confirms_exactly_on_third_consecutive_frame():
     """Sửa off-by-one theo mentor review: frame thứ 3 liên tiếp phải CONFIRMED ngay,
     không phải đợi tới frame thứ 4."""
     acc = FrameAccumulator()
-    assert acc.observe(user_id=10) is False  # frame 1
-    assert acc.observe(user_id=10) is False  # frame 2
-    assert acc.observe(user_id=10) is True  # frame 3 -> CONFIRMED
+    assert acc.observe(subject_type="user", subject_id=10) is False  # frame 1
+    assert acc.observe(subject_type="user", subject_id=10) is False  # frame 2
+    assert acc.observe(subject_type="user", subject_id=10) is True  # frame 3 -> CONFIRMED
 
 
 def test_frame_accumulator_resets_counter_on_identity_change():
     """T5: danh tính thay đổi giữa chừng -> reset bộ đếm về 1, không cộng dồn."""
     acc = FrameAccumulator()
-    assert acc.observe(user_id=10) is False
-    assert acc.observe(user_id=11) is False  # đổi danh tính -> count reset = 1
-    assert acc.observe(user_id=11) is False  # count = 2
-    assert acc.observe(user_id=11) is True  # count = 3 -> CONFIRMED
+    assert acc.observe(subject_type="user", subject_id=10) is False
+    assert acc.observe(subject_type="user", subject_id=11) is False  # đổi danh tính -> count reset = 1
+    assert acc.observe(subject_type="user", subject_id=11) is False  # count = 2
+    assert acc.observe(subject_type="user", subject_id=11) is True  # count = 3 -> CONFIRMED
 
 
-def test_frame_accumulator_resets_on_none_unknown():
-    """Unknown (user_id=None) reset bộ đếm — không tích lũy qua khoảng Unknown xen giữa."""
+def test_frame_accumulator_resets_on_unknown():
+    """Unknown reset bộ đếm — không tích lũy qua khoảng Unknown xen giữa."""
     acc = FrameAccumulator()
-    assert acc.observe(user_id=10) is False
-    assert acc.observe(user_id=None) is False
-    assert acc.observe(user_id=10) is False  # phải đếm lại từ đầu, chưa CONFIRMED
-    assert acc.observe(user_id=10) is False
-    assert acc.observe(user_id=10) is True
+    assert acc.observe(subject_type="user", subject_id=10) is False
+    assert acc.observe(subject_type=None, subject_id=None) is False
+    assert acc.observe(subject_type="user", subject_id=10) is False  # phải đếm lại từ đầu, chưa CONFIRMED
+    assert acc.observe(subject_type="user", subject_id=10) is False
+    assert acc.observe(subject_type="user", subject_id=10) is True
+
+
+def test_frame_accumulator_confirms_visitor_independently_from_user():
+    acc = FrameAccumulator()
+    assert acc.observe(subject_type="user", subject_id=10) is False
+    assert acc.observe(subject_type="visitor", subject_id=10) is False
+    assert acc.observe(subject_type="visitor", subject_id=10) is False
+    assert acc.observe(subject_type="visitor", subject_id=10) is True
 
 
 def test_frame_accumulator_requires_fresh_3_frames_after_each_confirm():
     """Sau khi CONFIRMED (Action: reset frame_count=0), phải đủ 3 frame MỚI mới
     CONFIRMED lần tiếp theo — không tự động re-fire ở các frame giữ nguyên danh tính."""
     acc = FrameAccumulator()
-    assert acc.observe(user_id=10) is False
-    assert acc.observe(user_id=10) is False
-    assert acc.observe(user_id=10) is True  # confirm #1
-    assert acc.observe(user_id=10) is False
-    assert acc.observe(user_id=10) is False
-    assert acc.observe(user_id=10) is True  # confirm #2
+    assert acc.observe(subject_type="user", subject_id=10) is False
+    assert acc.observe(subject_type="user", subject_id=10) is False
+    assert acc.observe(subject_type="user", subject_id=10) is True  # confirm #1
+    assert acc.observe(subject_type="user", subject_id=10) is False
+    assert acc.observe(subject_type="user", subject_id=10) is False
+    assert acc.observe(subject_type="user", subject_id=10) is True  # confirm #2
 
 
 # ---------------------------------------------------------------------------

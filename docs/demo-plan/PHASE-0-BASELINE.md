@@ -19,14 +19,14 @@ Test xanh, frontend build xanh, runtime lỗi chắc chắn được sửa và f
 
 ## Session 0.2 — Sửa test, build và runtime lỗi chắc chắn
 
-- [ ] Sửa `HourlyBarChart` nullable.
-- [ ] Xóa unused imports ở `SelfServicePage`.
-- [ ] Cập nhật test `FrameAccumulator` sang `subject_type + subject_id`.
-- [ ] Thêm test user, visitor và unknown accumulator.
-- [ ] Import `Visitor` trong `access_logs.py`.
-- [ ] Sửa `recognition.py` còn dùng `match.user_id`.
-- [ ] Rà mọi call site của `FrameAccumulator.observe()` và `MatchResult`.
-- [ ] Chạy `pytest`, `npm run lint`, `npm run build`, `compileall`.
+- [x] Sửa `HourlyBarChart` nullable.
+- [x] Xóa unused imports ở `SelfServicePage`.
+- [x] Cập nhật test `FrameAccumulator` sang `subject_type + subject_id`.
+- [x] Thêm test user, visitor và unknown accumulator.
+- [x] Import `Visitor` trong `access_logs.py`.
+- [x] Sửa `recognition.py` còn dùng `match.user_id`.
+- [x] Rà mọi call site của `FrameAccumulator.observe()` và `MatchResult`.
+- [x] Chạy `pytest`, `npm run lint`, `npm run build`, `compileall`.
 
 ### Gate 0.2
 

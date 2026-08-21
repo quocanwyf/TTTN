@@ -46,6 +46,7 @@ export default function HourlyBarChart({ data }: HourlyBarChartProps) {
   }
 
   const hovered = hoverIndex !== null ? data[hoverIndex] : null;
+  const tooltipIndex = hoverIndex ?? 0;
 
   return (
     <div style={{ position: "relative" }}>
@@ -108,8 +109,8 @@ export default function HourlyBarChart({ data }: HourlyBarChartProps) {
           style={{
             position: "absolute",
             top: 4,
-            left: MARGIN.left + (hoverIndex * slotWidth) > WIDTH / 2 ? undefined : MARGIN.left + (hoverIndex * slotWidth) + slotWidth,
-            right: MARGIN.left + (hoverIndex * slotWidth) > WIDTH / 2 ? WIDTH - (MARGIN.left + hoverIndex * slotWidth) + 10 : undefined,
+            left: MARGIN.left + tooltipIndex * slotWidth > WIDTH / 2 ? undefined : MARGIN.left + tooltipIndex * slotWidth + slotWidth,
+            right: MARGIN.left + tooltipIndex * slotWidth > WIDTH / 2 ? WIDTH - (MARGIN.left + tooltipIndex * slotWidth) + 10 : undefined,
             background: "#fff",
             border: "1px solid rgba(11,11,11,0.10)",
             borderRadius: 6,

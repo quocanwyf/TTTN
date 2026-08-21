@@ -38,7 +38,11 @@ async def test_recognition(file: UploadFile = File(...), db: Session = Depends(g
             {
                 "bbox": face.bbox,
                 "det_score": face.det_score,
-                "match": {"user_id": match.user_id, "similarity": match.similarity} if match else None,
+                "match": {
+                    "subject_type": match.subject_type,
+                    "subject_id": match.subject_id,
+                    "similarity": match.similarity,
+                } if match else None,
             }
         )
     return {"num_faces": len(faces), "faces": results}

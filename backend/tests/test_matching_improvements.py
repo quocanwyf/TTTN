@@ -77,36 +77,35 @@ class TestCohortNormalize:
 class TestFrameAccumulatorBuffer:
     def test_giu_dung_cac_frame_lien_tiep(self):
         acc = FrameAccumulator(required=3)
-        acc.observe(1, unit([1, 0, 0]), 10.0)
-        acc.observe(1, unit([1, 0, 0]), 10.0)
+        acc.observe("user", 1, unit([1, 0, 0]), 10.0)
+        acc.observe("user", 1, unit([1, 0, 0]), 10.0)
         assert len(acc.embeddings) == 2
-        confirmed = acc.observe(1, unit([0, 1, 0]), 10.0)
+        confirmed = acc.observe("user", 1, unit([0, 1, 0]), 10.0)
         assert confirmed
         assert len(acc.embeddings) == 3
 
     def test_doi_danh_tinh_thi_xoa_bo_dem(self):
         acc = FrameAccumulator(required=3)
-        acc.observe(1, unit([1, 0, 0]), 10.0)
-        acc.observe(2, unit([0, 1, 0]), 10.0)
+        acc.observe("user", 1, unit([1, 0, 0]), 10.0)
+        acc.observe("user", 2, unit([0, 1, 0]), 10.0)
         assert len(acc.embeddings) == 1
 
     def test_mat_khuon_mat_thi_xoa_bo_dem(self):
         acc = FrameAccumulator(required=3)
-        acc.observe(1, unit([1, 0, 0]), 10.0)
-        acc.observe(None)
+        acc.observe("user", 1, unit([1, 0, 0]), 10.0)
+        acc.observe(None, None)
         assert acc.embeddings == []
 
     def test_consume_fused_tra_vector_va_don_bo_dem(self):
         acc = FrameAccumulator(required=2)
-        acc.observe(1, unit([1, 0, 0]), 9.0)
-        assert acc.observe(1, unit([0, 1, 0]), 1.0)
+        acc.observe("user", 1, unit([1, 0, 0]), 9.0)
+        assert acc.observe("user", 1, unit([0, 1, 0]), 1.0)
         fused = acc.consume_fused()
         assert fused is not None and float(fused @ unit([1, 0, 0])) > 0.97
         assert acc.embeddings == []
 
-    def test_van_chay_dung_voi_chu_ky_cu_khong_kem_embedding(self):
-        """13 test guard của Giai đoạn 4 gọi observe(user_id) không kèm vector — phải giữ
-        nguyên hành vi đếm, chỉ là không có gì để hợp nhất."""
+    def test_van_chay_khong_kem_embedding(self):
+        """Luồng guard chỉ đếm subject, không kèm vector, vẫn hoạt động."""
         acc = FrameAccumulator(required=3)
-        assert [acc.observe(7) for _ in range(3)] == [False, False, True]
+        assert [acc.observe("user", 7) for _ in range(3)] == [False, False, True]
         assert acc.consume_fused() is None

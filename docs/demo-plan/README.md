@@ -9,7 +9,7 @@ ESP32-CAM không nằm trên đường găng và được xếp cuối.
 ## Trạng thái hiện tại
 
 - **Phase hiện tại:** Phase 0 — Khôi phục baseline
-- **Session tiếp theo:** Session 0.2 — Sửa test, build và runtime lỗi chắc chắn
+- **Session tiếp theo:** Session 0.3 — Fresh database
 - **Trạng thái:** `READY`
 - **File cần đọc khi bắt đầu session mới:** file này, `SESSION-LOG.md`, và file phase hiện tại
 - **Nguồn trạng thái chi tiết:** [`SESSION-LOG.md`](./SESSION-LOG.md)
