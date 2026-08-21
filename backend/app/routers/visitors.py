@@ -1,11 +1,7 @@
-from datetime import datetime
-import os
-import shutil
-import uuid
+from datetime import datetime, timezone
 from typing import Any
 
-import cv2
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -16,8 +12,8 @@ from app.models.admin import Admin
 from app.models.face_embedding import FaceEmbedding
 from app.models.user import User
 from app.models.visitor import Visitor
-from app.schemas.visitor import EnrollVisitorResult, VisitorCreateRequest, VisitorResponse, VisitorUpdateRequest
-from app.services.face_pipeline import detect_and_embed
+from app.schemas.visitor import EnrollVisitorResult, VisitorResponse
+from app.services.enrollment import evaluate_images, remove_saved_images, save_image
 from app.services.matching import embedding_cache
 
 router = APIRouter(prefix="/visitors", tags=["Visitors"])
@@ -42,11 +38,13 @@ def list_visitors(
         )
     
     if is_active is not None:
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         if is_active:
-            query = query.where((Visitor.valid_from <= now) & (Visitor.valid_until >= now))
+            query = query.where(Visitor.is_active.is_(True), (Visitor.valid_from <= now) & (Visitor.valid_until >= now))
         else:
-            query = query.where((Visitor.valid_from > now) | (Visitor.valid_until < now))
+            query = query.where(
+                Visitor.is_active.is_(False) | (Visitor.valid_from > now) | (Visitor.valid_until < now)
+            )
 
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     rows = db.scalars(query.order_by(Visitor.created_at.desc()).offset((page - 1) * limit).limit(limit)).all()
@@ -77,10 +75,9 @@ def list_visitors(
 
 @router.post("", response_model=EnrollVisitorResult)
 def enroll_visitor(
-    request: Request,
     full_name: str = Form(...),
     phone: str | None = Form(None),
-    host_user_id: int | None = Form(None),
+    host_user_id: int = Form(...),
     valid_from: str | None = Form(None),
     valid_until: str = Form(...),
     images: list[UploadFile] = File(...),
@@ -89,76 +86,62 @@ def enroll_visitor(
 ):
     # Parse dates
     try:
-        until_dt = datetime.fromisoformat(valid_until.replace("Z", "+00:00")).replace(tzinfo=None)
-        from_dt = datetime.fromisoformat(valid_from.replace("Z", "+00:00")).replace(tzinfo=None) if valid_from else datetime.utcnow()
+        until_dt = datetime.fromisoformat(valid_until.replace("Z", "+00:00"))
+        from_dt = datetime.fromisoformat(valid_from.replace("Z", "+00:00")) if valid_from else datetime.now(timezone.utc)
+        if until_dt.tzinfo is None or (valid_from and from_dt.tzinfo is None):
+            raise ValueError
+        until_dt = until_dt.astimezone(timezone.utc)
+        from_dt = from_dt.astimezone(timezone.utc)
     except ValueError:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Định dạng ngày giờ không hợp lệ (ISO 8601).")
 
     if until_dt <= from_dt:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Thời gian hết hạn phải sau thời gian bắt đầu.")
 
+    host = db.get(User, host_user_id)
+    if host is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy người bảo lãnh.")
+    if not host.is_active:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Người bảo lãnh đã bị vô hiệu hóa.")
+    if host.role not in {"resident", "staff"}:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Chỉ cư dân hoặc nhân viên được bảo lãnh khách.")
+
     if not images:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cần ít nhất 1 ảnh khuôn mặt.")
-
-    visitor = Visitor(
-        full_name=full_name,
-        phone=phone,
-        host_user_id=host_user_id,
-        valid_from=from_dt,
-        valid_until=until_dt,
-        created_by=admin.admin_id,
+    filenames = [image.filename or "unnamed" for image in images]
+    evaluations = evaluate_images(
+        filenames, [image.file.read() for image in images], [image.content_type for image in images]
     )
-    db.add(visitor)
-    db.commit()
-    db.refresh(visitor)
-
-    user_dir = os.path.join(settings.media_root, "faces", f"visitor_{visitor.visitor_id}")
-    os.makedirs(user_dir, exist_ok=True)
-
-    created_count = 0
-    rejected = []
-
-    for idx, file in enumerate(images):
-        ext = os.path.splitext(file.filename or "")[1] or ".jpg"
-        filename = f"{uuid.uuid4().hex}{ext}"
-        filepath = os.path.join(user_dir, filename)
-        with open(filepath, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-
-        frame = cv2.imread(filepath)
-        faces = detect_and_embed(frame) if frame is not None else []
-        if not faces:
-            os.remove(filepath)
-            rejected.append({"filename": file.filename or str(idx), "reason": "Không tìm thấy khuôn mặt"})
-            continue
-        if len(faces) > 1:
-            os.remove(filepath)
-            rejected.append({"filename": file.filename or str(idx), "reason": "Có nhiều hơn 1 khuôn mặt"})
-            continue
-
-        face = faces[0]
-        db.add(
-            FaceEmbedding(
-                visitor_id=visitor.visitor_id,
-                embedding_vector=face.embedding.tolist(),
-                source_image_path=f"faces/visitor_{visitor.visitor_id}/{filename}",
-            )
-        )
-        created_count += 1
-
-    if created_count == 0:
-        db.delete(visitor)
-        db.commit()
+    valid = [item for item in evaluations if item.ok]
+    rejected = [{"filename": item.filename, "reason": item.reason} for item in evaluations if not item.ok]
+    if not valid:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Không có ảnh nào hợp lệ để đăng ký.")
 
-    db.commit()
+    saved_paths: list[str] = []
+    try:
+        visitor = Visitor(
+            full_name=full_name, phone=phone, host_user_id=host_user_id,
+            valid_from=from_dt, valid_until=until_dt, created_by=admin.admin_id,
+        )
+        db.add(visitor)
+        db.flush()
+        for item in valid:
+            path = save_image(settings.media_root, visitor.visitor_id, item.ext, item.raw_bytes, "visitor")
+            saved_paths.append(path)
+            db.add(FaceEmbedding(visitor_id=visitor.visitor_id, embedding_vector=item.embedding.tolist(), source_image_path=path))
+        db.commit()
+    except Exception:
+        db.rollback()
+        remove_saved_images(settings.media_root, saved_paths)
+        raise
+    db.refresh(visitor)
     embedding_cache.reload(db)
 
     return EnrollVisitorResult(
         visitor_id=visitor.visitor_id,
         full_name=visitor.full_name,
         valid_until=visitor.valid_until,
-        embeddings_created=created_count,
+        embeddings_created=len(valid),
         rejected_images=rejected,
     )
 
@@ -173,7 +156,7 @@ def delete_visitor(
     if not visitor:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy khách.")
     
-    # We can hard delete or just set valid_until to past. Let's just set valid_until to now.
-    visitor.valid_until = datetime.utcnow()
+    visitor.is_active = False
     db.commit()
+    embedding_cache.reload(db)
     return None

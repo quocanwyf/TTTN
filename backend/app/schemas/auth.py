@@ -11,6 +11,7 @@ class AdminOut(BaseModel):
     username: str
     full_name: str
     role: str
+    must_change_password: bool = False
 
 
 class LoginResponse(BaseModel):
@@ -27,6 +28,7 @@ class RefreshRequest(BaseModel):
 
 class RefreshResponse(BaseModel):
     access_token: str
+    refresh_token: str
     expires_in: int
 
 
@@ -36,4 +38,13 @@ class LogoutRequest(BaseModel):
 
 class ChangePasswordRequest(BaseModel):
     old_password: str = Field(min_length=1)
+    new_password: str = Field(min_length=8)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=100)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=16)
     new_password: str = Field(min_length=8)

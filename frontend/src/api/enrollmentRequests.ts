@@ -22,25 +22,30 @@ export interface EnrollmentRequestItem {
 }
 
 export interface SubmitEnrollmentRequestPayload {
-  full_name: string;
-  user_code: string;
-  email?: string;
-  phone?: string;
-  role: string;
+  token: string;
   images: File[];
 }
 
 export function submitEnrollmentRequest(payload: SubmitEnrollmentRequestPayload) {
   const form = new FormData();
-  form.append("full_name", payload.full_name);
-  form.append("user_code", payload.user_code);
-  if (payload.email) form.append("email", payload.email);
-  if (payload.phone) form.append("phone", payload.phone);
-  form.append("role", payload.role);
+  form.append("token", payload.token);
   payload.images.forEach((file) => form.append("images", file));
 
   return apiClient.post<{ message: string; request_id: number }>("/enrollment-requests", form).then((r) => r.data);
 }
+
+export interface InvitationIdentity { full_name: string; user_code: string; role: string; phone: string | null; email: string | null; expires_at: string }
+export function verifyInvitation(token: string) {
+  return apiClient.get<InvitationIdentity>(`/enrollment-invitations/verify/${encodeURIComponent(token)}`).then((r) => r.data);
+}
+
+export interface InvitationCreate { full_name: string; user_code: string; role: string; phone?: string; email?: string; expires_in_hours?: number }
+export function createInvitation(payload: InvitationCreate) {
+  return apiClient.post<{ invitation_id: number; token: string; expires_at: string }>("/enrollment-invitations", payload).then((r) => r.data);
+}
+export interface InvitationItem extends InvitationIdentity { invitation_id: number; status: "ACTIVE" | "USED" | "EXPIRED" | "REVOKED"; created_at: string }
+export function listInvitations() { return apiClient.get<{data: InvitationItem[]}>("/enrollment-invitations").then((r) => r.data.data); }
+export function revokeInvitation(id: number) { return apiClient.post(`/enrollment-invitations/${id}/revoke`).then((r) => r.data); }
 
 export function listEnrollmentRequests(params?: { status_filter?: string; page?: number; limit?: number }) {
   return apiClient.get<PagedResponse<EnrollmentRequestItem>>("/enrollment-requests", { params }).then((r) => r.data);

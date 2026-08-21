@@ -5,7 +5,6 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.database import SessionLocal
@@ -26,9 +25,12 @@ from app.routers import (
     enrollment_requests,
     dashboard_stats,
     hardware,
+    invitations,
+    media,
 )
 from app.services.matching import embedding_cache
 from app.services.retention import run_retention_loop
+from app.services.notifications import telegram_notifier
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +42,9 @@ async def lifespan(app: FastAPI):
     checkpoint/sai đường dẫn), server phải sập kèm log rõ ràng thay vì chạy ở trạng thái
     model rỗng."""
     from app.services.face_pipeline import get_face_app
+
+    if settings.demo_mode and settings.jwt_secret_key == "CHANGE_ME_DEV_ONLY_SECRET":
+        raise RuntimeError("DEMO_MODE yêu cầu JWT_SECRET_KEY riêng, không được dùng secret mặc định")
 
     try:
         get_face_app()
@@ -56,10 +61,12 @@ async def lifespan(app: FastAPI):
         db.close()
 
     retention_task = asyncio.create_task(run_retention_loop(SessionLocal))
+    await telegram_notifier.start()
     try:
         yield
     finally:
         retention_task.cancel()
+        await telegram_notifier.stop()
 
 
 app = FastAPI(
@@ -72,7 +79,7 @@ app = FastAPI(
 # CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -96,9 +103,10 @@ app.include_router(enrollment_requests.router, prefix=API_PREFIX)
 app.include_router(dashboard_stats.router, prefix=API_PREFIX)
 app.include_router(realtime_ws.router, prefix=API_PREFIX)
 app.include_router(hardware.router) # Router bắt trực tiếp ở /upload
+app.include_router(invitations.router, prefix=API_PREFIX)
+app.include_router(media.router, prefix=API_PREFIX)
 
 os.makedirs(settings.media_root, exist_ok=True)
-app.mount("/media", StaticFiles(directory=settings.media_root), name="media")
 
 
 @app.get("/health", tags=["Health"])

@@ -1,8 +1,8 @@
 import { CheckCircleOutlined, LoadingOutlined } from "@ant-design/icons";
-import { Button, Card, Col, Form, Input, Layout, message, Progress, Row, Select, Typography } from "antd";
+import { Alert, Button, Card, Col, Form, Input, Layout, message, Progress, Row, Typography } from "antd";
 import { useState, useRef, useCallback, useEffect } from "react";
 import Webcam from "react-webcam";
-import { submitEnrollmentRequest } from "../api/enrollmentRequests";
+import { submitEnrollmentRequest, verifyInvitation, type InvitationIdentity } from "../api/enrollmentRequests";
 import { extractErrorMessage } from "../api/errors";
 import PaperGrain from "../components/PaperGrain";
 import { useFaceLandmarker, type HeadPose } from "../hooks/useFaceLandmarker";
@@ -23,6 +23,9 @@ export default function SelfServicePage() {
   const [capturedFiles, setCapturedFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const token = new URLSearchParams(window.location.search).get("token") ?? "";
+  const [identity, setIdentity] = useState<InvitationIdentity | null>(null);
+  const [invitationError, setInvitationError] = useState("");
   
   // Liveness state
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -37,6 +40,12 @@ export default function SelfServicePage() {
   const { isReady, isLoading, error, estimatePose } = useFaceLandmarker();
 
   const currentStep = STEPS[currentStepIndex];
+
+  useEffect(() => {
+    if (!token) { setInvitationError("Liên kết đăng ký thiếu mã lời mời."); return; }
+    verifyInvitation(token).then((value) => { setIdentity(value); form.setFieldsValue(value); })
+      .catch((err) => setInvitationError(extractErrorMessage(err, "Lời mời không hợp lệ hoặc đã hết hạn")));
+  }, [form, token]);
 
   // Logic kiểm tra góc quay
   const checkPose = useCallback((pose: HeadPose, step: LivenessStep): boolean => {
@@ -111,7 +120,7 @@ export default function SelfServicePage() {
   }, [isReady, currentStep.key, processFrame]);
 
   async function handleSubmit() {
-    const values = await form.validateFields();
+    await form.validateFields();
     if (capturedFiles.length < 5) {
       message.warning("Vui lòng hoàn thành quá trình quét khuôn mặt (5 góc độ).");
       return;
@@ -120,11 +129,7 @@ export default function SelfServicePage() {
     setSubmitting(true);
     try {
       await submitEnrollmentRequest({
-        full_name: values.full_name,
-        user_code: values.user_code,
-        email: values.email,
-        phone: values.phone,
-        role: values.role,
+        token,
         images: capturedFiles,
       });
       setSuccess(true);
@@ -146,15 +151,7 @@ export default function SelfServicePage() {
           <Typography.Paragraph>
             Yêu cầu cấp phát tài khoản của bạn đã được gửi. Vui lòng chờ ban quản lý tòa nhà phê duyệt.
           </Typography.Paragraph>
-          <Button type="primary" size="large" onClick={() => { 
-            setSuccess(false); 
-            form.resetFields(); 
-            setCapturedFiles([]); 
-            setCurrentStepIndex(0); 
-            setProgress(0); 
-          }}>
-            Đăng ký tài khoản khác
-          </Button>
+          <Typography.Text type="secondary">Lời mời đã được sử dụng và không thể đăng ký lại.</Typography.Text>
         </Card>
       </Layout>
     );
@@ -170,31 +167,25 @@ export default function SelfServicePage() {
         <Typography.Paragraph type="secondary" style={{ textAlign: "center", marginBottom: 32 }}>
           Dịch vụ tự động dành cho Cư dân & Nhân viên Tòa nhà.
         </Typography.Paragraph>
+        {invitationError && <Alert type="error" showIcon message={invitationError} style={{ marginBottom: 24 }} />}
 
         <Row gutter={32}>
           <Col xs={24} md={12}>
-            <Form form={form} layout="vertical" onFinish={handleSubmit} initialValues={{ role: "resident" }}>
+            <Form form={form} layout="vertical" onFinish={handleSubmit} disabled={!identity}>
               <Form.Item name="full_name" label="Họ và tên" rules={[{ required: true, max: 100 }]}>
-                <Input placeholder="Nguyễn Văn A" size="large" />
+                <Input readOnly size="large" />
               </Form.Item>
               <Form.Item name="user_code" label="Mã định danh (CCCD/Mã NV/Căn hộ)" rules={[{ required: true, max: 30 }]}>
-                <Input placeholder="VD: 079099001234" size="large" />
+                <Input readOnly size="large" />
               </Form.Item>
               <Form.Item name="email" label="Email" rules={[{ type: "email", max: 100 }]}>
-                <Input size="large" />
+                <Input readOnly size="large" />
               </Form.Item>
               <Form.Item name="phone" label="Số điện thoại" rules={[{ max: 20 }]}>
-                <Input size="large" />
+                <Input readOnly size="large" />
               </Form.Item>
               <Form.Item name="role" label="Nhóm người dùng" rules={[{ required: true }]}>
-                <Select
-                  size="large"
-                  options={[
-                    { value: "resident", label: "Cư dân" },
-                    { value: "staff", label: "Nhân viên" },
-                    { value: "contractor", label: "Nhà thầu/Dịch vụ" },
-                  ]}
-                />
+                <Input readOnly size="large" />
               </Form.Item>
             </Form>
           </Col>
@@ -273,7 +264,7 @@ export default function SelfServicePage() {
             type="primary" 
             size="large" 
             loading={submitting} 
-            disabled={currentStep.key !== "DONE"} 
+            disabled={!identity || currentStep.key !== "DONE"}
             onClick={handleSubmit}
             style={{ minWidth: 200, height: 48, borderRadius: 24, fontSize: 16 }}
           >

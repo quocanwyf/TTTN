@@ -1,7 +1,9 @@
-import { Button, Card, Image, Space, Table, Tag, Typography, message, Modal, Input } from "antd";
+import { Button, Card, Form, Space, Table, Tag, Typography, message, Modal, Input, Select, InputNumber } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useEffect, useState } from "react";
-import { listEnrollmentRequests, reviewEnrollmentRequest, type EnrollmentRequestItem } from "../api/enrollmentRequests";
+import { createInvitation, listEnrollmentRequests, listInvitations, revokeInvitation, reviewEnrollmentRequest, type EnrollmentRequestItem, type InvitationItem } from "../api/enrollmentRequests";
+import { QRCodeSVG } from "qrcode.react";
+import ProtectedImage from "../components/ProtectedImage";
 import { extractErrorMessage } from "../api/errors";
 
 const PAGE_SIZE = 10;
@@ -13,6 +15,26 @@ export default function EnrollmentRequestsPage() {
   const [loading, setLoading] = useState(false);
   const [reviewing, setReviewing] = useState<EnrollmentRequestItem | null>(null);
   const [notes, setNotes] = useState("");
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteLink, setInviteLink] = useState("");
+  const [invitations, setInvitations] = useState<InvitationItem[]>([]);
+  const [inviteForm] = Form.useForm();
+
+  async function handleCreateInvitation() {
+    try {
+      const values = await inviteForm.validateFields();
+      const result = await createInvitation(values);
+      const link = `${window.location.origin}/self-service?token=${encodeURIComponent(result.token)}`;
+      setInviteLink(link);
+      message.success("Đã tạo lời mời một lần");
+      setInvitations(await listInvitations());
+    } catch (err) {
+      if (err && typeof err === "object" && "errorFields" in err) return;
+      message.error(extractErrorMessage(err, "Không tạo được lời mời"));
+    }
+  }
+  async function openInvitations() { setInviteOpen(true); setInviteLink(""); try { setInvitations(await listInvitations()); } catch (err) { message.error(extractErrorMessage(err, "Không tải được lời mời")); } }
+  async function revoke(id: number) { try { await revokeInvitation(id); setInvitations(await listInvitations()); message.success("Đã thu hồi lời mời"); } catch (err) { message.error(extractErrorMessage(err, "Không thu hồi được lời mời")); } }
 
   async function fetchRequests() {
     setLoading(true);
@@ -78,7 +100,7 @@ export default function EnrollmentRequestsPage() {
   ];
 
   return (
-    <Card title="Yêu cầu đăng ký từ PWA">
+    <Card title="Yêu cầu đăng ký từ PWA" extra={<Button type="primary" onClick={openInvitations}>Quản lý lời mời + QR</Button>}>
       <Table<EnrollmentRequestItem>
         rowKey="request_id"
         columns={columns}
@@ -107,7 +129,7 @@ export default function EnrollmentRequestsPage() {
         width={600}
       >
         {reviewing && (
-          <Space direction="vertical" style={{ width: "100%" }}>
+          <Space orientation="vertical" style={{ width: "100%" }}>
             <Typography.Text strong>Họ tên:</Typography.Text> {reviewing.full_name}
             <Typography.Text strong>Mã định danh:</Typography.Text> {reviewing.user_code}
             <Typography.Text strong>Số điện thoại:</Typography.Text> {reviewing.phone || "—"}
@@ -115,12 +137,11 @@ export default function EnrollmentRequestsPage() {
             <Typography.Text strong style={{ marginTop: 16 }}>Ảnh khuôn mặt đã nộp:</Typography.Text>
             <Space wrap>
               {reviewing.images.map((img) => (
-                <Image
+                <ProtectedImage
                   key={img.image_id}
-                  src={`http://localhost:8000/media/${img.image_path}`}
+                  path={`/media/${img.image_path}`}
                   width={100}
                   height={100}
-                  style={{ objectFit: "cover", borderRadius: 8 }}
                 />
               ))}
             </Space>
@@ -134,6 +155,23 @@ export default function EnrollmentRequestsPage() {
             />
           </Space>
         )}
+      </Modal>
+      <Modal title="Quản lý lời mời đăng ký" open={inviteOpen} onCancel={() => setInviteOpen(false)} width={820}
+        footer={inviteLink ? <Button onClick={() => navigator.clipboard.writeText(inviteLink)}>Sao chép liên kết</Button> : <Button type="primary" onClick={handleCreateInvitation}>Tạo lời mời</Button>}>
+        {inviteLink ? <Space orientation="vertical" align="center" style={{ width: "100%" }}><QRCodeSVG value={inviteLink} size={220} /><Input.TextArea value={inviteLink} readOnly autoSize /></Space> :
+        <Form form={inviteForm} layout="vertical" initialValues={{ role: "resident", expires_in_hours: 24 }}>
+          <Form.Item name="full_name" label="Họ và tên" rules={[{ required: true, max: 100 }]}><Input /></Form.Item>
+          <Form.Item name="user_code" label="Mã định danh" rules={[{ required: true, max: 30 }]}><Input /></Form.Item>
+          <Form.Item name="role" label="Nhóm" rules={[{ required: true }]}><Select options={[{value:"resident",label:"Cư dân"},{value:"staff",label:"Nhân viên"},{value:"contractor",label:"Nhà thầu/Dịch vụ"}]} /></Form.Item>
+          <Form.Item name="phone" label="Số điện thoại"><Input /></Form.Item>
+          <Form.Item name="email" label="Email" rules={[{ type: "email" }]}><Input /></Form.Item>
+          <Form.Item name="expires_in_hours" label="Hiệu lực (giờ)" rules={[{ required: true }]}><InputNumber min={1} max={168} style={{width:"100%"}} /></Form.Item>
+        </Form>}
+        {!inviteLink && <Table<InvitationItem> size="small" rowKey="invitation_id" dataSource={invitations} pagination={{pageSize:5}} columns={[
+          {title:"Mã",dataIndex:"user_code"},{title:"Họ tên",dataIndex:"full_name"},
+          {title:"Trạng thái",dataIndex:"status",render:(v)=><Tag color={v === "ACTIVE" ? "green" : "default"}>{v}</Tag>},
+          {title:"",render:(_,r)=>r.status === "ACTIVE" ? <Button danger type="link" onClick={()=>revoke(r.invitation_id)}>Thu hồi</Button> : null},
+        ]} style={{marginTop:20}} />}
       </Modal>
     </Card>
   );

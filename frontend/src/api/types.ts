@@ -3,6 +3,7 @@ export interface AdminInfo {
   username: string;
   full_name: string;
   role: "super_admin" | "staff";
+  must_change_password?: boolean;
 }
 
 export interface LoginResponse {
@@ -74,6 +75,9 @@ export interface AccessLogItem {
   event_time: string;
   direction: AccessDirection;
   camera_id: number | null;
+  source: "AUTO" | "MANUAL";
+  note: string | null;
+  created_by_admin: number | null;
 }
 
 export interface AccessLogStatDay {

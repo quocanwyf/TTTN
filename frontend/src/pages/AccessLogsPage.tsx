@@ -13,6 +13,7 @@ import {
 import { extractErrorMessage } from "../api/errors";
 import type { AccessDirection, AccessLogItem, AccessLogStatDay, CurrentStatus } from "../api/types";
 import { listUsers } from "../api/users";
+import { listVisitors } from "../api/visitors";
 import { useAuthStore } from "../store/authStore";
 import AccessBarChart from "../components/charts/AccessBarChart";
 
@@ -21,7 +22,7 @@ const PAGE_SIZE = 10;
 const DATE_FMT = "YYYY-MM-DD";
 
 interface UserOption {
-  value: number;
+  value: string;
   label: string;
 }
 
@@ -29,7 +30,10 @@ export default function AccessLogsPage() {
   const isSuperAdmin = useAuthStore((s) => s.admin?.role === "super_admin");
 
   const [range, setRange] = useState<[Dayjs, Dayjs]>([dayjs().subtract(6, "day"), dayjs()]);
-  const [userId, setUserId] = useState<number | undefined>(undefined);
+  const [subject, setSubject] = useState<string | undefined>(undefined);
+  const [subjectType, subjectIdText] = subject?.split(":") ?? [];
+  const userId = subjectType === "user" ? Number(subjectIdText) : undefined;
+  const visitorId = subjectType === "visitor" ? Number(subjectIdText) : undefined;
   const [direction, setDirection] = useState<AccessDirection | undefined>(undefined);
   const [page, setPage] = useState(1);
 
@@ -51,8 +55,11 @@ export default function AccessLogsPage() {
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
-    listUsers({ limit: 100 })
-      .then((res) => setUserOptions(res.data.map((u) => ({ value: u.user_id, label: `${u.full_name} (${u.user_code})` }))))
+    Promise.all([listUsers({ limit: 100 }), listVisitors({ limit: 100 })])
+      .then(([users, visitors]) => setUserOptions([
+        ...users.data.map((u) => ({ value: `user:${u.user_id}`, label: `${u.full_name} (${u.user_code}) · Người dùng` })),
+        ...visitors.data.map((v) => ({ value: `visitor:${v.visitor_id}`, label: `${v.full_name} · Khách` })),
+      ]))
       .catch((err) => message.error(extractErrorMessage(err, "Không tải được danh sách người dùng")));
   }, []);
 
@@ -61,6 +68,7 @@ export default function AccessLogsPage() {
     try {
       const res = await listAccessLogs({
         user_id: userId,
+        visitor_id: visitorId,
         from: range[0].format(DATE_FMT),
         to: range[1].format(DATE_FMT),
         direction,
@@ -84,6 +92,7 @@ export default function AccessLogsPage() {
         to: range[1].format(DATE_FMT),
         group_by: "day",
         user_id: userId,
+        visitor_id: visitorId,
       });
       setStats(res.data as AccessLogStatDay[]);
     } catch (err) {
@@ -96,12 +105,12 @@ export default function AccessLogsPage() {
   useEffect(() => {
     fetchLogs();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, direction, page, range]);
+  }, [subject, direction, page, range]);
 
   useEffect(() => {
     fetchStats();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, range]);
+  }, [subject, range]);
 
   async function fetchStatus(uid: number) {
     setStatusLoading(true);
@@ -120,7 +129,9 @@ export default function AccessLogsPage() {
       const values = await manualForm.validateFields();
       setManualSubmitting(true);
       await createManualAccessLog({
-        user_id: values.user_id,
+        ...(String(values.subject).startsWith("user:")
+          ? { user_id: Number(String(values.subject).split(":")[1]) }
+          : { visitor_id: Number(String(values.subject).split(":")[1]) }),
         direction: values.direction,
         note: values.note || undefined,
       });
@@ -142,6 +153,7 @@ export default function AccessLogsPage() {
     try {
       await exportAccessLogsExcel({
         user_id: userId,
+        visitor_id: visitorId,
         from: range[0].format(DATE_FMT),
         to: range[1].format(DATE_FMT),
         direction,
@@ -169,6 +181,8 @@ export default function AccessLogsPage() {
       render: (d: AccessDirection) => <Tag color={d === "IN" ? "green" : "orange"}>{d === "IN" ? "Vào" : "Ra"}</Tag>,
     },
     { title: "Camera", dataIndex: "camera_id", key: "camera_id", render: (v: number | null) => v ?? "Thủ công" },
+    { title: "Nguồn", dataIndex: "source", key: "source", render: (v) => <Tag>{v === "AUTO" ? "Tự động" : "Thủ công"}</Tag> },
+    { title: "Ghi chú", dataIndex: "note", key: "note", render: (v) => v || "—" },
   ];
 
   return (
@@ -179,15 +193,17 @@ export default function AccessLogsPage() {
 
       <Card title="Tra cứu trạng thái hiện tại (IN/OUT)">
         <Space wrap>
-          <Select<number>
+          <Select<string>
             showSearch
             placeholder="Chọn người dùng"
             style={{ width: 260 }}
             options={userOptions}
             optionFilterProp="label"
             onChange={(v) => {
-              setStatusUserId(v);
-              fetchStatus(v);
+              if (!v.startsWith("user:")) { message.info("Tra cứu trạng thái hiện tại chỉ áp dụng cho người dùng"); return; }
+              const uid = Number(v.split(":")[1]);
+              setStatusUserId(uid);
+              fetchStatus(uid);
             }}
           />
           {statusLoading && <Typography.Text type="secondary">Đang tra...</Typography.Text>}
@@ -220,16 +236,16 @@ export default function AccessLogsPage() {
                 }
               }}
             />
-            <Select<number>
+            <Select<string>
               showSearch
               allowClear
-              placeholder="Lọc theo người dùng"
+              placeholder="Lọc người dùng hoặc khách"
               style={{ width: 220 }}
               options={userOptions}
               optionFilterProp="label"
               onChange={(v) => {
                 setPage(1);
-                setUserId(v);
+                setSubject(v);
               }}
             />
             <Select<AccessDirection>
@@ -299,8 +315,8 @@ export default function AccessLogsPage() {
           Dùng khi camera bỏ sót sự kiện làm lệch chiều IN/OUT. Không áp dụng 3 guard chống nhiễu — chỉ dùng khi chắc chắn.
         </Typography.Paragraph>
         <Form form={manualForm} layout="vertical">
-          <Form.Item name="user_id" label="Người dùng" rules={[{ required: true, message: "Chọn người dùng" }]}>
-            <Select showSearch options={userOptions} optionFilterProp="label" placeholder="Chọn người dùng" />
+          <Form.Item name="subject" label="Người dùng hoặc khách" rules={[{ required: true, message: "Chọn đối tượng" }]}>
+            <Select showSearch options={userOptions} optionFilterProp="label" placeholder="Chọn đối tượng" />
           </Form.Item>
           <Form.Item name="direction" label="Chiều" rules={[{ required: true, message: "Chọn chiều" }]}>
             <Select

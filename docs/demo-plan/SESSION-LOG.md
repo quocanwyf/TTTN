@@ -2,15 +2,15 @@
 
 ## Session hiện tại
 
-- **Phase:** 1 — Domain và Enrollment
-- **Session:** 1.1 — Chuẩn hóa domain
-- **Status:** `READY`
+- **Phase:** 6 — Deferred
+- **Session:** 6.10 — DEMO_READY release freeze
+- **Status:** `DONE — RELEASE_FROZEN / FIELD_VALIDATION_BLOCKED`
 - **Branch dự kiến:** `codex/demo-pipeline`
 - **Cập nhật gần nhất:** 2026-08-21
 
 ## Bằng chứng baseline đã biết
 
-- Backend test: `30 passed`, có 1 warning dependency.
+- Backend test: `50 passed`, có 1 warning dependency.
 - Frontend `npm run build`: pass, có cảnh báo bundle lớn.
 - Frontend `npm run lint`: pass, không warning.
 - Python `compileall`: pass.
@@ -19,12 +19,15 @@
 
 ## Blocker hiện tại
 
-- Không còn blocker Phase 0.
+- Không còn blocker trên đường găng demo; Phase 5 vẫn `DEMO_READY`.
+- Chưa có model anti-spoof + tập ảnh giấy/điện thoại để đo false reject.
+- Chưa có domain/tunnel và Telegram bot/chat thật.
+- Chưa có RTSP camera, ESP32-CAM, OLED, relay/khóa thật; máy hiện không có lệnh `pio`.
 
 ## Việc tiếp theo
 
-1. Thực hiện Session 1.1 chuẩn hóa domain trong `PHASE-1-DOMAIN-ENROLLMENT.md`.
-2. Không chuyển Session 1.2 trước khi domain SQL/API/SQLAlchemy thống nhất.
+1. Giữ anti-spoof và Telegram mặc định tắt.
+2. Khi có thiết bị/tài khoản, chạy checklist field validation trong `PHASE-6-DEFERRED.md`.
 
 ## Mẫu ghi khi kết thúc session
 
@@ -42,6 +45,209 @@
 ```
 
 ## Lịch sử
+
+### 2026-08-21 — Phase 6, Session 6.10 — DEMO_READY release freeze
+
+- Status: `DONE — RELEASE_FROZEN / FIELD_VALIDATION_BLOCKED`.
+- Mục tiêu: tạo điểm khôi phục Git cho toàn bộ source đã đạt gate, không đưa
+  database backup, ảnh/dữ liệu sinh trắc học, token invitation hoặc tài liệu cá
+  nhân vào release.
+- Ranh giới release:
+  - Track source backend/frontend/firmware, Docker/Caddy, script vận hành,
+    MediaPipe self-host, tài liệu demo và video dự phòng.
+  - Ignore `backups/`, `data/logs/`, log `.txt` của evaluation, `bao-cao/`,
+    `presentation/` và `scratchpad_*`; các file local vẫn được giữ nguyên trên máy.
+- Kiểm chứng:
+  - `conda run -n tttn --no-capture-output python -m pytest -q` -> PASS:
+    `50 passed`, còn 1 warning dependency.
+  - `python -m compileall -q app tests tools` -> PASS.
+  - `npm run lint` và `npm run build` -> PASS; còn bundle warning không chặn demo.
+  - `docker compose --profile https config --quiet` -> PASS.
+- Lỗi môi trường đã ghi nhận: lần chạy song song hai lệnh `conda run` tranh file
+  tạm của Conda; chạy tuần tự đạt đầy đủ, không phải lỗi source/test.
+- Session tiếp theo: field validation khi có dependency ngoài; nếu chưa có thì
+  chỉ chạy quick rehearsal theo `DEMO-RUNBOOK.md` trước ngày trình bày.
+
+### 2026-08-21 — Phase 6, Session 6.1-6.9 — Deferred package
+
+- Status: `PARTIAL — CODE_COMPLETE / FIELD_VALIDATION_BLOCKED`.
+- Đã hoàn thành phần kiểm chứng được trên máy:
+  - Evaluation import/list/detail và benchmark report; runtime import 2 artifact, 10 dòng model, tạo report thành công.
+  - Admin UI, audit log, forgot/reset password, bắt đổi mật khẩu lần đầu, refresh rotation/revocation; runtime xác nhận token cũ/revoked trả 401.
+  - MediaPipe WASM/model và font self-host; Docker backend/frontend, Compose, Nginx, persistent media, Caddy HTTPS profile, backup/restore script.
+  - Anti-spoof adapter sau feature flag; thiếu model không bao giờ trở thành guard.
+  - Telegram queue bất đồng bộ/retry giới hạn/không gửi ảnh; RTSP worker reconnect một process/camera.
+  - Firmware ESP32 bỏ toàn bộ Wi-Fi/password khỏi source, dùng secret local, device token, Wi-Fi timeout/retry, burst 3 frame và JSON protocol; backend kiểm token constant-time; sửa gamma thật sự kéo sáng ảnh tối.
+- Kiểm chứng:
+  - `conda run -n tttn --no-capture-output python -m pytest -q` -> PASS: `50 passed`, còn 1 warning dependency.
+  - `npm run lint` -> PASS; `npm run build` -> PASS; còn bundle warning.
+  - `docker compose --profile https config --quiet` -> PASS.
+  - `docker compose build frontend` và `docker compose build backend` -> PASS; backend image chứa local SCRFD + ArcFace ONNX, không cần tải model lúc chạy.
+  - Compose runtime tại cổng tạm `18080`: `/health` qua Nginx -> `status=ok`, `database=ok`, `model_loaded=true`; backend/frontend đã dừng gọn, PostgreSQL vẫn healthy.
+  - `tools/Backup-Demo.ps1` -> PASS: tạo DB dump, media archive và SHA-256 tại `backups/20260821-130318`; restore không chạy vì là thao tác ghi đè dữ liệu.
+  - `pio --version` -> BLOCKED: PlatformIO CLI chưa cài trên máy.
+- Blocker hiện trường: anti-spoof, Telegram, HTTPS domain/tunnel, RTSP, ESP32/OLED/relay và multi-tenant/mobile production chưa thể xác nhận nếu không có model, tài khoản, domain và thiết bị thật.
+- Session tiếp theo: field validation khi các dependency bên ngoài sẵn sàng; không ảnh hưởng demo webcam Phase 5.
+
+### 2026-08-21 — Phase 5, Session 5.1-5.3 — Validation & Demo
+
+- Status: `DONE — DEMO_READY`.
+- Mục tiêu: fault test, soak tối thiểu 30 phút, chuẩn bị dữ liệu, rehearsal,
+  video dự phòng và bộ trả lời phản biện.
+- File đã đổi:
+  - `backend/app/routers/access_logs.py`, `backend/tests/test_access_control.py`
+  - `backend/tools/phase5_soak.py`, `backend/tools/phase5_rehearsal.py`
+  - `tools/create_demo_backup_video.py`
+  - `demo-artifacts/TTTN-demo-backup.mp4`, `demo-artifacts/README.md`
+  - `docs/demo-plan/README.md`, `PHASE-5-VALIDATION-DEMO.md`,
+    `SESSION-LOG.md`, `DEMO-RUNBOOK.md`
+- Kiểm chứng đã chạy:
+  - Soak lần ổn định -> PASS: `1801.58s`, 341 frame ảnh enrollment thật,
+    57 health check, 6 vòng WebSocket reconnect, 0 lỗi; report
+    `data/logs/phase5-soak-30m-stable.json`.
+  - Soak đầu -> FAIL có chủ đích ghi nhận trung thực: backend dev reloader dừng
+    khi source thay đổi giữa phiên; client ghi nhận lỗi và tiếp tục reconnect. Đã
+    chạy lại từ đầu bằng backend không-reload để đạt gate.
+  - `phase5_rehearsal.py` -> PASS: user/visitor `GRANTED`; user deactivate trả
+    `USER_INACTIVE`; visitor hết hạn tại runtime trả `VISITOR_EXPIRED`; ảnh ghép
+    có 2 mặt; ảnh tối/xa/nghiêng vẫn detect; Unknown cùng track chỉ 1 log và track
+    kế tiếp tạo log thứ hai; log thử và config tạm được khôi phục.
+  - JWT access hết hạn -> 401; refresh token -> 200.
+  - Webcam-idle mô phỏng -> camera `ERROR`; gửi frame lại -> `ONLINE` và `match`.
+  - Backend phụ start/health/shutdown/start/health -> PASS hai chu kỳ.
+  - `docker compose stop db` -> `/health` trả `degraded/database=down`; `docker
+    compose up -d --wait db` -> health trở lại `ok`; short recovery soak -> 3/3
+    frame `match`, 0 lỗi.
+  - Manual correction runtime -> phát hiện lỗi naive/aware datetime, đã sửa; gọi
+    lại trả 201. Statistics ngày Việt Nam -> 7 event; Dashboard summary -> 200;
+    Excel -> mở bằng openpyxl, 9 cột.
+  - `python -m pytest -q` -> PASS; `46 passed`, còn 1 warning dependency.
+  - `python -m compileall -q backend/app backend/tests backend/tools tools` -> PASS.
+  - `npm run lint` và `npm run build` -> PASS; còn cảnh báo bundle lớn.
+  - Video MP4 -> PASS: 20 giây, 1280x720, 12 fps, 240 frame; đọc được các frame mẫu.
+- Dữ liệu demo đã chuẩn bị: user có embedding, visitor hợp lệ được gia hạn 7 ngày,
+  visitor hết hạn, Unknown đối chứng và invitation chưa dùng hết hạn sau 7 ngày.
+  Token invitation chỉ lưu local tại `data/logs/phase5-unused-invitation.json`.
+- Sửa lỗi Phase 5: manual correction dùng UTC aware xuyên suốt thay vì trộn
+  `datetime.utcnow()`/naive với PostgreSQL `TIMESTAMPTZ`; có regression test.
+- Lỗi còn lại: warning dependency Starlette/httpx và bundle lớn không chặn demo.
+  Anti-spoof, deploy và ESP32-CAM vẫn thuộc Phase 6 deferred.
+- Session tiếp theo: không còn session bắt buộc; chỉ chạy quick rehearsal theo
+  `DEMO-RUNBOOK.md` trước buổi trình bày.
+
+### 2026-08-21 — Phase 4, Session 4.1-4.3 — Invitation & Security
+
+- Status: `DONE`.
+- Mục tiêu: invitation một lần + QR, khóa self-service theo identity được mời, và bảo vệ dữ liệu sinh trắc học/RBAC cơ sở.
+- File đã đổi: schema/model/router invitation; enrollment request; protected media; config/main/retention/camera/recognition; frontend self-service, invitation management, protected image và đổi mật khẩu; test Phase 4; `.env.example`.
+- Kiểm chứng đã chạy:
+  - `conda run -n tttn --no-capture-output python -m pytest -q` -> PASS; `45 passed`, còn 1 warning dependency.
+  - `python -m compileall -q app tests` -> PASS.
+  - `npm run lint` và `npm run build` -> PASS; còn cảnh báo bundle lớn.
+  - DB demo được nâng không xóa volume; bảng/index invitation tạo thành công.
+  - API thật -> PASS: create/verify/revoke; token revoked trả 410; camera/media/recognition anonymous đều trả 401.
+  - Concurrent submit cùng invitation và ảnh thật -> PASS: đúng một request trả 200, request còn lại trả 410.
+  - `DEMO_MODE=true` với JWT secret mặc định -> PASS (fail-fast, backend từ chối khởi động).
+  - Browser local -> PASS: `/self-service` thiếu token hiện lỗi và khóa submit; token active prefill đúng họ tên/mã/role, toàn bộ identity là read-only. DB hiện tại đã đổi mật khẩu seed nên không reset để test modal quản trị.
+- Quyết định kỹ thuật: token sinh bằng `secrets.token_urlsafe(32)` và chỉ lưu SHA-256; consume bằng row lock, `used_at` commit cùng request; identity client gửi không còn được chấp nhận; ảnh tải bằng Axios có Bearer token; media root resolve từ project root.
+- Lỗi còn lại: modal quản trị tạo QR chưa kiểm chứng click-through do không dùng/reset mật khẩu hiện tại của người dùng; API, typecheck và render build đã đạt. Warning dependency và bundle size không chặn Phase 4.
+- Session tiếp theo: Phase 5, Session 5.1 — soak test và rehearsal.
+
+### 2026-08-21 — Phase 3 — Sửa vòng đời WebSocket stop/start
+
+- Status: `DONE`.
+- Mục tiêu: bảo đảm Stop đóng xong recognition/dashboard socket trước khi Start tạo phiên mới.
+- File đã đổi: `frontend/src/pages/DashboardPage.tsx`, `backend/app/routers/realtime_ws.py`, `backend/app/services/ws_manager.py`.
+- Kiểm chứng đã chạy:
+  - `conda run -n tttn --no-capture-output python -m pytest -q` -> PASS; `41 passed`.
+  - `python -m compileall -q app tests` -> PASS.
+  - `npm run lint` và `npm run build` -> PASS; còn cảnh báo bundle lớn.
+- Quyết định kỹ thuật: Stop vô hiệu generation/timer trước, tách refs, gửi close code 1000 và chờ sự kiện `close` trước khi mở lại; khóa Start/Stop trong lúc chuyển trạng thái. Backend log socket ID và dashboard active count khi connect/disconnect.
+- Bằng chứng lỗi trước sửa: bốn cặp WebSocket được accept/open liên tiếp nhưng không có `connection closed`.
+- Kiểm chứng người dùng sau bản sửa cleanup đầu: vẫn mở cặp socket thứ hai trước khi socket cũ disconnect. Chẩn đoán bổ sung: interval 350 ms tạo backlog frame khi inference chậm hơn nhịp gửi; close frame bị xếp sau backlog. Đã thêm backpressure tối đa một frame in-flight, kiểm tra `bufferedAmount`, và chặn callback `toBlob` cũ gửi sau Stop; logger chuyển sang `uvicorn.error` để hiện connect/disconnect trong console.
+- Kiểm chứng người dùng sau bản sửa backpressure -> PASS: hai chu kỳ Start/Stop; mỗi chu kỳ mở đúng một recognition và một dashboard socket; dashboard `active=1` rồi `active=0`; cả hai socket disconnect trước khi chu kỳ kế tiếp connect. Không còn connection trùng.
+- Kết luận: Phase 3 `DONE`; chuyển Phase 4, Session 4.1.
+- Session tiếp theo: người dùng test Start → Stop → Start → Stop và gửi log backend.
+
+### 2026-08-21 — Phase 3, Session 3.1-3.4 — Demo UI
+
+- Status: `DONE`
+- Mục tiêu: hoàn tất Dashboard realtime, AccessLog/manual correction, Unknown/visitor/settings, Excel và dọn menu demo.
+- File đã đổi:
+  - `backend/app/routers/access_logs.py`, `dashboard_stats.py`, `system_configs.py`
+  - `backend/app/schemas/access_log.py`
+  - `frontend/src/App.tsx`, `layouts/AppLayout.tsx`
+  - `frontend/src/api/accessLogs.ts`, `systemConfigs.ts`, `types.ts`
+  - `frontend/src/pages/DashboardPage.tsx`, `AccessLogsPage.tsx`, `SettingsPage.tsx`
+  - `frontend/src/pages/visitors/VisitorManagementPage.tsx`
+  - `environment.yml`
+- Kiểm chứng đã chạy:
+  - `conda run -n tttn --no-capture-output python -m pytest -q` -> PASS; `41 passed`, còn 1 warning dependency.
+  - `python -m compileall -q app tests` -> PASS.
+  - `npm run lint` và `npm run build` -> PASS; còn cảnh báo bundle lớn.
+  - API runtime thật -> PASS: SystemConfig đọc 7 key, giá trị threshold ngoài miền bị chặn 422, giá trị hợp lệ lưu và đọc lại được.
+  - AccessLog runtime thật -> PASS: trả subject visitor và source; filter ngày Việt Nam trả dữ liệu đúng.
+  - Excel runtime thật -> PASS sau khi bổ sung `openpyxl==3.1.5`; workbook mở bằng openpyxl, sheet 9 cột có subject/code/timezone/camera/source/note.
+  - Trình duyệt trong app mở được trang login qua LAN, không có console error; chưa đăng nhập/chấp nhận webcam vì cần xác nhận thao tác truyền mật khẩu demo và quyền camera.
+- Quyết định nghiệp vụ/kỹ thuật: bộ lọc subject dùng cặp loại + ID để không đụng ID user/visitor; biên ngày và thống kê dùng timezone `Asia/Ho_Chi_Minh`; Settings chỉ Super Admin được sửa và service đọc DB ở frame tiếp theo.
+- Lỗi còn lại: không còn blocker Phase 3; warning dependency và bundle size không chặn demo.
+- Bổ sung kiểm chứng browser: đăng nhập thành công; Dashboard/stats/menu, AccessLog user+visitor/manual modal, Visitor/host/status, Settings và Unknown list đều render dữ liệu thật. Phát hiện UnknownLog lệch 7 giờ, đã đổi `captured_at` sang `TIMESTAMPTZ`, nâng DB demo và xác nhận lại `10:24:47` giờ Việt Nam. In-app Browser báo webcam không truy cập được vì trang test phải đi qua HTTP LAN; Chrome connector không khả dụng.
+- Bổ sung kiểm chứng trực tiếp của người dùng trên Chrome localhost: webcam lên hình, trạng thái `Trực tiếp`, bbox/mirror đúng, Unknown hiển thị đúng; thao tác Dừng rồi Bắt đầu lại thành công. Kết hợp generation guard trong callback, gate stop/start/reconnect đạt.
+- Kết luận Phase 3: `DONE`; chuyển Phase 4, Session 4.1.
+- Session tiếp theo: tiếp tục Phase 3 — kiểm chứng browser gate sau khi người dùng xác nhận đăng nhập demo và quyền webcam.
+
+### 2026-08-21 — Phase 2, Session 2.1-2.4 — Recognition Pipeline
+
+- Status: `DONE`
+- Mục tiêu: hoàn tất matching/authorization, WebSocket webcam có JWT, ba guard, AccessLog user/visitor, UnknownLog và retention.
+- File đã đổi:
+  - `backend/app/services/authorization.py`, `matching.py`, `access_control.py`, `retention.py`
+  - `backend/app/routers/realtime_ws.py`, `recognition.py`, `hardware.py`, `users.py`, `visitors.py`
+  - `backend/tests/test_recognition_authorization.py`, `test_access_control.py`, `test_retention.py`
+  - `frontend/src/pages/DashboardPage.tsx`
+  - `docs/demo-plan/README.md`, `SESSION-LOG.md`, `PHASE-2-RECOGNITION-PIPELINE.md`
+- Kiểm chứng đã chạy:
+  - `conda run -n tttn --no-capture-output python -m pytest -q` -> PASS; `41 passed`, còn 1 warning dependency Starlette/httpx.
+  - `python -m compileall -q app tests` -> PASS.
+  - `npm run lint` -> PASS; `npm run build` -> PASS, còn cảnh báo bundle lớn.
+  - Khởi động Uvicorn thật -> PASS; InsightFace load đủ detection/recognition model, cache load và `/health` trả DB/model `ok`.
+  - WebSocket không token -> PASS; nhận JSON `UNAUTHORIZED` rồi đóng code `4401`. Gửi bytes không phải ảnh -> PASS; nhận `invalid_frame`.
+  - Ảnh enrollment thật qua REST recognition -> PASS: user active `GRANTED`; visitor hết hạn `DENIED/VISITOR_EXPIRED`; visitor có host inactive `DENIED/HOST_INACTIVE`.
+  - Ảnh user active qua WebSocket -> PASS: frame 1-2 chưa confirmed, frame 3 confirmed; với cooldown demo tạm 12 giây ghi lần lượt `IN`, `OUT`, không spam khi đứng yên. Config DB đã được trả về mặc định 5 phút sau kiểm chứng.
+  - Ảnh visitor còn hạn qua WebSocket -> PASS; ghi AccessLog với `visitor_id`, direction `IN` và source `AUTO`.
+  - Ảnh visitor hết hạn qua WebSocket -> PASS; trả event `denied`, không tạo UnknownLog.
+  - Gửi 3 frame người lạ liên tiếp -> PASS; trả `unknown` nhưng chỉ tạo 1 UnknownLog cho track, có crop và `max_similarity_score=0.009261...`.
+  - Test retention -> PASS; xóa đồng thời file crop và record DB giả lập.
+- Quyết định nghiệp vụ/kỹ thuật: matching xếp hạng mọi candidate vượt threshold; authorization chọn candidate hợp lệ đầu tiên hoặc trả DENIED cho subject đã nhận ra. Vô hiệu hóa subject không vô hiệu embedding, nhờ đó subject bị khóa vẫn nhận ra để từ chối thay vì biến thành Unknown; thao tác tắt riêng embedding vẫn giữ nguyên. Presence key là `camera + subject`; manual event là mốc để đảo direction cho AUTO kế tiếp. Frontend dùng generation id để callback socket cũ không sinh reconnect trùng.
+- Lỗi còn lại: chưa xác nhận trực quan bbox/mirror và stop/start trên trình duyệt thật; thuộc gate Session 3.1. Warning dependency và bundle size không chặn Phase 2.
+- Session tiếp theo: Phase 3, Session 3.1 — Dashboard realtime.
+
+### 2026-08-21 — Phase 1, Session 1.1-1.4 — Domain và Enrollment
+
+- Status: `DONE`
+- Mục tiêu: thống nhất domain và hoàn tất admin enrollment, visitor có người bảo lãnh, submit/approve/reject request bằng transaction an toàn.
+- File đã đổi:
+  - `db/init/001_schema.sql`
+  - `backend/app/models/access_log.py`, `enrollment_request.py`, `face_embedding.py`, `user.py`, `visitor.py`
+  - `backend/app/services/enrollment.py`
+  - `backend/app/routers/users.py`, `visitors.py`, `enrollment_requests.py`
+  - `backend/app/schemas/visitor.py`
+  - `backend/tests/test_enrollment_domain.py`
+  - `frontend/src/api/visitors.ts`, `frontend/src/pages/visitors/VisitorEnrollModal.tsx`
+  - `docs/demo-plan/README.md`, `SESSION-LOG.md`, `PHASE-1-DOMAIN-ENROLLMENT.md`
+- Kiểm chứng đã chạy:
+  - `docker compose down --volumes` rồi `docker compose up -d --wait` -> PASS; fresh PostgreSQL healthy và áp dụng schema mới.
+  - Truy vấn `information_schema`/`pg_constraint` -> PASS; các timestamp domain là `timestamp with time zone`, `visitor.host_user_id` NOT NULL, có `visitor.is_active` và đủ CHECK subject/range/status.
+  - `conda run -n tttn --no-capture-output python -m pytest -q` -> PASS; `34 passed`, còn 1 warning dependency Starlette/httpx.
+  - `python -m compileall -q app tests` -> PASS.
+  - `npm run lint` -> PASS; `npm run build` -> PASS, còn cảnh báo bundle lớn.
+  - API thật với ảnh trong `data/enrollment` -> PASS: admin enroll 5/5 ảnh; visitor còn hạn có host tạo 1 embedding; visitor hết hạn xuất hiện ở filter inactive; host inactive bị chặn HTTP 409.
+  - Submit hai request trùng `user_code` -> PASS; request đầu approve tạo User + 1 embedding, request hai approve bị chặn HTTP 409 nhưng vẫn PENDING và reject thành công.
+  - `POST /recognition/test` ngay sau approve/enroll -> PASS; user mới match `subject_id=2`, visitor mới match `visitor_id=2`, similarity `1.0`, không restart backend.
+  - Vô hiệu hóa visitor rồi gọi lại `/recognition/test` -> PASS; ảnh cũ trả `match=null`, chứng minh embedding cache đã cập nhật.
+- Quyết định nghiệp vụ/kỹ thuật: `User` không lưu `phone`; số điện thoại chỉ ở `EnrollmentRequest`. Host visitor bắt buộc là user active có role `resident` hoặc `staff`. Thời gian domain lưu `TIMESTAMPTZ` UTC và API trả ISO có timezone. Request dùng đúng trạng thái `PENDING/APPROVED/REJECTED`.
+- Lỗi còn lại: warning dependency và bundle size không chặn gate; authorization visitor hết hạn/host đổi trạng thái thuộc Phase 2. Dữ liệu API kiểm chứng hiện nằm trong fresh DB demo.
+- Session tiếp theo: Phase 2, Session 2.1 — Tách matching và authorization.
 
 ### 2026-08-21 — Session 0.3 — Fresh database
 

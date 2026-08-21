@@ -25,7 +25,7 @@ def get_current_admin(
         raise _UNAUTHORIZED
 
     admin = db.get(Admin, int(payload["sub"]))
-    if admin is None or not admin.is_active:
+    if admin is None or not admin.is_active or int(payload.get("ver", 0)) != admin.token_version:
         raise _UNAUTHORIZED
     return admin
 

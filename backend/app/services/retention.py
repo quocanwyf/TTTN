@@ -5,13 +5,14 @@ thêm dependency scheduler (APScheduler) chỉ để chạy 1 job/ngày."""
 import asyncio
 import logging
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models.unknown_log import UnknownLog
+from app.models.system_config import SystemConfig
 
 logger = logging.getLogger(__name__)
 
@@ -19,9 +20,13 @@ DEFAULT_RETENTION_DAYS = 30
 CHECK_INTERVAL_SECONDS = 6 * 3600
 
 
-def purge_old_unknown_logs(db: Session, days: int = DEFAULT_RETENTION_DAYS) -> int:
+def purge_old_unknown_logs(db: Session, days: int | None = None) -> int:
     """Xóa cả file ảnh vật lý lẫn bản ghi DB cho UnknownLog cũ hơn `days` ngày. Trả về số lượng đã xóa."""
-    cutoff = datetime.utcnow() - timedelta(days=days)
+    if days is None:
+        row = db.get(SystemConfig, "unknown_retention_days")
+        try: days = max(1, int(row.config_value)) if row else DEFAULT_RETENTION_DAYS
+        except (TypeError, ValueError): days = DEFAULT_RETENTION_DAYS
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     rows = db.scalars(select(UnknownLog).where(UnknownLog.captured_at < cutoff)).all()
 
     for row in rows:

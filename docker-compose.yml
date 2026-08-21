@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: tttn
       POSTGRES_USER: tttn
-      POSTGRES_PASSWORD: tttn_dev_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tttn_dev_password}
     ports:
       - "5433:5432"
     volumes:
@@ -18,5 +18,50 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://tttn:${POSTGRES_PASSWORD:-tttn_dev_password}@db:5432/tttn
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CHANGE_ME_DEV_ONLY_SECRET}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      CORS_ORIGINS: '["http://localhost:8080"]'
+      ESP32_DEVICE_TOKEN: ${ESP32_DEVICE_TOKEN:-}
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+  caddy:
+    image: caddy:2.10-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+
 volumes:
   tttn_pgdata:
+  caddy_data:
+  caddy_config:

@@ -1,6 +1,7 @@
-from datetime import datetime, time, date
+from datetime import datetime, time, timezone
+from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends
-from sqlalchemy import func, case, select, Date
+from sqlalchemy import func, case, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -12,9 +13,10 @@ router = APIRouter(prefix="/dashboard-stats", tags=["Dashboard Stats"])
 
 @router.get("/summary")
 def get_dashboard_summary(db: Session = Depends(get_db), admin=Depends(get_current_admin)):
-    now = datetime.utcnow()
-    today_start = datetime.combine(now.date(), time.min)
-    today_end = datetime.combine(now.date(), time.max)
+    vietnam = ZoneInfo("Asia/Ho_Chi_Minh")
+    local_today = datetime.now(vietnam).date()
+    today_start = datetime.combine(local_today, time.min, vietnam).astimezone(timezone.utc)
+    today_end = datetime.combine(local_today, time.max, vietnam).astimezone(timezone.utc)
     
     # 1. Lượt vào hôm nay
     today_in = db.scalar(
@@ -39,7 +41,7 @@ def get_dashboard_summary(db: Session = Depends(get_db), admin=Depends(get_curre
 
     # 3. Hourly chart hôm nay
     # Trả về mảng 24 phần tử (0-23) đếm số sự kiện (in/out)
-    hour_expr = func.extract('hour', AccessLog.event_time)
+    hour_expr = func.extract('hour', func.timezone('Asia/Ho_Chi_Minh', AccessLog.event_time))
     hourly_rows = db.execute(
         select(
             hour_expr.label("hour"),

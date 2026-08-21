@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class VisitorCreateRequest(BaseModel):
     full_name: str = Field(..., max_length=100)
     phone: str | None = Field(None, max_length=20)
-    host_user_id: int | None = None
+    host_user_id: int
     valid_from: datetime | None = None
     valid_until: datetime
 
@@ -23,12 +23,13 @@ class VisitorResponse(BaseModel):
     visitor_id: int
     full_name: str
     phone: str | None
-    host_user_id: int | None
+    host_user_id: int
     host_name: str | None = None  # To be filled by router
     valid_from: datetime
     valid_until: datetime
     created_at: datetime
     created_by: int
+    is_active: bool
     embeddings_count: int = 0
 
     model_config = ConfigDict(from_attributes=True)

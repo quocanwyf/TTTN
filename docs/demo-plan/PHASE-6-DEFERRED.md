@@ -2,7 +2,15 @@
 
 Chỉ bắt đầu sau khi Phase 5 đạt `DEMO_READY`.
 
+## Trạng thái tổng
+
+`PARTIAL — CODE_COMPLETE / FIELD_VALIDATION_BLOCKED` (2026-08-21). Phase 5 vẫn
+`DEMO_READY`; không bật các integration chưa kiểm chứng làm guard chính.
+
 ## Session 6.1 — Anti-spoofing tại cổng
+
+**PARTIAL:** adapter/feature flag và fail-open khi thiếu model đã có; chưa có model
+và bộ dữ liệu hiện trường để đo người thật/ảnh giấy/màn hình.
 
 - Tích hợp model sau feature flag.
 - Đo người thật đủ sáng, người thật thiếu sáng, ảnh giấy và màn hình điện thoại.
@@ -10,11 +18,17 @@ Chỉ bắt đầu sau khi Phase 5 đạt `DEMO_READY`.
 
 ## Session 6.2 — Evaluation và Benchmark UI
 
+**DONE:** import artifact whitelist, API list/detail, UI metric/model và benchmark
+report đã được kiểm chứng runtime.
+
 - Đọc kết quả notebook vào `EvaluationResult`.
 - Danh sách metric và so sánh model.
 - Không cần chạy training trong web.
 
 ## Session 6.3 — Authentication/Admin nâng cao
+
+**DONE (local):** admin UI, audit log, forgot/reset, forced first-password change,
+refresh rotation/revocation đã có; email delivery production chưa cấu hình.
 
 - Admin management UI.
 - Forgot/reset password.
@@ -23,6 +37,9 @@ Chỉ bắt đầu sau khi Phase 5 đạt `DEMO_READY`.
 
 ## Session 6.4 — Đóng gói offline
 
+**DONE (local):** self-host browser assets, hai Docker image, Compose runtime và
+backup thật đạt; restore chỉ syntax/review, không chạy vì sẽ ghi đè DB/media.
+
 - Self-host MediaPipe wasm/model và fonts.
 - Dockerfile backend/frontend.
 - Compose DB + backend + frontend.
@@ -30,17 +47,25 @@ Chỉ bắt đầu sau khi Phase 5 đạt `DEMO_READY`.
 
 ## Session 6.5 — Deploy/tunnel
 
+**PARTIAL:** Caddy HTTPS profile và persistent media đã có; chưa có domain/tunnel
+thật nên chưa xác nhận certificate/public ingress.
+
 - HTTPS, reverse proxy và tunnel cấu hình được.
 - Persistent media storage.
 - Không đưa ảnh/model lên hạ tầng không kiểm soát.
 
 ## Session 6.6 — Telegram
 
+**PARTIAL:** queue/retry/privacy đã triển khai, mặc định tắt; chưa có bot/chat thật.
+
 - Gửi notification bất đồng bộ.
 - Retry có giới hạn.
 - Không gửi ảnh sinh trắc học trực tiếp.
 
 ## Session 6.7 — Multi-camera/IP Camera
+
+**PARTIAL:** presence key vốn đã theo camera + subject và có RTSP reconnect worker;
+chưa có hai camera/RTSP thật để đo duplicate/reconnect.
 
 - Connection manager theo camera.
 - RTSP reconnect.
@@ -49,12 +74,18 @@ Chỉ bắt đầu sau khi Phase 5 đạt `DEMO_READY`.
 
 ## Session 6.8 — Mobile/multi-tenant/OLED/relay
 
+**BLOCKED/DEFERRED:** web responsive là client hiện tại; mobile app, tenant isolation
+và khóa/OLED/relay production cần scope riêng cùng thiết bị/consent/monitoring.
+
 - Mobile app.
 - Multi-tenant.
 - OLED/relay/khóa cửa thật.
 - Consent và monitoring production.
 
 ## Session 6.9 — ESP32-CAM, ưu tiên cuối cùng
+
+**PARTIAL:** firmware và backend protocol đã chốt ở mức source; chưa build/flash/test
+pin thật vì PlatformIO CLI và board không sẵn sàng.
 
 - Chốt firmware và pin thật.
 - Cấu hình Wi-Fi/server/device token, không hardcode.
@@ -66,3 +97,10 @@ Chỉ bắt đầu sau khi Phase 5 đạt `DEMO_READY`.
 - Test raw -> enhanced -> detect -> match -> response.
 
 Nếu ESP32 vẫn không ổn, demo chính tiếp tục dùng webcam; không để phần cứng kéo hỏng pipeline đã hoàn thành.
+
+## Field validation còn thiếu
+
+- Anti-spoof: người thật đủ/thiếu sáng, giấy, điện thoại; ghi false accept/reject rồi mới cân nhắc `enforce`.
+- External: Telegram bot/chat, domain + HTTPS/tunnel.
+- Camera/hardware: ít nhất 2 RTSP stream; ESP32 raw -> enhanced -> detect -> match -> response; xác nhận pin, góc, khoảng cách, OLED/relay/khóa.
+- Production expansion: mobile/multi-tenant phải có threat model, tenant migration, consent và monitoring riêng.

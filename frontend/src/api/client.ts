@@ -14,7 +14,9 @@ export const apiClient = axios.create({
  * qua query param `?token=` (WS không có header Bearer tiện dụng từ trình duyệt). */
 export function wsUrl(path: string): string {
   const base = apiClient.defaults.baseURL ?? "";
-  const wsBase = base.replace(/^http/, "ws");
+  const wsBase = base.startsWith("http")
+    ? base.replace(/^http/, "ws")
+    : `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}${base}`;
   const token = useAuthStore.getState().accessToken ?? "";
   return `${wsBase}${path}?token=${encodeURIComponent(token)}`;
 }
@@ -47,7 +49,7 @@ apiClient.interceptors.response.use(
         refreshPromise ??= axios
           .post(`${apiClient.defaults.baseURL}/auth/refresh`, { refresh_token: refreshToken })
           .then((res) => {
-            useAuthStore.getState().setAccessToken(res.data.access_token);
+            useAuthStore.getState().setTokens(res.data.access_token, res.data.refresh_token);
             return res.data.access_token as string;
           })
           .finally(() => {

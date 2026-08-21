@@ -1,12 +1,13 @@
 import {
   CameraOutlined,
   DashboardOutlined,
-  ExperimentOutlined,
   IdcardOutlined,
   LogoutOutlined,
   SettingOutlined,
   TeamOutlined,
   WarningOutlined,
+  ExperimentOutlined,
+  SafetyCertificateOutlined,
 } from "@ant-design/icons";
 import { Button, Layout, Menu, Space, Typography } from "antd";
 import { useMemo } from "react";
@@ -25,8 +26,8 @@ const menuItems = [
   { key: "/access-logs", icon: <IdcardOutlined />, label: <Link to="/access-logs">Lịch sử ra/vào</Link> },
   { key: "/unknown-logs", icon: <WarningOutlined />, label: <Link to="/unknown-logs">Unknown Log</Link> },
   { key: "/cameras", icon: <CameraOutlined />, label: <Link to="/cameras">Camera</Link> },
-  { key: "/evaluations", icon: <ExperimentOutlined />, label: <Link to="/evaluations">Đánh giá & Benchmark</Link> },
   { key: "/settings", icon: <SettingOutlined />, label: <Link to="/settings">Cấu hình hệ thống</Link> },
+  { key: "/evaluations", icon: <ExperimentOutlined />, label: <Link to="/evaluations">Đánh giá mô hình</Link> },
 ];
 
 export default function AppLayout() {
@@ -35,11 +36,12 @@ export default function AppLayout() {
   const admin = useAuthStore((s) => s.admin);
   const refreshToken = useAuthStore((s) => s.refreshToken);
   const clear = useAuthStore((s) => s.clear);
+  const visibleMenuItems = useMemo(() => admin?.role === "super_admin" ? [...menuItems, { key: "/admins", icon: <SafetyCertificateOutlined />, label: <Link to="/admins">Quản trị viên</Link> }] : menuItems, [admin?.role]);
 
   const selectedKey = useMemo(() => {
-    const match = menuItems.find((item) => item.key !== "/" && location.pathname.startsWith(item.key));
+    const match = visibleMenuItems.find((item) => item.key !== "/" && location.pathname.startsWith(item.key));
     return match ? match.key : "/";
-  }, [location.pathname]);
+  }, [location.pathname, visibleMenuItems]);
 
   async function handleLogout() {
     try {
@@ -60,7 +62,7 @@ export default function AppLayout() {
           <div style={{ color: "#c8d4c9", textAlign: "center", padding: "24px 16px", fontFamily: "var(--font-heading)", fontStyle: "italic", fontSize: 22, fontWeight: 600, borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
             TTTN Access Control
           </div>
-          <Menu theme="dark" mode="inline" selectedKeys={[selectedKey]} items={menuItems} />
+          <Menu theme="dark" mode="inline" selectedKeys={[selectedKey]} items={visibleMenuItems} />
         </Sider>
         <Layout>
           <Header style={{ background: "transparent", padding: "0 24px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid var(--color-border)" }}>

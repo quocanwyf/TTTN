@@ -1,6 +1,7 @@
 import logging
 import os
-from datetime import datetime
+import secrets
+from datetime import datetime, timezone
 
 import cv2
 import numpy as np
@@ -10,11 +11,10 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.services.access_control import log_unknown, save_unknown_crop, try_record_access_event
+from app.services.access_control import is_unknown_loggable, log_unknown, save_unknown_crop, try_record_access_event
+from app.services.authorization import recognize_and_authorize
 from app.services.face_pipeline import detect_and_embed
 from app.services.matching import embedding_cache
-from app.models.user import User
-from app.models.visitor import Visitor
 
 router = APIRouter(tags=["Hardware Integration"])
 logger = logging.getLogger(__name__)
@@ -26,8 +26,7 @@ def enhance_esp32_image(frame: np.ndarray) -> np.ndarray:
     
     # 2. Gamma Correction (Kéo sáng vùng tối)
     gamma = 0.5
-    invGamma = 1.0 / gamma
-    table = np.array([((i / 255.0) ** invGamma) * 255 for i in np.arange(0, 256)]).astype("uint8")
+    table = np.array([((i / 255.0) ** gamma) * 255 for i in np.arange(0, 256)]).astype("uint8")
     gamma_corrected = cv2.LUT(denoised, table)
     
     # 3. CLAHE (Tăng tương phản cục bộ)
@@ -50,6 +49,11 @@ async def hardware_upload(request: Request, db: Session = Depends(get_db)):
     ESP32 gửi RAW body chứa ảnh JPEG (Content-Type: image/jpeg).
     """
     try:
+        configured_token = settings.esp32_device_token
+        supplied_token = request.headers.get("X-Device-Token", "")
+        if configured_token and not secrets.compare_digest(supplied_token, configured_token):
+            return JSONResponse(status_code=401, content={"match": False, "reason": "device_unauthorized"})
+
         raw = await request.body()
         if not raw:
             logger.error("Body trống, ESP32 không gửi kèm ảnh.")
@@ -85,38 +89,22 @@ async def hardware_upload(request: Request, db: Session = Depends(get_db)):
         faces.sort(key=lambda f: (f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1]), reverse=True)
         main_face = faces[0]
 
-        match = embedding_cache.match(main_face.embedding)
-        now = datetime.utcnow()
+        scores = embedding_cache.score_all(main_face.embedding)
+        max_similarity = max(scores.values(), default=None)
+        now = datetime.now(timezone.utc)
+        decision = recognize_and_authorize(db, embedding_cache, main_face.embedding, now)
         camera_id = 1
 
-        if match:
-            is_authorized = False
-            user_id = None
-            visitor_id = None
-            if match.subject_type == "user":
-                user_id = match.subject_id
-                user = db.get(User, user_id)
-                if user is not None and user.is_active:
-                    is_authorized = True
-                else:
-                    logger.warning(f"Từ chối truy cập: user_id={user_id} bị vô hiệu hóa.")
-            elif match.subject_type == "visitor":
-                visitor_id = match.subject_id
-                visitor = db.get(Visitor, visitor_id)
-                if visitor is not None and visitor.valid_from <= now <= visitor.valid_until:
-                    is_authorized = True
-                else:
-                    logger.warning(f"Từ chối truy cập: visitor_id={visitor_id} hết hạn hoặc không hợp lệ.")
-
-            if not is_authorized:
+        if decision.outcome != "UNKNOWN" and decision.match is not None:
+            match = decision.match
+            if decision.outcome == "DENIED":
                 return JSONResponse(
                     status_code=200,
-                    content={
-                        "match": False,
-                        "reason": "suspended" if match.subject_type == "user" else "expired"
-                    }
+                    content={"match": False, "reason": decision.reason, "subject_type": match.subject_type, "subject_id": match.subject_id},
                 )
 
+            user_id = match.subject_id if match.subject_type == "user" else None
+            visitor_id = match.subject_id if match.subject_type == "visitor" else None
             logger.info(f"Cấp quyền mở cửa cho {match.subject_type}_id={match.subject_id}")
             try_record_access_event(db, user_id, visitor_id, camera_id, now)
             return JSONResponse(
@@ -130,8 +118,9 @@ async def hardware_upload(request: Request, db: Session = Depends(get_db)):
             )
         else:
             logger.warning("Người lạ - Từ chối truy cập.")
-            image_path = save_unknown_crop(settings.media_root, frame, main_face.bbox)
-            log_unknown(db, camera_id, image_path, None, now)
+            if is_unknown_loggable(db, camera_id, now):
+                image_path = save_unknown_crop(settings.media_root, frame, main_face.bbox)
+                log_unknown(db, camera_id, image_path, max_similarity, now)
             return JSONResponse(
                 status_code=200, 
                 content={

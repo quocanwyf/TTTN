@@ -1,6 +1,7 @@
 """Nhóm 4 — Access Log (docs/07-RestApi.md mục 4). Giai đoạn 4 (trái tim nghiệp vụ)."""
 
 from datetime import date, datetime, time, timezone
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import Date, case, func, select
@@ -11,23 +12,34 @@ from app.core.deps import get_current_admin, require_roles
 from app.core.errors import ApiError
 from app.models.access_log import AccessLog
 from app.models.admin import Admin
+from app.models.camera import Camera
 from app.models.user import User
 from app.models.visitor import Visitor
 from app.schemas.access_log import ManualAccessLogRequest
 from app.services.access_control import get_last_access_log
 
 router = APIRouter(prefix="/access-logs", tags=["Access Log"])
+VIETNAM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
-def _to_naive_utc(dt: datetime) -> datetime:
+def _to_utc(dt: datetime) -> datetime:
     if dt.tzinfo is not None:
-        return dt.astimezone(timezone.utc).replace(tzinfo=None)
-    return dt
+        return dt.astimezone(timezone.utc)
+    return dt.replace(tzinfo=timezone.utc)
+
+
+def _day_bounds_utc(value: date) -> tuple[datetime, datetime]:
+    return (
+        datetime.combine(value, time.min, VIETNAM_TZ).astimezone(timezone.utc),
+        datetime.combine(value, time.max, VIETNAM_TZ).astimezone(timezone.utc),
+    )
 
 
 @router.get("")
 def list_access_logs(
     user_id: int | None = Query(default=None),
+    visitor_id: int | None = Query(default=None),
+    subject_type: str | None = Query(default=None, pattern="^(user|visitor)$"),
     date_from: date | None = Query(default=None, alias="from"),
     date_to: date | None = Query(default=None, alias="to"),
     direction: str | None = Query(default=None, pattern="^(IN|OUT)$"),
@@ -54,10 +66,16 @@ def list_access_logs(
 
     if user_id is not None:
         query = query.where(AccessLog.user_id == user_id)
+    if visitor_id is not None:
+        query = query.where(AccessLog.visitor_id == visitor_id)
+    if subject_type == "user":
+        query = query.where(AccessLog.user_id.isnot(None))
+    elif subject_type == "visitor":
+        query = query.where(AccessLog.visitor_id.isnot(None))
     if date_from is not None:
-        query = query.where(AccessLog.event_time >= datetime.combine(date_from, time.min))
+        query = query.where(AccessLog.event_time >= _day_bounds_utc(date_from)[0])
     if date_to is not None:
-        query = query.where(AccessLog.event_time <= datetime.combine(date_to, time.max))
+        query = query.where(AccessLog.event_time <= _day_bounds_utc(date_to)[1])
     if direction is not None:
         query = query.where(AccessLog.direction == direction)
 
@@ -77,6 +95,9 @@ def list_access_logs(
                 "event_time": log.event_time,
                 "direction": log.direction,
                 "camera_id": log.camera_id,
+                "source": log.source,
+                "note": log.note,
+                "created_by_admin": log.created_by_admin,
             }
             for log, full_name, subject_type in rows
         ],
@@ -90,15 +111,16 @@ def access_log_statistics(
     date_to: date = Query(..., alias="to"),
     group_by: str = Query(..., pattern="^(day|user)$"),
     user_id: int | None = Query(default=None),
+    visitor_id: int | None = Query(default=None),
     db: Session = Depends(get_db),
     admin: Admin = Depends(get_current_admin),
 ):
     if date_from > date_to:
         raise ApiError(status.HTTP_400_BAD_REQUEST, "INVALID_DATE_RANGE", "Khoảng thời gian không hợp lệ")
 
-    range_start = datetime.combine(date_from, time.min)
-    range_end = datetime.combine(date_to, time.max)
-    day_expr = func.cast(AccessLog.event_time, Date)
+    range_start = _day_bounds_utc(date_from)[0]
+    range_end = _day_bounds_utc(date_to)[1]
+    day_expr = func.cast(func.timezone("Asia/Ho_Chi_Minh", AccessLog.event_time), Date)
     total_in = func.sum(case((AccessLog.direction == "IN", 1), else_=0))
     total_out = func.sum(case((AccessLog.direction == "OUT", 1), else_=0))
 
@@ -136,6 +158,8 @@ def access_log_statistics(
     )
     if user_id is not None:
         query = query.where(AccessLog.user_id == user_id)
+    if visitor_id is not None:
+        query = query.where(AccessLog.visitor_id == visitor_id)
     query = query.group_by(AccessLog.user_id, User.full_name, day_expr).order_by(day_expr, AccessLog.user_id)
     rows = db.execute(query).all()
 
@@ -174,6 +198,8 @@ def current_status(user_id: int, db: Session = Depends(get_db), admin: Admin = D
 @router.get("/export")
 def export_access_logs_excel(
     user_id: int | None = Query(default=None),
+    visitor_id: int | None = Query(default=None),
+    subject_type: str | None = Query(default=None, pattern="^(user|visitor)$"),
     date_from: date | None = Query(default=None, alias="from"),
     date_to: date | None = Query(default=None, alias="to"),
     direction: str | None = Query(default=None, pattern="^(IN|OUT)$"),
@@ -197,15 +223,24 @@ def export_access_logs_excel(
             (AccessLog.user_id.isnot(None), "user"),
             (AccessLog.visitor_id.isnot(None), "visitor")
         ).label("subject_type")
+        ,case((AccessLog.user_id.isnot(None), User.user_code), else_=None).label("subject_code")
+        ,Camera.camera_name.label("camera_name")
     ).outerjoin(User, AccessLog.user_id == User.user_id) \
-     .outerjoin(Visitor, AccessLog.visitor_id == Visitor.visitor_id)
+     .outerjoin(Visitor, AccessLog.visitor_id == Visitor.visitor_id) \
+     .outerjoin(Camera, AccessLog.camera_id == Camera.camera_id)
      
     if user_id is not None:
         query = query.where(AccessLog.user_id == user_id)
+    if visitor_id is not None:
+        query = query.where(AccessLog.visitor_id == visitor_id)
+    if subject_type == "user":
+        query = query.where(AccessLog.user_id.isnot(None))
+    elif subject_type == "visitor":
+        query = query.where(AccessLog.visitor_id.isnot(None))
     if date_from is not None:
-        query = query.where(AccessLog.event_time >= datetime.combine(date_from, time.min))
+        query = query.where(AccessLog.event_time >= _day_bounds_utc(date_from)[0])
     if date_to is not None:
-        query = query.where(AccessLog.event_time <= datetime.combine(date_to, time.max))
+        query = query.where(AccessLog.event_time <= _day_bounds_utc(date_to)[1])
     if direction is not None:
         query = query.where(AccessLog.direction == direction)
 
@@ -221,8 +256,8 @@ def export_access_logs_excel(
     header_font = Font(bold=True, color="FFFFFF", size=11)
     header_align = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
-    headers = ["STT", "Thời điểm", "Họ tên", "Mã số", "Chiều", "Camera", "Nguồn", "Ghi chú"]
-    col_widths = [6, 22, 25, 15, 8, 10, 10, 30]
+    headers = ["STT", "Thời điểm (Việt Nam)", "Loại", "Họ tên", "Mã số", "Chiều", "Camera", "Nguồn", "Ghi chú"]
+    col_widths = [6, 24, 12, 25, 15, 8, 22, 12, 30]
 
     for col_idx, (header, width) in enumerate(zip(headers, col_widths), 1):
         cell = ws.cell(row=1, column=col_idx, value=header)
@@ -237,20 +272,25 @@ def export_access_logs_excel(
     direction_label = {"IN": "Vào", "OUT": "Ra"}
     source_label = {"AUTO": "Tự động", "MANUAL": "Thủ công"}
 
-    for stt, (log, full_name, subject_type) in enumerate(rows, 1):
+    for stt, (log, full_name, row_subject_type, subject_code, camera_name) in enumerate(rows, 1):
+        event_time = log.event_time
+        if event_time and event_time.tzinfo is None:
+            event_time = event_time.replace(tzinfo=timezone.utc)
+        local_time = event_time.astimezone(VIETNAM_TZ) if event_time else None
         ws.append([
             stt,
-            log.event_time.strftime("%d/%m/%Y %H:%M:%S") if log.event_time else "",
-            f"{full_name} ({'Khách' if subject_type == 'visitor' else 'Cư dân'})",
-            "",   # user_code — không có trong join hiện tại, để trống
+            local_time.strftime("%d/%m/%Y %H:%M:%S") if local_time else "",
+            "Khách" if row_subject_type == "visitor" else "Người dùng",
+            full_name,
+            subject_code or f"VIS-{log.visitor_id}",
             direction_label.get(log.direction, log.direction),
-            f"Camera #{log.camera_id}" if log.camera_id else "—",
+            camera_name or (f"Camera #{log.camera_id}" if log.camera_id else "Thủ công"),
             source_label.get(log.source, log.source),
             log.note or "",
         ])
         # Canh giữa cột STT và Chiều
         ws.cell(row=stt + 1, column=1).alignment = Alignment(horizontal="center")
-        ws.cell(row=stt + 1, column=5).alignment = Alignment(horizontal="center")
+        ws.cell(row=stt + 1, column=6).alignment = Alignment(horizontal="center")
 
     # Thêm dòng tổng kết ở cuối
     ws.append([])
@@ -287,6 +327,7 @@ def get_access_log(access_log_id: int, db: Session = Depends(get_db), admin: Adm
     return {
         "access_log_id": log.access_log_id,
         "user_id": log.user_id,
+        "visitor_id": log.visitor_id,
         "event_time": log.event_time,
         "direction": log.direction,
         "camera_id": log.camera_id,
@@ -302,12 +343,13 @@ def create_manual_access_log(
 ):
     """FR-16/UC-23 — hiệu chỉnh thủ công direction desync. BR-13: KHÔNG áp dụng 3 guard
     chống nhiễu (n-frame/presence/cooldown) — đây là thao tác chủ đích của Admin."""
-    user = db.get(User, payload.user_id)
-    if user is None:
+    if payload.user_id is not None and db.get(User, payload.user_id) is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "USER_NOT_FOUND", "Không tìm thấy người dùng")
+    if payload.visitor_id is not None and db.get(Visitor, payload.visitor_id) is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "VISITOR_NOT_FOUND", "Không tìm thấy khách")
 
-    now = datetime.utcnow()
-    event_time = _to_naive_utc(payload.event_time) if payload.event_time is not None else now
+    now = datetime.now(timezone.utc)
+    event_time = _to_utc(payload.event_time) if payload.event_time is not None else now
     if event_time > now:
         raise ApiError(
             status.HTTP_400_BAD_REQUEST,
@@ -316,7 +358,7 @@ def create_manual_access_log(
             [{"field": "event_time", "issue": "event_time is in the future"}],
         )
 
-    last = get_last_access_log(db, payload.user_id)
+    last = get_last_access_log(db, payload.user_id, payload.visitor_id)
     if last is not None and event_time <= last.event_time:
         raise ApiError(
             status.HTTP_409_CONFLICT,
@@ -326,6 +368,7 @@ def create_manual_access_log(
 
     log = AccessLog(
         user_id=payload.user_id,
+        visitor_id=payload.visitor_id,
         event_time=event_time,
         direction=payload.direction,
         camera_id=None,
@@ -340,6 +383,7 @@ def create_manual_access_log(
     return {
         "access_log_id": log.access_log_id,
         "user_id": log.user_id,
+        "visitor_id": log.visitor_id,
         "direction": log.direction,
         "event_time": log.event_time,
         "source": log.source,

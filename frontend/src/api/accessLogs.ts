@@ -3,6 +3,8 @@ import type { AccessDirection, AccessLogItem, AccessLogStatistics, CurrentStatus
 
 export interface ListAccessLogsParams {
   user_id?: number;
+  visitor_id?: number;
+  subject_type?: "user" | "visitor";
   from?: string;
   to?: string;
   direction?: AccessDirection;
@@ -14,7 +16,7 @@ export function listAccessLogs(params: ListAccessLogsParams) {
   return apiClient.get<PagedResponse<AccessLogItem>>("/access-logs", { params }).then((r) => r.data);
 }
 
-export function getAccessLogStatistics(params: { from: string; to: string; group_by: "day" | "user"; user_id?: number }) {
+export function getAccessLogStatistics(params: { from: string; to: string; group_by: "day" | "user"; user_id?: number; visitor_id?: number }) {
   return apiClient.get<AccessLogStatistics>("/access-logs/statistics", { params }).then((r) => r.data);
 }
 
@@ -23,7 +25,8 @@ export function getCurrentStatus(userId: number) {
 }
 
 export function createManualAccessLog(payload: {
-  user_id: number;
+  user_id?: number;
+  visitor_id?: number;
   direction: AccessDirection;
   event_time?: string;
   note?: string;
@@ -33,6 +36,8 @@ export function createManualAccessLog(payload: {
 
 export interface ExportAccessLogsParams {
   user_id?: number;
+  visitor_id?: number;
+  subject_type?: "user" | "visitor";
   from?: string;
   to?: string;
   direction?: AccessDirection;
@@ -58,4 +63,3 @@ export async function exportAccessLogsExcel(params: ExportAccessLogsParams): Pro
   a.click();
   URL.revokeObjectURL(url);
 }
-

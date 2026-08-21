@@ -17,6 +17,14 @@
 !/data/eval/**/*.json
 !/data/eval/**/*.png
 /data/eval/**/*.npz
+/data/eval/**/*.txt
+
+# Runtime/demo evidence may contain one-time invitation tokens or local paths.
+# The durable evidence is summarized in docs/demo-plan instead of committed raw.
+/data/logs/*
+
+# Local backup archives are large and may contain the complete database/media.
+/backups/
 # Dùng /models/* (không phải /models/) vì git không descend vào thư mục đã bị
 # loại — cùng lý do đã ghi ở trên cho /data/. Weight vẫn bị loại, chỉ mở README.
 /models/*
@@ -41,3 +49,9 @@ dist/
 
 # Word temp
 ~$*
+
+# Personal report/presentation binaries and local scratch exports are preserved
+# on the workstation but are not part of the reproducible application release.
+/bao-cao/
+/presentation/
+/scratchpad_*

@@ -16,6 +16,10 @@ class DashboardConnectionManager:
         if websocket in self._connections:
             self._connections.remove(websocket)
 
+    @property
+    def connection_count(self) -> int:
+        return len(self._connections)
+
     async def broadcast(self, message: dict) -> None:
         dead: list[WebSocket] = []
         for ws in self._connections:

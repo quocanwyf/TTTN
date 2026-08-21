@@ -1,8 +1,9 @@
 import { DeleteOutlined } from "@ant-design/icons";
-import { Button, Card, DatePicker, Empty, Image, Pagination, Popconfirm, Select, Space, Tag, Typography, message } from "antd";
+import { Button, Card, DatePicker, Empty, Pagination, Popconfirm, Select, Space, Tag, Typography, message } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import { useEffect, useState } from "react";
-import { apiOrigin, deleteUnknownLog, listUnknownLogs, markUnknownLogReviewed } from "../api/unknownLogs";
+import { deleteUnknownLog, listUnknownLogs, markUnknownLogReviewed } from "../api/unknownLogs";
+import ProtectedImage from "../components/ProtectedImage";
 import { extractErrorMessage } from "../api/errors";
 import type { UnknownLogItem } from "../api/types";
 import { useAuthStore } from "../store/authStore";
@@ -99,7 +100,7 @@ export default function UnknownLogsPage() {
             <Card
               key={log.unknown_log_id}
               size="small"
-              cover={<Image src={`${apiOrigin()}${log.image_url}`} height={160} style={{ objectFit: "cover" }} />}
+              cover={<ProtectedImage path={log.image_url.replace("/api/v1", "")} height={160} />}
               actions={[
                 <Button key="review" type="link" onClick={() => toggleReviewed(log)}>
                   {log.is_reviewed ? "Bỏ duyệt" : "Đánh dấu đã duyệt"}

@@ -3,9 +3,10 @@ chỉ test phần logic thuần (không đụng DB thật, khớp AC#4 "test cas
 cả 3 guard"). Phần ghi AccessLog/UnknownLog thật (có DB) verify thủ công qua script
 chạy trên Postgres đang sống, theo đúng quy ước Giai đoạn 3 (xem docs/08-ExecutionPlan.md)."""
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
-from app.services.access_control import FrameAccumulator, PresenceTracker, _cooldown_ok
+from app.routers.access_logs import _to_utc
+from app.services.access_control import FrameAccumulator, PresenceTracker, _cooldown_ok, next_access_direction
 
 
 # ---------------------------------------------------------------------------
@@ -116,6 +117,14 @@ def test_presence_tracker_keys_are_independent():
     assert tracker.is_new_track_session(("access", 2), t0, t_absence_seconds=4.0) is True
 
 
+def test_presence_tracker_separates_same_subject_by_camera():
+    tracker = PresenceTracker()
+    t0 = datetime(2026, 7, 24, 8, 0, 0)
+    tracker.is_new_track_session(("access", 1, "user_7"), t0, 4.0)
+    tracker.mark_logged(("access", 1, "user_7"))
+    assert tracker.is_new_track_session(("access", 2, "user_7"), t0, 4.0) is True
+
+
 # ---------------------------------------------------------------------------
 # Guard 3 — cooldown (so với sự kiện đã persist gần nhất)
 # ---------------------------------------------------------------------------
@@ -135,3 +144,19 @@ def test_cooldown_allows_after_window():
     now = datetime(2026, 7, 24, 8, 5, 0)
     last = datetime(2026, 7, 24, 8, 0, 0)  # đúng 5 phút
     assert _cooldown_ok(now, last, cooldown_seconds=300) is True
+
+
+def test_manual_correction_controls_next_auto_direction():
+    manual_in = type("Log", (), {"direction": "IN", "source": "MANUAL"})()
+    manual_out = type("Log", (), {"direction": "OUT", "source": "MANUAL"})()
+    assert next_access_direction(manual_in) == "OUT"
+    assert next_access_direction(manual_out) == "IN"
+
+
+def test_manual_correction_time_is_always_aware_utc():
+    naive = datetime(2026, 8, 21, 8, 0, 0)
+    vietnam = timezone(timedelta(hours=7))
+    assert _to_utc(naive).tzinfo == timezone.utc
+    assert _to_utc(datetime(2026, 8, 21, 15, 0, 0, tzinfo=vietnam)) == datetime(
+        2026, 8, 21, 8, 0, 0, tzinfo=timezone.utc
+    )

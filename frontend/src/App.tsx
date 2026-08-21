@@ -6,7 +6,6 @@ import AppLayout from "./layouts/AppLayout";
 import AccessLogsPage from "./pages/AccessLogsPage";
 import CamerasPage from "./pages/CamerasPage";
 import DashboardPage from "./pages/DashboardPage";
-import EvaluationsPage from "./pages/EvaluationsPage";
 import LoginPage from "./pages/LoginPage";
 import SettingsPage from "./pages/SettingsPage";
 import UnknownLogsPage from "./pages/UnknownLogsPage";
@@ -14,6 +13,9 @@ import UsersPage from "./pages/UsersPage";
 import SelfServicePage from "./pages/SelfServicePage";
 import EnrollmentRequestsPage from "./pages/EnrollmentRequestsPage";
 import VisitorManagementPage from "./pages/visitors/VisitorManagementPage";
+import EvaluationsPage from "./pages/EvaluationsPage";
+import AdminsPage from "./pages/AdminsPage";
+import ChangePasswordPage from "./pages/ChangePasswordPage";
 
 const botanicalTheme = {
   token: {
@@ -75,6 +77,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/self-service" element={<SelfServicePage />} />
           <Route element={<RequireAuth />}>
+            <Route path="/change-password" element={<ChangePasswordPage />} />
             <Route element={<AppLayout />}>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/users" element={<UsersPage />} />
@@ -83,8 +86,9 @@ function App() {
               <Route path="/access-logs" element={<AccessLogsPage />} />
               <Route path="/unknown-logs" element={<UnknownLogsPage />} />
               <Route path="/cameras" element={<CamerasPage />} />
-              <Route path="/evaluations" element={<EvaluationsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/evaluations" element={<EvaluationsPage />} />
+              <Route path="/admins" element={<AdminsPage />} />
             </Route>
           </Route>
         </Routes>

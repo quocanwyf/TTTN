@@ -1,7 +1,8 @@
 """Nhóm 5 — Unknown Log (docs/07-RestApi.md mục 5). Giai đoạn 4."""
 
 import os
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timezone
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import func, select
@@ -16,6 +17,14 @@ from app.models.unknown_log import UnknownLog
 from app.schemas.unknown_log import ReviewUnknownLogRequest
 
 router = APIRouter(prefix="/unknown-logs", tags=["Unknown Log"])
+VIETNAM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
+
+
+def _day_bounds_utc(value: date) -> tuple[datetime, datetime]:
+    return (
+        datetime.combine(value, time.min, VIETNAM_TZ).astimezone(timezone.utc),
+        datetime.combine(value, time.max, VIETNAM_TZ).astimezone(timezone.utc),
+    )
 
 
 @router.get("")
@@ -33,9 +42,9 @@ def list_unknown_logs(
 
     query = select(UnknownLog)
     if date_from is not None:
-        query = query.where(UnknownLog.captured_at >= datetime.combine(date_from, time.min))
+        query = query.where(UnknownLog.captured_at >= _day_bounds_utc(date_from)[0])
     if date_to is not None:
-        query = query.where(UnknownLog.captured_at <= datetime.combine(date_to, time.max))
+        query = query.where(UnknownLog.captured_at <= _day_bounds_utc(date_to)[1])
     if is_reviewed is not None:
         query = query.where(UnknownLog.is_reviewed == is_reviewed)
 
@@ -48,7 +57,7 @@ def list_unknown_logs(
         "data": [
             {
                 "unknown_log_id": log.unknown_log_id,
-                "image_url": f"/media/{log.image_path}",
+                "image_url": f"/api/v1/media/{log.image_path}",
                 "captured_at": log.captured_at,
                 "camera_id": log.camera_id,
                 "max_similarity_score": log.max_similarity_score,

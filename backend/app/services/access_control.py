@@ -15,7 +15,7 @@ direction đảo chiều + AccessLog immutable-INSERT-only theo BR-4.
 import os
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Hashable
 
 import cv2
@@ -157,10 +157,18 @@ def get_last_access_log(db: Session, user_id: int | None = None, visitor_id: int
     return db.scalars(query.order_by(AccessLog.event_time.desc()).limit(1)).first()
 
 
-def is_access_loggable(db: Session, user_id: int | None, visitor_id: int | None, now: datetime) -> bool:
+def next_access_direction(last: AccessLog | None) -> str:
+    """Manual correction là một event thật, nên event AUTO kế tiếp tiếp tục từ nó."""
+    return "OUT" if (last is not None and last.direction == "IN") else "IN"
+
+
+def is_access_loggable(
+    db: Session, user_id: int | None, visitor_id: int | None, camera_id: int | None, now: datetime
+) -> bool:
     """Guard 2 + Guard 3 cho AccessLog (Guard 1 đã được kiểm ở FrameAccumulator trước khi gọi hàm này)."""
     t_absence = _config_float(db, "t_absence_seconds", DEFAULT_T_ABSENCE_SECONDS)
-    track_key = ("access", f"user_{user_id}") if user_id else ("access", f"visitor_{visitor_id}")
+    subject_key = f"user_{user_id}" if user_id else f"visitor_{visitor_id}"
+    track_key = ("access", camera_id, subject_key)
     if not presence_tracker.is_new_track_session(track_key, now, t_absence):
         return False
     cooldown_seconds = _config_float(db, "cooldown_minutes", DEFAULT_COOLDOWN_MINUTES) * 60
@@ -172,21 +180,22 @@ def log_access_event(db: Session, user_id: int | None, visitor_id: int | None, c
     """INSERT trực tiếp — gọi sau khi is_access_loggable() đã trả True. direction đảo
     chiều so với sự kiện gần nhất của subject (mặc định IN nếu chưa có sự kiện nào)."""
     last = get_last_access_log(db, user_id, visitor_id)
-    next_direction = "OUT" if (last is not None and last.direction == "IN") else "IN"
+    next_direction = next_access_direction(last)
 
     log = AccessLog(user_id=user_id, visitor_id=visitor_id, event_time=now, direction=next_direction, camera_id=camera_id, source="AUTO")
     db.add(log)
     db.commit()
     db.refresh(log)
-    track_key = ("access", f"user_{user_id}") if user_id else ("access", f"visitor_{visitor_id}")
+    subject_key = f"user_{user_id}" if user_id else f"visitor_{visitor_id}"
+    track_key = ("access", camera_id, subject_key)
     presence_tracker.mark_logged(track_key)
     return log
 
 
 def try_record_access_event(db: Session, user_id: int | None, visitor_id: int | None, camera_id: int | None, now: datetime | None = None) -> AccessLog | None:
     """Tiện ích gộp check+insert cho luồng camera tự động (source=AUTO)."""
-    now = now or datetime.utcnow()
-    if not is_access_loggable(db, user_id, visitor_id, now):
+    now = now or datetime.now(timezone.utc)
+    if not is_access_loggable(db, user_id, visitor_id, camera_id, now):
         return None
     return log_access_event(db, user_id, visitor_id, camera_id, now)
 
@@ -227,7 +236,7 @@ def save_unknown_crop(media_root: str, frame: np.ndarray, bbox: tuple[float, flo
     x2, y2 = min(w, x2), min(h, y2)
     crop = frame[y1:y2, x1:x2]
 
-    today = datetime.utcnow().strftime("%Y%m%d")
+    today = datetime.now(timezone.utc).strftime("%Y%m%d")
     rel_dir = os.path.join("unknown_logs", today)
     abs_dir = os.path.join(media_root, rel_dir)
     os.makedirs(abs_dir, exist_ok=True)

@@ -8,9 +8,9 @@ ESP32-CAM không nằm trên đường găng và được xếp cuối.
 
 ## Trạng thái hiện tại
 
-- **Phase hiện tại:** Phase 1 — Domain và Enrollment
-- **Session tiếp theo:** Session 1.1 — Chuẩn hóa domain
-- **Trạng thái:** `READY`
+- **Phase hiện tại:** Phase 6 — Deferred
+- **Session tiếp theo:** Field validation Phase 6 khi có model anti-spoof, tài khoản ngoài hoặc phần cứng thật
+- **Trạng thái:** `PHASE_6_PARTIAL` — release `DEMO_READY` đã đóng băng; các gate hiện trường còn `BLOCKED`
 - **File cần đọc khi bắt đầu session mới:** file này, `SESSION-LOG.md`, và file phase hiện tại
 - **Nguồn trạng thái chi tiết:** [`SESSION-LOG.md`](./SESSION-LOG.md)
 
@@ -77,3 +77,10 @@ Khi kết thúc một session:
 - Dashboard, lịch sử, thống kê và Excel đúng timezone Việt Nam.
 - Chạy liên tục ít nhất 30 phút không crash.
 - Có video demo dự phòng.
+
+## Bàn giao demo
+
+- Runbook và câu trả lời phản biện: [`DEMO-RUNBOOK.md`](./DEMO-RUNBOOK.md).
+- Video dự phòng: [`../../demo-artifacts/TTTN-demo-backup.mp4`](../../demo-artifacts/TTTN-demo-backup.mp4).
+- Bằng chứng Phase 5: [`PHASE-5-VALIDATION-DEMO.md`](./PHASE-5-VALIDATION-DEMO.md)
+  và [`SESSION-LOG.md`](./SESSION-LOG.md).

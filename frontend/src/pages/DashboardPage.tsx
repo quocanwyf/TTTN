@@ -32,6 +32,7 @@ const JPEG_QUALITY = 0.7;
 const MAX_BACKOFF_MS = 10000;
 // Bật/tắt lật camera: đổi true -> false hoặc ngược lại
 const MIRROR_PREVIEW = true;
+const SOCKET_CLOSE_TIMEOUT_MS = 2000;
 
 type WsStatus =
   | "idle"
@@ -43,9 +44,12 @@ type WsStatus =
 
 interface RecognitionInfo {
   event: string;
-  user_id?: number;
+  subject_type?: "user" | "visitor";
+  subject_id?: number;
   full_name?: string | null;
   similarity?: number;
+  cohort_z?: number | null;
+  reason?: string;
   confirmed?: boolean;
   det_score?: number;
   bbox?: [number, number, number, number];
@@ -71,6 +75,21 @@ function describeGetUserMediaError(err: unknown): string {
 
 function backoffDelay(attempt: number): number {
   return Math.min(1000 * 2 ** attempt, MAX_BACKOFF_MS);
+}
+
+function closeWebSocket(ws: WebSocket | null): Promise<void> {
+  if (!ws || ws.readyState === WebSocket.CLOSED) return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    ws.addEventListener("close", finish, { once: true });
+    try { ws.close(1000, "monitoring_stopped"); } catch { finish(); }
+    window.setTimeout(finish, SOCKET_CLOSE_TIMEOUT_MS);
+  });
 }
 
 /** Phát âm thanh bíp giả lập relay dùng Web Audio API */
@@ -151,6 +170,7 @@ export default function DashboardPage() {
   const [cameras, setCameras] = useState<CameraItem[]>([]);
   const [cameraId, setCameraId] = useState<number | null>(null);
   const [monitoring, setMonitoring] = useState(false);
+  const [lifecycleBusy, setLifecycleBusy] = useState(false);
   const [webcamError, setWebcamError] = useState<string | null>(null);
   const [recognitionStatus, setRecognitionStatus] = useState<WsStatus>("idle");
   const [dashboardStatus, setDashboardStatus] = useState<WsStatus>("idle");
@@ -163,6 +183,7 @@ export default function DashboardPage() {
 
   // === Demo Mode state ===
   const [demoMode, setDemoMode] = useState(false);
+  const demoModeRef = useRef(false);
   const [doorOpen, setDoorOpen] = useState(false);
   const [doorName, setDoorName] = useState<string | null>(null);
   const [faceSnapshot, setFaceSnapshot] = useState<string | null>(null);
@@ -174,10 +195,14 @@ export default function DashboardPage() {
   const recognitionWsRef = useRef<WebSocket | null>(null);
   const dashboardWsRef = useRef<WebSocket | null>(null);
   const frameTimerRef = useRef<number | null>(null);
+  const frameInFlightRef = useRef(false);
   const stopRequestedRef = useRef(false);
   const recognitionAttemptRef = useRef(0);
   const dashboardAttemptRef = useRef(0);
   const reconnectTimersRef = useRef<number[]>([]);
+  const recognitionGenerationRef = useRef(0);
+  const dashboardGenerationRef = useRef(0);
+  const lifecycleBusyRef = useRef(false);
 
   useEffect(() => {
     listCameras()
@@ -250,7 +275,8 @@ export default function DashboardPage() {
     const boxX1 = MIRROR_PREVIEW ? canvas.width - x2 : x1;
     const boxX2 = MIRROR_PREVIEW ? canvas.width - x1 : x2;
     const isUnknown = info.event === "unknown";
-    const color = isUnknown
+    const isDenied = info.event === "denied";
+    const color = isUnknown || isDenied
       ? "#e34948"
       : info.confirmed
         ? "#2D3A31"
@@ -261,7 +287,7 @@ export default function DashboardPage() {
 
     const label = isUnknown
       ? `Unknown (${(info.det_score ?? 0).toFixed(2)})`
-      : `${info.full_name ?? `user_id=${info.user_id}`} (${(info.similarity ?? 0).toFixed(2)})`;
+      : `${isDenied ? "TỪ CHỐI · " : ""}${info.full_name ?? `${info.subject_type ?? "subject"}_id=${info.subject_id}`} (${(info.similarity ?? 0).toFixed(2)})`;
     ctx.font = "bold 14px 'Source Sans 3', system-ui, sans-serif";
     const textWidth = ctx.measureText(label).width;
     ctx.fillStyle = color;
@@ -276,6 +302,8 @@ export default function DashboardPage() {
   }, []);
 
   const connectDashboardEvents = useCallback(() => {
+    const generation = ++dashboardGenerationRef.current;
+    dashboardWsRef.current?.close();
     setDashboardStatus("connecting");
     const ws = new WebSocket(wsUrl("/ws/dashboard/events"));
     dashboardWsRef.current = ws;
@@ -298,6 +326,7 @@ export default function DashboardPage() {
             `${msg.full_name ?? `user #${msg.user_id}`} — ${msg.direction === "IN" ? "VÀO" : "RA"}`,
             "success",
           );
+          getDashboardSummary().then(setStats).catch(() => setDbHealthy(false));
         } else if (msg.type === "unknown") {
           pushFeed("Phát hiện người lạ (Unknown)", "warning");
         } else if (msg.type === "camera_status") {
@@ -319,6 +348,7 @@ export default function DashboardPage() {
       }
     };
     ws.onclose = () => {
+      if (dashboardGenerationRef.current !== generation) return;
       setDashboardStatus(fatal ? "fatal" : "reconnecting");
       if (fatal || stopRequestedRef.current) return;
       const delay = backoffDelay(dashboardAttemptRef.current++);
@@ -334,6 +364,9 @@ export default function DashboardPage() {
     if (
       !ws ||
       ws.readyState !== WebSocket.OPEN ||
+      ws.bufferedAmount > 0 ||
+      frameInFlightRef.current ||
+      stopRequestedRef.current ||
       !video ||
       video.videoWidth === 0
     )
@@ -345,8 +378,20 @@ export default function DashboardPage() {
     const ctx = capture.getContext("2d");
     if (!ctx) return;
     ctx.drawImage(video, 0, 0);
+    frameInFlightRef.current = true;
     capture.toBlob(
-      (blob) => blob && ws.readyState === WebSocket.OPEN && ws.send(blob),
+      (blob) => {
+        if (
+          blob &&
+          !stopRequestedRef.current &&
+          recognitionWsRef.current === ws &&
+          ws.readyState === WebSocket.OPEN
+        ) {
+          ws.send(blob);
+        } else {
+          frameInFlightRef.current = false;
+        }
+      },
       "image/jpeg",
       JPEG_QUALITY,
     );
@@ -354,6 +399,8 @@ export default function DashboardPage() {
 
   const connectRecognition = useCallback(
     (camId: number) => {
+      const generation = ++recognitionGenerationRef.current;
+      recognitionWsRef.current?.close();
       setRecognitionStatus("connecting");
       const ws = new WebSocket(wsUrl(`/ws/recognition/${camId}`));
       recognitionWsRef.current = ws;
@@ -369,6 +416,7 @@ export default function DashboardPage() {
         );
       };
       ws.onmessage = (ev) => {
+        frameInFlightRef.current = false;
         try {
           const msg = JSON.parse(ev.data) as RecognitionInfo;
           if ((msg as { event: string }).event === "error") {
@@ -381,7 +429,7 @@ export default function DashboardPage() {
 
           // Demo Mode: kích hoạt overlay cửa mở khi có ACCESS_GRANTED confirmed
           if (
-            demoMode &&
+            demoModeRef.current &&
             msg.event === "match" &&
             msg.confirmed === true
           ) {
@@ -392,6 +440,8 @@ export default function DashboardPage() {
         }
       };
       ws.onclose = () => {
+        frameInFlightRef.current = false;
+        if (recognitionGenerationRef.current !== generation) return;
         if (frameTimerRef.current) {
           window.clearInterval(frameTimerRef.current);
           frameTimerRef.current = null;
@@ -408,7 +458,7 @@ export default function DashboardPage() {
       };
       ws.onerror = () => ws.close();
     },
-    [drawOverlay, sendFrame, demoMode, triggerDoorOpen],
+    [drawOverlay, sendFrame, triggerDoorOpen],
   );
 
   const startWebcam = useCallback(async (): Promise<boolean> => {
@@ -437,12 +487,23 @@ export default function DashboardPage() {
     }
   }, []);
 
-  const stopMonitoring = useCallback(() => {
+  const stopMonitoring = useCallback(async () => {
     stopRequestedRef.current = true;
+    lifecycleBusyRef.current = true;
+    setLifecycleBusy(true);
+    recognitionGenerationRef.current += 1;
+    dashboardGenerationRef.current += 1;
     clearAllReconnectTimers();
-    if (frameTimerRef.current) window.clearInterval(frameTimerRef.current);
-    recognitionWsRef.current?.close();
-    dashboardWsRef.current?.close();
+    if (frameTimerRef.current) {
+      window.clearInterval(frameTimerRef.current);
+      frameTimerRef.current = null;
+    }
+    frameInFlightRef.current = false;
+    const recognitionWs = recognitionWsRef.current;
+    const dashboardWs = dashboardWsRef.current;
+    recognitionWsRef.current = null;
+    dashboardWsRef.current = null;
+    await Promise.all([closeWebSocket(recognitionWs), closeWebSocket(dashboardWs)]);
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
@@ -453,13 +514,18 @@ export default function DashboardPage() {
     setLastInfo(null);
     setDoorOpen(false);
     setFaceSnapshot(null);
+    lifecycleBusyRef.current = false;
+    setLifecycleBusy(false);
   }, [clearAllReconnectTimers, drawOverlay]);
 
   const startMonitoring = useCallback(async () => {
+    if (lifecycleBusyRef.current || monitoring) return;
     if (cameraId === null) {
       message.warning("Chưa có camera nào để giám sát");
       return;
     }
+    lifecycleBusyRef.current = true;
+    setLifecycleBusy(true);
     stopRequestedRef.current = false;
     recognitionAttemptRef.current = 0;
     dashboardAttemptRef.current = 0;
@@ -467,13 +533,17 @@ export default function DashboardPage() {
     const ok = await startWebcam();
     if (!ok) {
       setMonitoring(false);
+      lifecycleBusyRef.current = false;
+      setLifecycleBusy(false);
       return;
     }
     connectRecognition(cameraId);
     connectDashboardEvents();
-  }, [cameraId, startWebcam, connectRecognition, connectDashboardEvents]);
+    lifecycleBusyRef.current = false;
+    setLifecycleBusy(false);
+  }, [cameraId, monitoring, startWebcam, connectRecognition, connectDashboardEvents]);
 
-  useEffect(() => stopMonitoring, []); // eslint-disable-line react-hooks/exhaustive-deps -- cleanup khi rời trang
+  useEffect(() => () => { void stopMonitoring(); }, [stopMonitoring]);
 
   const statusTag = useMemo(() => {
     const statusStyles: Record<string, React.CSSProperties> = {
@@ -496,10 +566,10 @@ export default function DashboardPage() {
   }, [recognitionStatus]);
 
   return (
-    <Space direction="vertical" size={16} style={{ width: "100%" }}>
+    <Space orientation="vertical" size={16} style={{ width: "100%" }}>
       {stats && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
-          <Card bodyStyle={{ padding: 16 }}>
+          <Card styles={{ body: { padding: 16 } }}>
             <div style={{ fontSize: 13, color: "var(--color-text-secondary)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
               Lượt vào hôm nay
             </div>
@@ -508,7 +578,7 @@ export default function DashboardPage() {
             </div>
           </Card>
           
-          <Card bodyStyle={{ padding: 16 }}>
+          <Card styles={{ body: { padding: 16 } }}>
             <div style={{ fontSize: 13, color: "var(--color-text-secondary)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
               Khách vãng lai đang trong tòa nhà
             </div>
@@ -556,6 +626,7 @@ export default function DashboardPage() {
                 size="small"
                 checked={demoMode}
                 onChange={(v) => {
+                  demoModeRef.current = v;
                   setDemoMode(v);
                   if (!v) { setDoorOpen(false); setFaceSnapshot(null); }
                 }}
@@ -578,6 +649,7 @@ export default function DashboardPage() {
               <Button
                 type="primary"
                 onClick={startMonitoring}
+                loading={lifecycleBusy}
                 disabled={cameraId === null}
                 style={{ borderRadius: 9999, fontWeight: 500, height: 40, paddingInline: 20 }}
               >
@@ -587,6 +659,7 @@ export default function DashboardPage() {
               <Button
                 danger
                 onClick={stopMonitoring}
+                loading={lifecycleBusy}
                 style={{ borderRadius: 9999, height: 40, paddingInline: 20 }}
               >
                 Dừng
@@ -820,14 +893,15 @@ export default function DashboardPage() {
             {lastInfo.event === "match" &&
               (lastInfo.confirmed ? (
                 <Tag style={{ borderRadius: 9999, background: '#edf2ec', color: '#2D3A31', border: '1px solid #8C9A84' }}>
-                  CONFIRMED: {lastInfo.full_name ?? lastInfo.user_id}
+                  CONFIRMED: {lastInfo.full_name ?? lastInfo.subject_id}
                 </Tag>
               ) : (
                 <Tag style={{ borderRadius: 9999, background: '#f9f0ea', color: '#8a4d35', border: '1px solid #C27B66' }}>
-                  Đang xác nhận: {lastInfo.full_name ?? lastInfo.user_id}
+                  Đang xác nhận: {lastInfo.full_name ?? lastInfo.subject_id}
                 </Tag>
               ))}
             {lastInfo.event === "unknown" && <Tag style={{ borderRadius: 9999, background: '#fdf0ef', color: '#a33228', border: '1px solid #e05c5c' }}>Unknown</Tag>}
+            {lastInfo.event === "denied" && <Tag style={{ borderRadius: 9999, background: '#fdf0ef', color: '#a33228', border: '1px solid #e05c5c' }}>TỪ CHỐI: {lastInfo.full_name ?? lastInfo.subject_id}</Tag>}
             {lastInfo.event === "no_face" && <Tag style={{ borderRadius: 9999 }}>Không thấy khuôn mặt</Tag>}
           </Typography.Paragraph>
         )}

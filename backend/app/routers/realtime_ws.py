@@ -13,7 +13,7 @@ tiện dụng từ trình duyệt) — cùng cơ chế decode với REST, tái d
 
 import asyncio
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 import cv2
 import numpy as np
@@ -26,8 +26,6 @@ from app.core.database import get_db
 from app.core.security import decode_token
 from app.models.admin import Admin
 from app.models.camera import Camera
-from app.models.user import User
-from app.models.visitor import Visitor
 from app.services.access_control import (
     FrameAccumulator,
     is_unknown_loggable,
@@ -36,10 +34,13 @@ from app.services.access_control import (
     try_record_access_event,
 )
 from app.services.face_pipeline import detect_and_embed
+from app.services.authorization import recognize_and_authorize
 from app.services.matching import embedding_cache
 from app.services.ws_manager import dashboard_manager
+from app.services.anti_spoof import anti_spoof_detector
+from app.services.notifications import telegram_notifier
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("uvicorn.error")
 
 router = APIRouter(tags=["Realtime WebSocket"])
 
@@ -55,7 +56,7 @@ def _authenticate(token: str | None, db: Session) -> Admin | None:
     if payload is None or payload.get("type") != "access":
         return None
     admin = db.get(Admin, int(payload["sub"]))
-    if admin is None or not admin.is_active:
+    if admin is None or not admin.is_active or int(payload.get("ver", 0)) != admin.token_version:
         return None
     return admin
 
@@ -82,6 +83,8 @@ async def ws_dashboard_events(
         return
 
     await dashboard_manager.connect(websocket)
+    socket_id = id(websocket)
+    logger.info("WS dashboard connected socket=%s active=%s", socket_id, dashboard_manager.connection_count)
     try:
         while True:
             await websocket.receive_text()  # giữ kết nối sống; không xử lý message từ client
@@ -89,6 +92,7 @@ async def ws_dashboard_events(
         pass
     finally:
         dashboard_manager.disconnect(websocket)
+        logger.info("WS dashboard disconnected socket=%s active=%s", socket_id, dashboard_manager.connection_count)
 
 
 @router.websocket("/ws/recognition/{camera_id}")
@@ -109,11 +113,13 @@ async def ws_recognition(
         return
 
     await websocket.accept()
+    socket_id = id(websocket)
+    logger.info("WS recognition connected socket=%s camera=%s", socket_id, camera_id)
     if embedding_cache.is_empty():
         embedding_cache.reload(db)
 
     camera.status = "ONLINE"
-    camera.last_heartbeat = datetime.utcnow()
+    camera.last_heartbeat = datetime.now(timezone.utc)
     db.commit()
 
     accumulator = FrameAccumulator()
@@ -160,7 +166,7 @@ async def ws_recognition(
                 continue
 
             faces = detect_and_embed(frame)
-            now = datetime.utcnow()
+            now = datetime.now(timezone.utc)
             camera.last_heartbeat = now
 
             if not faces:
@@ -177,17 +183,23 @@ async def ws_recognition(
             # (SM-02 mô tả 1 khuôn mặt/luồng) — chọn khuôn mặt có det_score cao nhất
             # nếu frame vô tình chứa nhiều mặt.
             face = max(faces, key=lambda f: f.det_score)
-            match = embedding_cache.match(face.embedding)
+            liveness = anti_spoof_detector.assess(frame, face.bbox)
+            scores = embedding_cache.score_all(face.embedding)
+            max_similarity = max(scores.values(), default=None)
+            decision = recognize_and_authorize(db, embedding_cache, face.embedding, now)
             bbox = [round(v, 1) for v in face.bbox]
 
-            if match is None:
+            if decision.outcome == "UNKNOWN":
                 accumulator.observe(None, None)
-                await websocket.send_json({"event": "unknown", "det_score": face.det_score, "bbox": bbox})
+                await websocket.send_json(
+                    {"event": "unknown", "det_score": face.det_score, "bbox": bbox, "max_similarity_score": max_similarity,
+                     "liveness_score": liveness.score, "liveness_mode": liveness.mode if liveness.available else "disabled"}
+                )
 
                 try:
                     if is_unknown_loggable(db, camera_id, now):
                         image_path = save_unknown_crop(settings.media_root, frame, face.bbox)
-                        unknown = log_unknown(db, camera_id, image_path, None, now)
+                        unknown = log_unknown(db, camera_id, image_path, max_similarity, now)
                         await dashboard_manager.broadcast(
                             {
                                 "type": "unknown",
@@ -197,10 +209,40 @@ async def ws_recognition(
                                 "camera_id": camera_id,
                             }
                         )
+                        telegram_notifier.enqueue(f"Unknown tại camera #{camera_id} lúc {unknown.captured_at.isoformat()}")
                     db.commit()
                     await mark_db_status(True)
                 except OperationalError:
                     await mark_db_status(False)
+                continue
+
+            match = decision.match
+            assert match is not None
+
+            if liveness.available and liveness.mode == "enforce" and liveness.passed is False:
+                accumulator.observe(None, None)
+                await websocket.send_json({"event": "denied", "subject_type": match.subject_type,
+                    "subject_id": match.subject_id, "full_name": decision.full_name,
+                    "similarity": match.similarity, "reason": "SPOOF_SUSPECTED", "bbox": bbox,
+                    "liveness_score": liveness.score, "liveness_mode": liveness.mode})
+                continue
+
+            if decision.outcome == "DENIED":
+                accumulator.observe(None, None)
+                await websocket.send_json(
+                    {
+                        "event": "denied",
+                        "subject_type": match.subject_type,
+                        "subject_id": match.subject_id,
+                        "full_name": decision.full_name,
+                        "similarity": match.similarity,
+                        "cohort_z": match.cohort_z,
+                        "reason": decision.reason,
+                        "bbox": bbox,
+                        "liveness_score": liveness.score,
+                        "liveness_mode": liveness.mode if liveness.available else "disabled",
+                    }
+                )
                 continue
 
             # B1 (Giai đoạn 6B): nạp cả embedding + tín hiệu chất lượng vào bộ tích luỹ.
@@ -215,35 +257,18 @@ async def ws_recognition(
                 # tin theo nó, vì nó dựa trên nhiều bằng chứng hơn.
                 fused = accumulator.consume_fused()
                 if fused is not None:
-                    fused_match = embedding_cache.match(fused)
-                    if fused_match is not None:
-                        match = fused_match
+                    fused_decision = recognize_and_authorize(db, embedding_cache, fused, now)
+                    if fused_decision.outcome == "GRANTED" and fused_decision.match is not None:
+                        decision = fused_decision
+                        match = fused_decision.match
                     else:
                         # Hợp nhất xong lại rớt dưới ngưỡng -> chuỗi này thực chất mơ hồ,
                         # không ghi log (thà bỏ sót còn hơn ghi sai danh tính).
                         confirmed = False
 
-            full_name = None
-            user_id = None
-            visitor_id = None
-            try:
-                if match.subject_type == "user":
-                    user_id = match.subject_id
-                    user = db.get(User, user_id)
-                    if user is None or not user.is_active:
-                        confirmed = False
-                    else:
-                        full_name = user.full_name
-                elif match.subject_type == "visitor":
-                    visitor_id = match.subject_id
-                    visitor = db.get(Visitor, visitor_id)
-                    if visitor is None or not (visitor.valid_from <= now <= visitor.valid_until):
-                        confirmed = False
-                    else:
-                        full_name = visitor.full_name
-                await mark_db_status(True)
-            except OperationalError:
-                await mark_db_status(False)
+            full_name = decision.full_name
+            user_id = match.subject_id if match.subject_type == "user" else None
+            visitor_id = match.subject_id if match.subject_type == "visitor" else None
 
             await websocket.send_json(
                 {
@@ -252,8 +277,11 @@ async def ws_recognition(
                     "subject_id": match.subject_id,
                     "full_name": full_name,
                     "similarity": match.similarity,
+                    "cohort_z": match.cohort_z,
                     "confirmed": confirmed,
                     "bbox": bbox,
+                    "liveness_score": liveness.score,
+                    "liveness_mode": liveness.mode if liveness.available else "disabled",
                 }
             )
 
@@ -274,6 +302,7 @@ async def ws_recognition(
                                 "camera_id": camera_id,
                             }
                         )
+                        telegram_notifier.enqueue(f"{full_name}: {log.direction} tại camera #{camera_id} lúc {log.event_time.isoformat()}")
                 except OperationalError:
                     await mark_db_status(False)
     except WebSocketDisconnect:
@@ -284,3 +313,4 @@ async def ws_recognition(
             db.commit()
         except OperationalError:
             db.rollback()
+        logger.info("WS recognition disconnected socket=%s camera=%s", socket_id, camera_id)

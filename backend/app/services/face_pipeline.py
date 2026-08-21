@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +59,7 @@ def get_face_app():
     # để giảm đáng kể chi phí suy luận mỗi frame.
     app = FaceAnalysis(
         name="buffalo_l",
+        root=settings.insightface_root,
         providers=["CUDAExecutionProvider", "CPUExecutionProvider"],
         allowed_modules=["detection", "recognition"],
     )

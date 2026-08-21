@@ -11,7 +11,7 @@ from app.models.admin import Admin
 from app.models.face_embedding import FaceEmbedding
 from app.models.user import User
 from app.schemas.user import UserUpdateRequest
-from app.services.enrollment import evaluate_images, save_image
+from app.services.enrollment import evaluate_images, remove_saved_images, save_image
 from app.services.matching import embedding_cache
 from app.core.config import settings
 
@@ -108,7 +108,7 @@ def enroll_user(
 
     filenames = [img.filename or "unnamed" for img in images]
     contents = [img.file.read() for img in images]
-    evaluations = evaluate_images(filenames, contents)
+    evaluations = evaluate_images(filenames, contents, [img.content_type for img in images])
 
     valid = [e for e in evaluations if e.ok]
     rejected = [{"filename": e.filename, "reason": e.reason} for e in evaluations if not e.ok]
@@ -121,15 +121,20 @@ def enroll_user(
             [{"field": "images", "issue": f"only {len(valid)}/{len(images)} images passed face detection"}],
         )
 
-    user = User(user_code=user_code, full_name=full_name, email=email, role=role, created_by=admin.admin_id)
-    db.add(user)
-    db.flush()  # cần user_id để đặt đường dẫn ảnh, chưa commit
-
-    for item in valid:
-        rel_path = save_image(settings.media_root, user.user_id, item.ext, item.raw_bytes)
-        db.add(FaceEmbedding(user_id=user.user_id, embedding_vector=item.embedding.tolist(), source_image_path=rel_path))
-
-    db.commit()
+    saved_paths: list[str] = []
+    try:
+        user = User(user_code=user_code, full_name=full_name, email=email, role=role, created_by=admin.admin_id)
+        db.add(user)
+        db.flush()
+        for item in valid:
+            rel_path = save_image(settings.media_root, user.user_id, item.ext, item.raw_bytes)
+            saved_paths.append(rel_path)
+            db.add(FaceEmbedding(user_id=user.user_id, embedding_vector=item.embedding.tolist(), source_image_path=rel_path))
+        db.commit()
+    except Exception:
+        db.rollback()
+        remove_saved_images(settings.media_root, saved_paths)
+        raise
     db.refresh(user)
     embedding_cache.reload(db)
 
@@ -204,7 +209,7 @@ def add_embeddings(
 
     filenames = [img.filename or "unnamed" for img in images]
     contents = [img.file.read() for img in images]
-    evaluations = evaluate_images(filenames, contents)
+    evaluations = evaluate_images(filenames, contents, [img.content_type for img in images])
 
     valid = [e for e in evaluations if e.ok]
     rejected = [{"filename": e.filename, "reason": e.reason} for e in evaluations if not e.ok]
@@ -214,11 +219,17 @@ def add_embeddings(
             status.HTTP_422_UNPROCESSABLE_ENTITY, "NO_FACE_DETECTED", "Không phát hiện khuôn mặt trong ảnh tải lên"
         )
 
-    for item in valid:
-        rel_path = save_image(settings.media_root, user_id, item.ext, item.raw_bytes)
-        db.add(FaceEmbedding(user_id=user_id, embedding_vector=item.embedding.tolist(), source_image_path=rel_path))
-
-    db.commit()
+    saved_paths: list[str] = []
+    try:
+        for item in valid:
+            rel_path = save_image(settings.media_root, user_id, item.ext, item.raw_bytes)
+            saved_paths.append(rel_path)
+            db.add(FaceEmbedding(user_id=user_id, embedding_vector=item.embedding.tolist(), source_image_path=rel_path))
+        db.commit()
+    except Exception:
+        db.rollback()
+        remove_saved_images(settings.media_root, saved_paths)
+        raise
     embedding_cache.reload(db)
 
     return {"embeddings_created": len(valid), "rejected_images": rejected}
@@ -262,7 +273,6 @@ def soft_delete_user(user_id: int, db: Session = Depends(get_db), admin: Admin =
         raise ApiError(status.HTTP_409_CONFLICT, "ALREADY_INACTIVE", "Người dùng đã ở trạng thái vô hiệu hóa")
 
     user.is_active = False
-    db.query(FaceEmbedding).filter(FaceEmbedding.user_id == user_id).update({"is_active": False})
     db.commit()
     embedding_cache.reload(db)
     return None
@@ -283,7 +293,6 @@ def restore_user(
         )
 
     user.is_active = True
-    db.query(FaceEmbedding).filter(FaceEmbedding.user_id == user_id).update({"is_active": True})
     db.commit()
     db.refresh(user)
     embedding_cache.reload(db)

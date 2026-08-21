@@ -13,7 +13,7 @@ const MAX_IMAGES = 5;
 interface FormValues {
   full_name: string;
   phone?: string;
-  host_user_id?: number;
+  host_user_id: number;
   valid_date_range: [dayjs.Dayjs, dayjs.Dayjs];
 }
 
@@ -31,8 +31,10 @@ export default function VisitorEnrollModal({ open, onClose, onSuccess }: Props) 
 
   useEffect(() => {
     if (open) {
-      listUsers({ limit: 1000 }).then(res => {
-        setUsers(res.data.map(u => ({ label: u.full_name + " - " + u.user_code, value: u.user_id })));
+      listUsers({ limit: 100, is_active: true }).then(res => {
+        setUsers(res.data
+          .filter(u => u.role === "resident" || u.role === "staff")
+          .map(u => ({ label: u.full_name + " - " + u.user_code, value: u.user_id })));
       }).catch(() => {});
     }
   }, [open]);
@@ -93,10 +95,9 @@ export default function VisitorEnrollModal({ open, onClose, onSuccess }: Props) 
         <Form.Item name="phone" label="Số điện thoại" rules={[{ max: 20 }]}>
           <Input />
         </Form.Item>
-        <Form.Item name="host_user_id" label="Người bảo lãnh (Cư dân/Nhân viên)">
+        <Form.Item name="host_user_id" label="Người bảo lãnh (Cư dân/Nhân viên)" rules={[{ required: true, message: "Vui lòng chọn người bảo lãnh" }]}>
           <Select
             showSearch
-            allowClear
             placeholder="Chọn người bảo lãnh"
             options={users}
             filterOption={(input, option) =>

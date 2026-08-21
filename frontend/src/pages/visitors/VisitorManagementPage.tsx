@@ -73,10 +73,10 @@ export default function VisitorManagementPage() {
         const now = new Date();
         const start = new Date(record.valid_from);
         const end = new Date(record.valid_until);
-        const isActive = now >= start && now <= end;
+        const isActive = record.is_active && now >= start && now <= end;
         return (
           <Tag color={isActive ? "green" : "default"}>
-            {isActive ? "Đang hiệu lực" : "Hết hạn"}
+            {isActive ? "Đang hiệu lực" : !record.is_active ? "Đã kết thúc" : now < start ? "Chưa hiệu lực" : "Hết hạn"}
           </Tag>
         );
       },

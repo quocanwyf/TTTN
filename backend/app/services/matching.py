@@ -168,26 +168,33 @@ class EmbeddingCache:
             for subject_key, vectors in self._by_subject.items()
         }
 
-    def match(self, embedding: np.ndarray) -> MatchResult | None:
+    def rank_candidates(self, embedding: np.ndarray) -> list[MatchResult]:
+        """Trả các candidate vượt ngưỡng theo thứ tự tốt nhất.
+
+        Matching chỉ trả lời "khuôn mặt giống ai"; quyền truy cập được quyết định ở
+        service authorization. Việc giữ toàn bộ candidate giúp một subject không đủ
+        điều kiện (ví dụ visitor hết hạn) không che subject hợp lệ đứng kế tiếp.
+        """
         scores = self.score_all(embedding)
         if not scores:
-            return None
-
-        best_subject = max(scores, key=scores.get)
-        best_similarity = scores[best_subject]
+            return []
         z_scores = cohort_normalize(scores) if self.cohort_norm_enabled else {}
-        best_z = z_scores.get(best_subject)
+        candidates: list[MatchResult] = []
+        for subject_key, similarity in scores.items():
+            cohort_z = z_scores.get(subject_key)
+            if similarity < self.threshold:
+                continue
+            if cohort_z is not None and cohort_z < self.cohort_z_threshold:
+                continue
+            subject_type, subject_id = subject_key.split("_", 1)
+            candidates.append(
+                MatchResult(subject_type, int(subject_id), similarity, cohort_z)
+            )
+        return sorted(candidates, key=lambda item: item.similarity, reverse=True)
 
-        if best_similarity < self.threshold:
-            return None
-        # B2 (khi bật): điểm phải vượt ngưỡng tuyệt đối VÀ nổi bật hẳn so với cohort. Giữ cả
-        # hai điều kiện thay vì thay thế, vì chuẩn hoá cohort làm mất thông tin thang tuyệt
-        # đối — người lạ có mọi điểm đều thấp vẫn có thể có z cao nếu tình cờ nhỉnh hơn phần còn lại.
-        if best_z is not None and best_z < self.cohort_z_threshold:
-            return None
-        
-        subj_type, subj_id_str = best_subject.split("_")
-        return MatchResult(subject_type=subj_type, subject_id=int(subj_id_str), similarity=best_similarity, cohort_z=best_z)
+    def match(self, embedding: np.ndarray) -> MatchResult | None:
+        candidates = self.rank_candidates(embedding)
+        return candidates[0] if candidates else None
 
 
 embedding_cache = EmbeddingCache()

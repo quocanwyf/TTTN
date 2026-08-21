@@ -65,10 +65,14 @@ def _to_out(c: Camera) -> dict:
 # ── Endpoints ────────────────────────────────────────────────────────────────
 
 @router.get("")
-def list_cameras(db: Session = Depends(get_db)):
-    """Lấy danh sách tất cả camera (không cần xác thực — dùng cho DashboardPage)."""
+def list_cameras(db: Session = Depends(get_db), admin=Depends(require_roles("super_admin", "staff"))):
+    """Danh sách camera yêu cầu đăng nhập; connection string chỉ Super Admin được xem."""
     cameras = db.scalars(select(Camera)).all()
-    return {"data": [_to_out(c) for c in cameras]}
+    rows = [_to_out(c) for c in cameras]
+    if admin.role != "super_admin":
+        for row in rows:
+            row.pop("connection_string", None)
+    return {"data": rows}
 
 
 @router.post("", status_code=status.HTTP_201_CREATED,
