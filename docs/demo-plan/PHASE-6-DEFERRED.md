@@ -48,8 +48,10 @@ ghi đè và cho phép chọn container/media root để kiểm chứng không �
 
 ## Session 6.5 — Deploy/tunnel
 
-**PARTIAL:** Caddy HTTPS profile và persistent media đã có; chưa có domain/tunnel
-thật nên chưa xác nhận certificate/public ingress.
+**DONE (validation) / production domain deferred:** Caddy HTTPS local đã xác nhận
+certificate, HTTP -> HTTPS, reverse proxy và security headers. Cloudflare Quick
+Tunnel thật đã trả frontend và `/health` 200 rồi được đóng ngay; domain cố định và
+certificate production chỉ cấu hình khi có tên miền bàn giao.
 
 - HTTPS, reverse proxy và tunnel cấu hình được.
 - Persistent media storage.

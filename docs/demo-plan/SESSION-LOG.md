@@ -3,7 +3,7 @@
 ## Session hiện tại
 
 - **Phase:** 6 — Deferred
-- **Session:** 6.12 — Telegram field validation
+- **Session:** 6.13 — HTTPS and tunnel validation
 - **Status:** `DONE — RELEASE_FROZEN / FIELD_VALIDATION_BLOCKED`
 - **Branch dự kiến:** `codex/demo-pipeline`
 - **Cập nhật gần nhất:** 2026-08-21
@@ -45,6 +45,24 @@
 ```
 
 ## Lịch sử
+
+### 2026-08-21 — Phase 6, Session 6.13 — HTTPS and tunnel validation
+
+- Status: `DONE (validation) / production domain deferred`.
+- Mục tiêu: xác nhận HTTPS/reverse proxy và public ingress thật mà không gửi ảnh
+  hoặc để hệ thống public sau kiểm chứng.
+- Kiểm chứng:
+  - Compose profile `https` với Caddy -> toàn bộ DB/backend/frontend/Caddy healthy.
+  - `http://localhost` -> `308` sang HTTPS.
+  - `https://localhost/health` -> `200`, DB/model `ok`; có HSTS,
+    `X-Content-Type-Options` và `Referrer-Policy`.
+  - Cloudflare Quick Tunnel tạm -> public `/health` và frontend đều `200`.
+  - Không đăng nhập, không bật webcam và không truyền ảnh qua tunnel.
+- Cleanup: tunnel container đã xóa; Caddy/frontend/backend đã dừng gọn;
+  PostgreSQL tiếp tục healthy. URL quick tunnel không còn hiệu lực.
+- Lỗi còn lại: chưa có domain cố định để xác nhận certificate/renewal production;
+  không ảnh hưởng gate validation hoặc demo local.
+- Session tiếp theo: email delivery thật cho password reset; ESP32-CAM vẫn cuối.
 
 ### 2026-08-21 — Phase 6, Session 6.12 — Telegram field validation
 
