@@ -57,7 +57,9 @@ thật nên chưa xác nhận certificate/public ingress.
 
 ## Session 6.6 — Telegram
 
-**PARTIAL:** queue/retry/privacy đã triển khai, mặc định tắt; chưa có bot/chat thật.
+**DONE (field):** queue/retry/privacy đã triển khai và mặc định tắt; bot/chat thật
+đã nhận notification qua worker ứng dụng. Nội dung `image_path`/`embedding` được
+thay bằng nhãn an toàn và không gửi ảnh sinh trắc học.
 
 - Gửi notification bất đồng bộ.
 - Retry có giới hạn.

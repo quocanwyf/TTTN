@@ -3,7 +3,7 @@
 ## Session hiện tại
 
 - **Phase:** 6 — Deferred
-- **Session:** 6.11 — Isolated restore validation
+- **Session:** 6.12 — Telegram field validation
 - **Status:** `DONE — RELEASE_FROZEN / FIELD_VALIDATION_BLOCKED`
 - **Branch dự kiến:** `codex/demo-pipeline`
 - **Cập nhật gần nhất:** 2026-08-21
@@ -45,6 +45,22 @@
 ```
 
 ## Lịch sử
+
+### 2026-08-21 — Phase 6, Session 6.12 — Telegram field validation
+
+- Status: `DONE`.
+- Mục tiêu: xác nhận bot/chat thật, worker bất đồng bộ và privacy boundary.
+- File đã đổi: `backend/tools/telegram_field_validation.py`,
+  `PHASE-6-DEFERRED.md`, `SESSION-LOG.md`; `.env` local chứa token/chat ID không
+  được đưa vào Git.
+- Kiểm chứng:
+  - Telegram `getUpdates` -> PASS: nhận `/start` và `hello` từ private chat thật.
+  - `telegram_field_validation.py` -> PASS: `enqueued=true`,
+    `queue_drained=true`.
+  - Người dùng xác nhận bot nhận notification thật.
+  - `image_path` và `embedding` được thay bằng `media` và `biometric-data`; không
+    gửi ảnh sinh trắc học.
+- Session tiếp theo: HTTPS/tunnel field validation; ESP32-CAM vẫn để cuối.
 
 ### 2026-08-21 — Phase 6, Session 6.11 — Isolated restore validation
 
