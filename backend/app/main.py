@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.errors import register_error_handlers
+from app.core.logging_security import install_sensitive_query_filter
 from app.routers import (
     access_logs,
     admins,
@@ -33,6 +34,7 @@ from app.services.retention import run_retention_loop
 from app.services.notifications import telegram_notifier
 
 logger = logging.getLogger(__name__)
+install_sensitive_query_filter()
 
 
 @asynccontextmanager

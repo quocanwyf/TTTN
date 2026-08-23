@@ -3,10 +3,10 @@
 ## Session hiện tại
 
 - **Phase:** 6 — Deferred
-- **Session:** 6.15 — Anti-spoof model và validation
-- **Status:** `PARTIAL — MONITOR_VALIDATED / PAPER_AND_LOW_LIGHT_FIELD_BLOCKED`
+- **Session:** 6.17 — Non-hardware regression closeout
+- **Status:** `DONE — NON_HARDWARE_LOCAL_COMPLETE`
 - **Branch dự kiến:** `codex/demo-pipeline`
-- **Cập nhật gần nhất:** 2026-08-21
+- **Cập nhật gần nhất:** 2026-08-23
 
 ## Bằng chứng baseline đã biết
 
@@ -15,7 +15,7 @@
 - Frontend `npm run lint`: pass, không warning.
 - Python `compileall`: pass.
 - Fresh PostgreSQL volume, backend startup, health DB và seed admin login: pass.
-- Working tree có nhiều file modified và untracked; không được reset/xóa.
+- Working tree được kiểm kê mỗi session; không reset/xóa dữ liệu demo ignored.
 
 ## Blocker hiện tại
 
@@ -23,12 +23,14 @@
 - Anti-spoof đã có ensemble chính thức và field set sáng/màn hình; thiếu ảnh giấy
   và thiếu sáng thật nên chưa được bật `enforce`.
 - Domain production cố định chưa có; HTTPS/tunnel tạm và Telegram thật đã đạt.
-- Chưa có RTSP camera, ESP32-CAM, OLED, relay/khóa thật; máy hiện không có lệnh `pio`.
+- Multi-RTSP local đã đạt; chưa có hai IP camera vật lý, ESP32-CAM, OLED,
+  relay/khóa thật; máy hiện không có lệnh `pio`.
 
 ## Việc tiếp theo
 
 1. Giữ anti-spoof mặc định tắt; khi demo thử chỉ bật `monitor`.
-2. Tiếp tục multi-camera bằng hai RTSP stream kiểm thử; ESP32-CAM vẫn cuối.
+2. Khi có dependency ngoài: domain production, hai IP camera vật lý, field
+   anti-spoof còn thiếu; ESP32-CAM vẫn cuối.
 
 ## Mẫu ghi khi kết thúc session
 
@@ -46,6 +48,43 @@
 ```
 
 ## Lịch sử
+
+### 2026-08-23 — Phase 6, Session 6.17 — Non-hardware regression closeout
+
+- Status: `DONE — NON_HARDWARE_LOCAL_COMPLETE`.
+- Backend -> `56 passed`, còn 1 warning dependency; `compileall` app/tests/tools PASS.
+- Frontend lint -> PASS; build -> PASS, còn bundle warning 1.619,68 kB không
+  chặn demo. Một lần build đầu gặp Windows `EBUSY` khi copy asset MediaPipe đang
+  bị khóa; retry không đổi source đạt trong 812 ms, xác nhận lỗi transient môi trường.
+- `docker compose --profile https config --quiet` -> PASS.
+- PostgreSQL `tttn_db` tiếp tục healthy; backend, RTSP workers và container test
+  đã dừng, camera demo duy nhất ID 1 ở `OFFLINE` đúng trạng thái nhàn rỗi.
+- Kết luận: không còn task local không-phần-cứng nào bắt buộc cho demo. Phần còn
+  lại đều cần domain hoặc thiết bị/điều kiện hiện trường; ESP32-CAM giữ cuối.
+
+### 2026-08-23 — Phase 6, Session 6.16 — Multi-camera/RTSP local validation
+
+- Status: `DONE (LOCAL_RTSP) — PHYSICAL_CAMERAS_DEFERRED`.
+- Dựng MediaMTX và hai publisher FFmpeg H.264 thật tại `cam1`/`cam2`; hai worker
+  độc lập nối vào camera tạm ID 2/3 và cùng nhận đúng user 2, similarity khoảng
+  0,93–0,94, nhiều chuỗi đạt `confirmed=true`.
+- Hai camera đồng thời `ONLINE`; cùng một subject xuất hiện đồng thời nhưng DB chỉ
+  ghi đúng 1 AccessLog trong cooldown toàn cục, không tạo duplicate giữa camera.
+- Fault test cam1 -> PASS: dừng publisher làm worker báo `RTSP frame unavailable`,
+  retry trong lúc MediaMTX trả 404; restart publisher làm worker tự nối lại và
+  tiếp tục nhận dạng, không restart backend.
+- Lỗi setup đầu được giữ làm bằng chứng: GOP mặc định 250 frame khiến client nối
+  muộn chờ keyframe quá timeout 30 giây. Publisher validation được sửa GOP 3
+  (`-g 3 -keyint_min 3 -sc_threshold 0`), sau đó hai stream ổn định.
+- Phát hiện và sửa credential leak: Uvicorn từng log nguyên JWT trong WebSocket
+  query URL. Filter mới redact thành `token=<redacted>`; unit test và Uvicorn
+  runtime camera 999 đều PASS, token thật không còn xuất hiện trong access log.
+- Regression: backend `56 passed`, 1 warning dependency; `compileall`
+  app/tests/tools PASS.
+- Cleanup: dừng backend/workers, xóa đúng ba container `tttn_phase6_*`, 1
+  AccessLog thử và 2 camera marker; DB còn camera webcam ID 1 `OFFLINE`, PostgreSQL
+  tiếp tục healthy.
+- Session tiếp theo: 6.17 — regression và chốt các task không cần phần cứng.
 
 ### 2026-08-23 — Phase 6 — Telegram management group validation
 

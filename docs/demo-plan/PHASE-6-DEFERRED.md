@@ -73,8 +73,11 @@ không gửi ảnh sinh trắc học.
 
 ## Session 6.7 — Multi-camera/IP Camera
 
-**PARTIAL:** presence key vốn đã theo camera + subject và có RTSP reconnect worker;
-chưa có hai camera/RTSP thật để đo duplicate/reconnect.
+**DONE (local RTSP) / physical cameras deferred:** hai H.264 RTSP stream qua
+MediaMTX chạy đồng thời vào camera 2/3, cùng nhận đúng user; DB chỉ ghi một log
+trong cooldown toàn cục. Dừng/restart publisher cam1 làm worker báo mất frame,
+retry qua 404 rồi tự nối lại và tiếp tục `confirmed=true`. Hai IP camera vật lý
+vẫn là field dependency.
 
 - Connection manager theo camera.
 - RTSP reconnect.
@@ -112,5 +115,6 @@ Nếu ESP32 vẫn không ổn, demo chính tiếp tục dùng webcam; không đ�
 - Anti-spoof: còn thiếu sáng/ngược sáng thật và ảnh giấy; phải ghi false
   accept/reject trên các nhóm đó rồi mới cân nhắc `enforce`.
 - External: Telegram bot/chat và HTTPS/tunnel tạm đã đạt; còn domain production cố định.
-- Camera/hardware: ít nhất 2 RTSP stream; ESP32 raw -> enhanced -> detect -> match -> response; xác nhận pin, góc, khoảng cách, OLED/relay/khóa.
+- Camera/hardware: hai RTSP stream local đã đạt; còn hai IP camera vật lý. ESP32
+  raw -> enhanced -> detect -> match -> response và pin/góc/khoảng cách/OLED/relay/khóa vẫn cần thiết bị.
 - Production expansion: mobile/multi-tenant phải có threat model, tenant migration, consent và monitoring riêng.
