@@ -27,9 +27,9 @@ report đã được kiểm chứng runtime.
 
 ## Session 6.3 — Authentication/Admin nâng cao
 
-**DONE (local) / email field pending:** admin UI, audit log, forgot/reset UI + API,
-SMTP adapter, forced first-password change và refresh rotation/revocation đã có;
-cần tài khoản SMTP thật để xác nhận email và link reset end-to-end.
+**DONE (field):** admin UI, audit log, forgot/reset UI + API, Gmail SMTP TLS,
+forced first-password change và refresh rotation/revocation đã đạt. Email thật tới
+Inbox; token dùng một lần, lần hai trả 410 và refresh session cũ bị revoke.
 
 - Admin management UI.
 - Forgot/reset password.

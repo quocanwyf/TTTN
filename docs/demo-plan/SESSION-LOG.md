@@ -4,7 +4,7 @@
 
 - **Phase:** 6 — Deferred
 - **Session:** 6.14 — Password-reset email delivery
-- **Status:** `PARTIAL — CODE_COMPLETE / SMTP_FIELD_PENDING`
+- **Status:** `DONE — EMAIL_FIELD_VALIDATED`
 - **Branch dự kiến:** `codex/demo-pipeline`
 - **Cập nhật gần nhất:** 2026-08-21
 
@@ -46,9 +46,9 @@
 
 ## Lịch sử
 
-### 2026-08-21 — Phase 6, Session 6.14 — Password-reset email delivery
+### 2026-08-23 — Phase 6, Session 6.14 — Password-reset email delivery
 
-- Status: `PARTIAL — CODE_COMPLETE / SMTP_FIELD_PENDING`.
+- Status: `DONE — EMAIL_FIELD_VALIDATED`.
 - Đã triển khai SMTP TLS adapter, cấu hình Compose, màn hình quên mật khẩu và đặt
   lại mật khẩu; response không tiết lộ email có tồn tại hay không.
 - Token reset chỉ lưu SHA-256 trong DB; email chứa link một lần, token hết hạn và
@@ -57,9 +57,12 @@
   - Backend -> `52 passed`, còn 1 warning dependency.
   - Frontend lint/build -> PASS, còn bundle warning.
   - Compose HTTPS config -> PASS.
-- Việc còn lại: cấu hình SMTP/App Password thật, nhận email, mở link và reset
-  end-to-end; secret chỉ lưu trong `.env` local.
-- Session tiếp theo: SMTP field validation; ESP32-CAM vẫn cuối.
+  - Gmail SMTP TLS thật -> `smtp_configured=true`, `email_sent=true`; người dùng
+    xác nhận email tới Inbox.
+  - End-to-end -> response chống dò email, tạo token, gửi email, đổi mật khẩu,
+    token dùng lại trả 410 và phục hồi toàn bộ trạng thái demo -> PASS.
+- Secret chỉ lưu trong `.env` local, không nằm trong Git.
+- Session tiếp theo: anti-spoof field validation; ESP32-CAM vẫn cuối.
 
 ### 2026-08-21 — Phase 6, Session 6.13 — HTTPS and tunnel validation
 
