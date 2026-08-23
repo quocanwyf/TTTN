@@ -62,9 +62,10 @@ certificate production chỉ cấu hình khi có tên miền bàn giao.
 
 ## Session 6.6 — Telegram
 
-**DONE (field):** queue/retry/privacy đã triển khai và mặc định tắt; bot/chat thật
-đã nhận notification qua worker ứng dụng. Nội dung `image_path`/`embedding` được
-thay bằng nhãn an toàn và không gửi ảnh sinh trắc học.
+**DONE (field):** queue/retry/privacy đã triển khai và mặc định tắt; bot thật đã
+được chuyển sang nhóm `TTTN - Ban quản lý` và nhóm xác nhận nhận notification qua
+worker ứng dụng. Nội dung `image_path`/`embedding` được thay bằng nhãn an toàn và
+không gửi ảnh sinh trắc học.
 
 - Gửi notification bất đồng bộ.
 - Retry có giới hạn.

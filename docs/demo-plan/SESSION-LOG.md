@@ -47,6 +47,19 @@
 
 ## Lịch sử
 
+### 2026-08-23 — Phase 6 — Telegram management group validation
+
+- Status: `DONE — MANAGEMENT_GROUP_FIELD_VALIDATED`.
+- Bot `@tttn_access_notification_bot` đã được thêm vào nhóm
+  `TTTN - Ban quản lý`; `TELEGRAM_CHAT_ID` local được chuyển từ private chat sang
+  group chat, token tiếp tục chỉ nằm trong `.env` ignored.
+- Validation worker -> `enqueued=true`, `queue_drained=true`; người dùng xác nhận
+  nhóm nhận thông báo kiểm thử.
+- Privacy -> PASS: thông báo chỉ có nhãn `media`/`biometric-data`, không gửi ảnh,
+  đường dẫn ảnh hoặc embedding sinh trắc học.
+- Lưu ý deploy: backend production phải cấu hình cùng group chat ID và restart;
+  frontend deploy riêng không vận hành Telegram worker.
+
 ### 2026-08-23 — Phase 6, Session 6.15 — Anti-spoof model và validation
 
 - Status: `PARTIAL — MONITOR_VALIDATED / PAPER_AND_LOW_LIGHT_FIELD_BLOCKED`.
