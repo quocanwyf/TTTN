@@ -4,13 +4,15 @@ Chỉ bắt đầu sau khi Phase 5 đạt `DEMO_READY`.
 
 ## Trạng thái tổng
 
-`PARTIAL — CODE_COMPLETE / FIELD_VALIDATION_BLOCKED` (2026-08-21). Phase 5 vẫn
+`PARTIAL — MONITOR_VALIDATED / HARDWARE_FIELD_BLOCKED` (2026-08-23). Phase 5 vẫn
 `DEMO_READY`; không bật các integration chưa kiểm chứng làm guard chính.
 
 ## Session 6.1 — Anti-spoofing tại cổng
 
-**PARTIAL:** adapter/feature flag và fail-open khi thiếu model đã có; chưa có model
-và bộ dữ liệu hiện trường để đo người thật/ảnh giấy/màn hình.
+**PARTIAL — MONITOR VALIDATED:** ensemble hai model upstream đã tích hợp đúng
+preprocessing và fail-open; người thật đủ sáng 15/15, màn hình điện thoại bị loại
+15/15. Bộ thiếu sáng mô phỏng 15/15 nhưng không thay thế field capture; ảnh giấy
+và thiếu sáng/ngược sáng thật chưa có nên tuyệt đối chưa bật `enforce`.
 
 - Tích hợp model sau feature flag.
 - Đo người thật đủ sáng, người thật thiếu sáng, ảnh giấy và màn hình điện thoại.
@@ -106,7 +108,8 @@ Nếu ESP32 vẫn không ổn, demo chính tiếp tục dùng webcam; không đ�
 
 ## Field validation còn thiếu
 
-- Anti-spoof: người thật đủ/thiếu sáng, giấy, điện thoại; ghi false accept/reject rồi mới cân nhắc `enforce`.
-- External: Telegram bot/chat, domain + HTTPS/tunnel.
+- Anti-spoof: còn thiếu sáng/ngược sáng thật và ảnh giấy; phải ghi false
+  accept/reject trên các nhóm đó rồi mới cân nhắc `enforce`.
+- External: Telegram bot/chat và HTTPS/tunnel tạm đã đạt; còn domain production cố định.
 - Camera/hardware: ít nhất 2 RTSP stream; ESP32 raw -> enhanced -> detect -> match -> response; xác nhận pin, góc, khoảng cách, OLED/relay/khóa.
 - Production expansion: mobile/multi-tenant phải có threat model, tenant migration, consent và monitoring riêng.

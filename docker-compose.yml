@@ -37,8 +37,13 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
       SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      ANTI_SPOOF_ENABLED: ${ANTI_SPOOF_ENABLED:-false}
+      ANTI_SPOOF_MODE: ${ANTI_SPOOF_MODE:-monitor}
+      ANTI_SPOOF_MODEL_PATH: ${ANTI_SPOOF_MODEL_PATH:-/app/models/anti_spoof}
+      ANTI_SPOOF_THRESHOLD: ${ANTI_SPOOF_THRESHOLD:-0.5}
     volumes:
       - ./data:/app/data
+      - ./models/anti_spoof:/app/models/anti_spoof:ro
     depends_on:
       db:
         condition: service_healthy

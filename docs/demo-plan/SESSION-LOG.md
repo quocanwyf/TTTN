@@ -3,14 +3,14 @@
 ## Session hiện tại
 
 - **Phase:** 6 — Deferred
-- **Session:** 6.14 — Password-reset email delivery
-- **Status:** `DONE — EMAIL_FIELD_VALIDATED`
+- **Session:** 6.15 — Anti-spoof model và validation
+- **Status:** `PARTIAL — MONITOR_VALIDATED / PAPER_AND_LOW_LIGHT_FIELD_BLOCKED`
 - **Branch dự kiến:** `codex/demo-pipeline`
 - **Cập nhật gần nhất:** 2026-08-21
 
 ## Bằng chứng baseline đã biết
 
-- Backend test: `50 passed`, có 1 warning dependency.
+- Backend test: `54 passed`, có 1 warning dependency.
 - Frontend `npm run build`: pass, có cảnh báo bundle lớn.
 - Frontend `npm run lint`: pass, không warning.
 - Python `compileall`: pass.
@@ -20,14 +20,15 @@
 ## Blocker hiện tại
 
 - Không còn blocker trên đường găng demo; Phase 5 vẫn `DEMO_READY`.
-- Chưa có model anti-spoof + tập ảnh giấy/điện thoại để đo false reject.
-- Chưa có domain/tunnel và Telegram bot/chat thật.
+- Anti-spoof đã có ensemble chính thức và field set sáng/màn hình; thiếu ảnh giấy
+  và thiếu sáng thật nên chưa được bật `enforce`.
+- Domain production cố định chưa có; HTTPS/tunnel tạm và Telegram thật đã đạt.
 - Chưa có RTSP camera, ESP32-CAM, OLED, relay/khóa thật; máy hiện không có lệnh `pio`.
 
 ## Việc tiếp theo
 
-1. Giữ anti-spoof và Telegram mặc định tắt.
-2. Khi có thiết bị/tài khoản, chạy checklist field validation trong `PHASE-6-DEFERRED.md`.
+1. Giữ anti-spoof mặc định tắt; khi demo thử chỉ bật `monitor`.
+2. Tiếp tục multi-camera bằng hai RTSP stream kiểm thử; ESP32-CAM vẫn cuối.
 
 ## Mẫu ghi khi kết thúc session
 
@@ -45,6 +46,29 @@
 ```
 
 ## Lịch sử
+
+### 2026-08-23 — Phase 6, Session 6.15 — Anti-spoof model và validation
+
+- Status: `PARTIAL — MONITOR_VALIDATED / PAPER_AND_LOW_LIGHT_FIELD_BLOCKED`.
+- Tích hợp đúng ensemble chính thức Silent-Face-Anti-Spoofing gồm
+  `2.7_80x80_MiniFASNetV2` và `4_0_0_80x80_MiniFASNetV1SE`; class 1 là live.
+- Sửa contract preprocessing theo implementation upstream: BGR uint8 chuyển
+  float32 nhưng không chia 255; model 2,7x dùng crop và model còn lại dùng toàn
+  frame. Hai checkpoint được tự export ONNX và kiểm parity dưới `1.5e-6`.
+- Field validation ngưỡng 0,5:
+  - người thật đủ sáng: 15/15 pass; score 0,9624–0,9995, mean 0,9921;
+  - màn hình điện thoại: 0/15 pass; score 0,00037–0,04194, mean 0,01304;
+  - latency ensemble trung bình khoảng 5 ms sau lần warm-up.
+- Stress test thiếu sáng mô phỏng từ 15 frame thật bằng ba mức
+  exposure/gamma: 15/15 pass; score 0,9744–0,9990, mean 0,9920. Đây là
+  `SIMULATED_NOT_FIELD`, không thay cho quay thiếu sáng/ngược sáng thật.
+- Lượt `live_low` ban đầu bị loại khỏi bằng chứng vì người dùng xác nhận chưa
+  setup thiếu sáng. Ảnh giấy chưa đo do không có máy in; không mô phỏng thành
+  field evidence.
+- Kiểm chứng source: backend `54 passed`, 1 warning dependency; `compileall`
+  app/tests/tools PASS. Anti-spoof vẫn mặc định tắt và chỉ đủ điều kiện `monitor`,
+  chưa đủ điều kiện `enforce`.
+- Session tiếp theo: 6.16 — validation multi-camera/RTSP không cần ESP32-CAM.
 
 ### 2026-08-23 — Phase 6, Session 6.14 — Password-reset email delivery
 

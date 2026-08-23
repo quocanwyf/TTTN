@@ -9,8 +9,8 @@ ESP32-CAM không nằm trên đường găng và được xếp cuối.
 ## Trạng thái hiện tại
 
 - **Phase hiện tại:** Phase 6 — Deferred
-- **Session tiếp theo:** Field validation Phase 6 khi có model anti-spoof, tài khoản ngoài hoặc phần cứng thật
-- **Trạng thái:** `PHASE_6_PARTIAL` — release `DEMO_READY` đã đóng băng; các gate hiện trường còn `BLOCKED`
+- **Session tiếp theo:** Session 6.16 — validation multi-camera/RTSP; ESP32-CAM vẫn làm cuối
+- **Trạng thái:** `PHASE_6_PARTIAL` — release `DEMO_READY` giữ nguyên; anti-spoof đã đạt monitor cho live sáng/màn hình, các gate phần cứng còn `BLOCKED`
 - **File cần đọc khi bắt đầu session mới:** file này, `SESSION-LOG.md`, và file phase hiện tại
 - **Nguồn trạng thái chi tiết:** [`SESSION-LOG.md`](./SESSION-LOG.md)
 

@@ -257,3 +257,24 @@ lý, KHÔNG phải model đó kém — đừng vội kết luận rồi đưa v�
 | YOLOv11n-face | `models/detection/yolov11n-face.pt` | Đối chứng detect | YOLO11n fine-tune | ~2.6M | 5.4 MB | 640×640 RGB | **Không** (chỉ bbox) |
 | AdaFace | `models/recognition/adaface_ir50_ms1mv2.ckpt` | Đối chứng embed | IR-50 | 43,623,694 (backbone) | 674 MB (cả file, gồm optimizer+head) | 112×112 **BGR** (ngược ArcFace!), [-1,1] | — |
 | FaceNet | chưa có file trong repo | Đối chứng embed (dự kiến) | InceptionResnetV1 | — | — | 160×160 RGB (theo `facenet-pytorch`) | — |
+
+---
+
+## 6. Passive anti-spoof — Silent-Face-Anti-Spoofing
+
+- **Nguồn chính thức:** `minivision-ai/Silent-Face-Anti-Spoofing`, Apache-2.0.
+- **Checkpoint upstream:** `2.7_80x80_MiniFASNetV2.pth` SHA-256
+  `a5eb02e1843f19b5386b953cc4c9f011c3f985d0ee2bb9819eea9a142099bec0` và
+  `4_0_0_80x80_MiniFASNetV1SE.pth` SHA-256
+  `84ee1d37d96894d5e82de5a57df044ef80a58be2b218b5ed7cdfd875ec2f5990`.
+- **ONNX local bắt buộc:** đặt hai file
+  `models/anti_spoof/2.7_80x80_MiniFASNetV2.onnx` và
+  `models/anti_spoof/4_0_0_80x80_MiniFASNetV1SE.onnx`. Weight không commit.
+- **Export:** dùng `backend/tools/convert_minifasnet_onnx.py` với file kiến trúc
+  `src/model_lib/MiniFASNet.py` và từng checkpoint chính thức. Script bắt buộc
+  parity PyTorch/ONNX nhỏ hơn `1e-4` và in SHA-256 đầu ra.
+- **Contract inference:** ảnh BGR uint8 được đổi sang float32 CHW nhưng không
+  chia 255; model V2 nhận crop khuôn mặt 2,7x, V1SE nhận toàn frame; lấy trung
+  bình softmax hai model và class index 1 là live.
+- **Vận hành:** mặc định `ANTI_SPOOF_ENABLED=false`; chỉ dùng `monitor` cho tới
+  khi có đủ field set thiếu sáng/ngược sáng và ảnh giấy.
