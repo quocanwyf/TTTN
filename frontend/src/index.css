@@ -2,9 +2,98 @@
   box-sizing: border-box;
 }
 
+:root {
+  /* === Nền & Bề mặt === */
+  --color-bg:           #F9F8F4; /* Warm Alabaster / Rice Paper */
+  --color-surface:      #FFFFFF; /* Card surface */
+  --color-surface-alt:  #F2F0EB; /* Card alt / input fill */
+
+  /* === Text === */
+  --color-fg:           #2D3A31; /* Deep Forest Green — text chính */
+  --color-fg-muted:     #6B7A6E; /* Text phụ */
+  --color-fg-on-dark:   #FFFFFF; /* Text trên nền tối */
+
+  /* === Brand === */
+  --color-primary:      #2D3A31; /* Deep Forest Green — button primary */
+  --color-sage:         #8C9A84; /* Sage Green — accent, icon, link */
+  --color-clay:         #DCCFC2; /* Soft Clay — secondary bg, badge */
+  --color-terracotta:   #C27B66; /* Terracotta — CTA hover, alert warm */
+
+  /* === Đường viền === */
+  --color-border:       #E6E2DA; /* Stone — border mỏng, tinh tế */
+
+  /* === Shadow (diffused, không harsh) === */
+  --shadow-sm:  0 4px  6px  -1px rgba(45,58,49,0.05);
+  --shadow-md:  0 10px 15px -3px rgba(45,58,49,0.05);
+  --shadow-lg:  0 20px 40px -10px rgba(45,58,49,0.05);
+  --shadow-xl:  0 25px 50px -12px rgba(45,58,49,0.15);
+
+  /* === Spacing scale === */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* === Border Radius === */
+  --radius-sm:   8px;
+  --radius-md:   16px;
+  --radius-lg:   24px;  /* = rounded-3xl */
+  --radius-xl:   40px;
+  --radius-full: 9999px; /* pill */
+
+  /* === Transition === */
+  --transition-fast:   150ms ease-out;
+  --transition-normal: 300ms ease-out;
+  --transition-slow:   500ms ease-out;
+  --transition-drama:  700ms ease-out;
+
+  /* === Fonts === */
+  --font-heading: 'Playfair Display', Georgia, serif;
+  --font-body:    'Source Sans 3', system-ui, sans-serif;
+}
+
 body {
   margin: 0;
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, sans-serif;
+  font-family: var(--font-body);
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-fg);
+  margin-top: 0;
+}
+
+/* Typography Scale Utils */
+.text-xs { font-size: 0.75rem; line-height: 1rem; }
+.text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.text-base { font-size: 1rem; line-height: 1.5rem; }
+.text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+.text-2xl { font-size: 1.5rem; line-height: 2rem; }
+.text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+.text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+
+/* Camera Arch Effect */
+.camera-arch {
+  border-radius: 200px 200px 24px 24px; /* Roman arch */
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  background-color: #000;
+}
+@media (max-width: 768px) {
+  .camera-arch {
+    border-radius: 120px 120px 16px 16px;
+  }
 }

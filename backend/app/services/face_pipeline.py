@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +41,12 @@ class FaceResult:
     det_score: float
     kps: np.ndarray
     embedding: np.ndarray  # 512-dim, đã L2-normalize (insightface normed_embedding)
+    # Norm (độ dài) của embedding THÔ trước khi L2-normalize. Bước normalize vứt bỏ
+    # đại lượng này, nhưng theo MagFace/AdaFace nó tương quan với CHẤT LƯỢNG ảnh
+    # (mặt rõ/chính diện -> norm lớn; mờ/nghiêng/thiếu sáng -> norm nhỏ). Giữ lại để
+    # dùng làm trọng số khi hợp nhất embedding đa frame — xem docs/08-ExecutionPlan.md
+    # Giai đoạn 6B, cải tiến B1-improve.
+    embedding_norm: float = 0.0
 
 
 @lru_cache(maxsize=1)
@@ -52,6 +59,7 @@ def get_face_app():
     # để giảm đáng kể chi phí suy luận mỗi frame.
     app = FaceAnalysis(
         name="buffalo_l",
+        root=settings.insightface_root,
         providers=["CUDAExecutionProvider", "CPUExecutionProvider"],
         allowed_modules=["detection", "recognition"],
     )
@@ -73,6 +81,7 @@ def detect_and_embed(frame: np.ndarray) -> list[FaceResult]:
             det_score=float(face.det_score),
             kps=face.kps,
             embedding=face.normed_embedding,
+            embedding_norm=float(np.linalg.norm(face.embedding)),
         )
         for face in faces
     ]

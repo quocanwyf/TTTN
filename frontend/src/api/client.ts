@@ -10,6 +10,17 @@ export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1",
 });
 
+/** Xây URL WebSocket từ cùng base REST (ws/wss thay vì http/https), kèm access token
+ * qua query param `?token=` (WS không có header Bearer tiện dụng từ trình duyệt). */
+export function wsUrl(path: string): string {
+  const base = apiClient.defaults.baseURL ?? "";
+  const wsBase = base.startsWith("http")
+    ? base.replace(/^http/, "ws")
+    : `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}${base}`;
+  const token = useAuthStore.getState().accessToken ?? "";
+  return `${wsBase}${path}?token=${encodeURIComponent(token)}`;
+}
+
 apiClient.interceptors.request.use((config) => {
   const token = useAuthStore.getState().accessToken;
   if (token) {
@@ -38,7 +49,7 @@ apiClient.interceptors.response.use(
         refreshPromise ??= axios
           .post(`${apiClient.defaults.baseURL}/auth/refresh`, { refresh_token: refreshToken })
           .then((res) => {
-            useAuthStore.getState().setAccessToken(res.data.access_token);
+            useAuthStore.getState().setTokens(res.data.access_token, res.data.refresh_token);
             return res.data.access_token as string;
           })
           .finally(() => {

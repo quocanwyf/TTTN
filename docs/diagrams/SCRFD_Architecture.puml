@@ -1,0 +1,98 @@
+@startuml SCRFD_Architecture
+!pragma layout smetana
+skinparam componentStyle rectangle
+skinparam backgroundColor White
+skinparam defaultFontName "Segoe UI"
+skinparam rectangle {
+  BackgroundColor<<backbone>> #EAF2FB
+  BackgroundColor<<neck>> #FFF3E0
+  BackgroundColor<<head>> #E8F5E9
+  BackgroundColor<<out>> #FCE4EC
+  BorderColor #666666
+}
+
+title SCRFD (det_10g.onnx) — Kiến trúc Detector\n4.23M tham số | 16.1 MB | 26.68 GFLOPs (~10 GMACs quy đổi VGA) @ 640x640\nSố thật tự đo bằng notebooks/03_model_anatomy.py
+
+rectangle "Ảnh vào\n(1,3,H,W) — động, VD 640x640" as INPUT
+
+rectangle "Backbone\n(ResNet-đơn giản hoá, tìm bằng\nComputation Redistribution)" <<backbone>> as BACKBONE {
+  rectangle "C3 (stride 8)\nfeature map lớn" as C3
+  rectangle "C4 (stride 16)" as C4
+  rectangle "C5 (stride 32)\nfeature map nhỏ" as C5
+}
+
+rectangle "Neck: FPN 3 mức\n(top-down + lateral connection)" <<neck>> as NECK {
+  rectangle "P3 (stride 8)" as P3
+  rectangle "P4 (stride 16)" as P4
+  rectangle "P5 (stride 32)" as P5
+}
+
+rectangle "Head dùng chung trọng số\n(shared weights qua 3 mức)" <<head>> as HEAD {
+  rectangle "Head-S8\n80x80 vị trí x 2 anchor\n= 12800 dòng/nhánh" as H8
+  rectangle "Head-S16\n40x40 vị trí x 2 anchor\n= 3200 dòng/nhánh" as H16
+  rectangle "Head-S32\n20x20 vị trí x 2 anchor\n= 800 dòng/nhánh" as H32
+}
+
+rectangle "cls score\n1 kênh/anchor" <<out>> as CLS8
+rectangle "bbox regression\n4 kênh/anchor (dx1,dy1,dx2,dy2)" <<out>> as BBOX8
+rectangle "kps landmark\n10 kênh/anchor (5 điểm x2)" <<out>> as KPS8
+
+rectangle "cls score" <<out>> as CLS16
+rectangle "bbox regression" <<out>> as BBOX16
+rectangle "kps landmark" <<out>> as KPS16
+
+rectangle "cls score" <<out>> as CLS32
+rectangle "bbox regression" <<out>> as BBOX32
+rectangle "kps landmark" <<out>> as KPS32
+
+INPUT --> BACKBONE
+C3 --> C4
+C4 --> C5
+
+C3 --> P3
+C4 --> P4
+C5 --> P5
+P5 --> P4 : upsample + lateral
+P4 --> P3 : upsample + lateral
+
+P3 --> H8
+P4 --> H16
+P5 --> H32
+
+H8 --> CLS8
+H8 --> BBOX8
+H8 --> KPS8
+
+H16 --> CLS16
+H16 --> BBOX16
+H16 --> KPS16
+
+H32 --> CLS32
+H32 --> BBOX32
+H32 --> KPS32
+
+note bottom of H8
+  Stride 8: feature map độ phân giải cao (80x80 @640)
+  => mỗi ô lưới phủ vùng ảnh nhỏ => bắt mặt NHỎ/xa camera
+end note
+
+note bottom of H32
+  Stride 32: feature map độ phân giải thấp (20x20 @640)
+  => mỗi ô lưới phủ vùng ảnh lớn, receptive field rộng
+  => bắt mặt TO/gần camera
+end note
+
+note right of KPS8
+  Nhánh kps (5 điểm landmark) học end-to-end
+  cùng lúc với detect => dùng cho align bằng
+  similarity transform, không cần model landmark
+  riêng như pipeline kiểu YOLO-face.
+end note
+
+note bottom of BACKBONE
+  9 output khai báo trong ONNX graph = 3 stride x 3 nhánh (đã xác minh
+  bằng onnx.load + inference thật, xem data/logs/model_anatomy.txt)
+  2 anchor/vị trí ở mỗi stride.
+end note
+
+@enduml

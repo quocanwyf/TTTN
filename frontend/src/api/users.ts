@@ -20,6 +20,7 @@ export interface EnrollPayload {
   user_code: string;
   full_name: string;
   email?: string;
+  role?: "resident" | "staff" | "contractor";
   images: File[];
 }
 
@@ -28,12 +29,13 @@ export function enrollUser(payload: EnrollPayload) {
   form.append("user_code", payload.user_code);
   form.append("full_name", payload.full_name);
   if (payload.email) form.append("email", payload.email);
+  if (payload.role) form.append("role", payload.role);
   payload.images.forEach((file) => form.append("images", file));
 
   return apiClient.post<EnrollResult>("/users", form).then((r) => r.data);
 }
 
-export function updateUser(userId: number, payload: { full_name?: string; email?: string }) {
+export function updateUser(userId: number, payload: { full_name?: string; email?: string; role?: "resident" | "staff" | "contractor" }) {
   return apiClient.patch(`/users/${userId}`, payload).then((r) => r.data);
 }
 

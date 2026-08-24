@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: tttn
       POSTGRES_USER: tttn
-      POSTGRES_PASSWORD: tttn_dev_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tttn_dev_password}
     ports:
       - "5433:5432"
     volumes:
@@ -18,5 +18,63 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://tttn:${POSTGRES_PASSWORD:-tttn_dev_password}@db:5432/tttn
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CHANGE_ME_DEV_ONLY_SECRET}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      CORS_ORIGINS: '["http://localhost:8080"]'
+      ESP32_DEVICE_TOKEN: ${ESP32_DEVICE_TOKEN:-}
+      PASSWORD_RESET_BASE_URL: ${PASSWORD_RESET_BASE_URL:-http://localhost:8080/reset-password}
+      SMTP_ENABLED: ${SMTP_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      ANTI_SPOOF_ENABLED: ${ANTI_SPOOF_ENABLED:-false}
+      ANTI_SPOOF_MODE: ${ANTI_SPOOF_MODE:-monitor}
+      ANTI_SPOOF_MODEL_PATH: ${ANTI_SPOOF_MODEL_PATH:-/app/models/anti_spoof}
+      ANTI_SPOOF_THRESHOLD: ${ANTI_SPOOF_THRESHOLD:-0.5}
+    volumes:
+      - ./data:/app/data
+      - ./models/anti_spoof:/app/models/anti_spoof:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+  caddy:
+    image: caddy:2.10-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+
 volumes:
   tttn_pgdata:
+  caddy_data:
+  caddy_config:

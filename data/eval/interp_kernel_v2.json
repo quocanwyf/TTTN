@@ -1,0 +1,91 @@
+{
+  "created_at": "2026-07-31 15:21:15",
+  "experiment": "6C-D4 — cùng nút cổ chai thông tin (24 px, INTER_AREA), khác cách phóng lại",
+  "model": "AdaFace IR-50 (MS1MV2)",
+  "target_width": 24,
+  "stage": "crop",
+  "design_note": "Mọi cánh dùng CHUNG một phép thu nhỏ INTER_AREA về 24 px => lượng thông tin như nhau. Chỉ khác cách phóng lại => chỉ khác thống kê tầng thấp. Đây là biến độc lập duy nhất.",
+  "arms": {
+    "clean_reference": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.2004,
+      "genuine_mean": 0.7385,
+      "auc": 0.9999,
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "threshold": 0.27
+    },
+    "nearest": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.2971,
+      "genuine_mean": 0.5782,
+      "auc": 0.9985,
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "threshold": 0.225
+    },
+    "linear": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1664,
+      "genuine_mean": 0.5831,
+      "auc": 0.9987,
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "threshold": 0.235
+    },
+    "cubic": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1599,
+      "genuine_mean": 0.5871,
+      "auc": 0.9988,
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "threshold": 0.235
+    },
+    "lanczos4": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1593,
+      "genuine_mean": 0.5815,
+      "auc": 0.9986,
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "threshold": 0.23
+    },
+    "linear_unsharp": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1717,
+      "genuine_mean": 0.5835,
+      "auc": 0.9988,
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "threshold": 0.25
+    }
+  },
+  "arms_with_no_detection": [],
+  "discriminators": {
+    "kernels_compared": [
+      "nearest",
+      "linear",
+      "cubic",
+      "lanczos4",
+      "linear_unsharp"
+    ],
+    "auc_spread_across_kernels": 0.0003,
+    "genuine_spread_across_kernels": 0.0089,
+    "unsharp_minus_linear_genuine": 0.0004,
+    "high_freq_ratio_spread": 0.1378
+  },
+  "verdict": "H_info — đổi hẳn thống kê tầng thấp (kể cả bơm lại tần số cao) gần như KHÔNG đổi kết quả; cái thiếu là THÔNG TIN, không phải kiểu thống kê"
+}

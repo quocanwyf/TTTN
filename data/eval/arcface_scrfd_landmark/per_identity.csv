@@ -1,0 +1,21 @@
+code,full_name,n_test,tp,fn_reject,fn_misid,fp,precision,recall,f1
+LFW007,Michael Schumacher,11,10,1,0,0,1.0,0.9091,0.9524
+LFW018,Colin Powell,190,189,1,0,0,1.0,0.9947,0.9974
+LFW001,Bill Gates,12,12,0,0,0,1.0,1.0,1.0
+LFW002,John Negroponte,19,19,0,0,0,1.0,1.0,1.0
+LFW003,Tony Blair,119,119,0,0,0,1.0,1.0,1.0
+LFW004,Junichiro Koizumi,48,48,0,0,0,1.0,1.0,1.0
+LFW005,Gerhard Schroeder,81,81,0,0,0,1.0,1.0,1.0
+LFW006,Jennifer Lopez,14,14,0,0,0,1.0,1.0,1.0
+LFW008,Atal Bihari Vajpayee,15,15,0,0,0,1.0,1.0,1.0
+LFW009,Vicente Fox,21,21,0,0,0,1.0,1.0,1.0
+LFW010,Megawati Sukarnoputri,15,15,0,0,0,1.0,1.0,1.0
+LFW011,Donald Rumsfeld,98,98,0,0,0,1.0,1.0,1.0
+LFW012,Carlos Moya,13,13,0,0,0,1.0,1.0,1.0
+LFW013,Jacques Chirac,42,42,0,0,0,1.0,1.0,1.0
+LFW014,Paul Bremer,14,14,0,0,0,1.0,1.0,1.0
+LFW015,Kofi Annan,22,22,0,0,0,1.0,1.0,1.0
+LFW016,Lleyton Hewitt,35,35,0,0,0,1.0,1.0,1.0
+LFW017,Pervez Musharraf,11,11,0,0,0,1.0,1.0,1.0
+LFW019,Naomi Watts,14,14,0,0,0,1.0,1.0,1.0
+LFW020,Winona Ryder,10,10,0,0,0,1.0,1.0,1.0

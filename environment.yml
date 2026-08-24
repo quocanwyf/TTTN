@@ -73,6 +73,7 @@ dependencies:
       # cùng thư mục site-packages/onnxruntime, gây lẫn file giữa 2 bản build và làm
       # CUDAExecutionProvider load lỗi (WinError 1114) dù cudart/cudnn đều có đủ.
       - onnxruntime-gpu==1.23.2
+      - openpyxl==3.1.5
       - opencv-python==5.0.0.93
       - passlib==1.7.4
       - pgvector==0.5.0

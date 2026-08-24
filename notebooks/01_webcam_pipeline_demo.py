@@ -59,6 +59,11 @@ def main() -> None:
     parser.add_argument("--camera", type=int, default=0, help="Chỉ số webcam (mặc định 0)")
     parser.add_argument("--duration", type=float, default=0, help="Tự dừng sau N giây (0 = chạy tới khi bấm q)")
     parser.add_argument("--headless", action="store_true", help="Không mở cửa sổ hiển thị, chỉ in FPS ra console")
+    parser.add_argument(
+        "--warmup", type=int, default=5,
+        help="Số frame đầu bỏ khỏi thống kê (nạp model/khởi tạo CUDA context; mặc định 5)",
+    )
+    parser.add_argument("--log", type=str, default="", help="Ghi thời gian từng frame + tóm tắt ra file")
     args = parser.parse_args()
 
     try_load_embedding_cache()
@@ -111,14 +116,37 @@ def main() -> None:
         cv2.destroyAllWindows()
 
     if all_frame_ms:
-        avg_ms = sum(all_frame_ms) / len(all_frame_ms)
+        total_s = time.time() - t_start
+        steady = all_frame_ms[args.warmup:] or all_frame_ms
+        ordered = sorted(steady)
+
+        def pct(p: float) -> float:
+            return ordered[min(len(ordered) - 1, int(p * len(ordered)))]
+
+        cold_ms = sum(all_frame_ms) / len(all_frame_ms)
+        avg_ms = sum(steady) / len(steady)
         avg_fps = 1000.0 / avg_ms
-        print(f"\n\n=== KẾT QUẢ ĐO FPS (đưa vào BCĐK2) ===")
-        print(f"Số frame: {len(all_frame_ms)} | Thời gian chạy: {time.time() - t_start:.1f}s")
-        print(f"Trung bình: {avg_ms:.1f}ms/frame -> {avg_fps:.1f} FPS")
-        print(f"Min/Max: {min(all_frame_ms):.1f}ms / {max(all_frame_ms):.1f}ms")
-        target_ok = avg_fps >= 15
-        print(f"Mục tiêu >= 15 FPS: {'ĐẠT' if target_ok else 'CHƯA ĐẠT — xem docs/08-ExecutionPlan.md Giai đoạn 2 (ONNX GPU / giảm resolution / skip frame)'}")
+
+        lines = [
+            "=== KẾT QUẢ ĐO FPS (đưa vào BCĐK2) ===",
+            f"Thời điểm đo: {time.strftime('%Y-%m-%d %H:%M:%S')}",
+            f"Tổng frame: {len(all_frame_ms)} | Thời gian chạy: {total_s:.1f}s | Warm-up bỏ qua: {args.warmup} frame",
+            f"Toàn phiên (kể cả warm-up): {cold_ms:.1f}ms/frame -> {1000.0 / cold_ms:.1f} FPS",
+            f"Steady-state: {avg_ms:.1f}ms/frame -> {avg_fps:.1f} FPS",
+            f"Steady-state min/p50/p90/max: {ordered[0]:.1f} / {pct(0.5):.1f} / {pct(0.9):.1f} / {ordered[-1]:.1f} ms",
+            f"Frame đầu tiên (nạp model): {all_frame_ms[0]:.1f}ms",
+            f"Mục tiêu >= 15 FPS: {'ĐẠT' if avg_fps >= 15 else 'CHƯA ĐẠT — xem docs/08-ExecutionPlan.md Giai đoạn 2'}",
+        ]
+        print("\n\n" + "\n".join(lines))
+
+        if args.log:
+            log_path = Path(args.log)
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            with log_path.open("w", encoding="utf-8") as f:
+                f.write("\n".join(lines) + "\n\n=== Thời gian từng frame (ms) ===\n")
+                for i, ms in enumerate(all_frame_ms):
+                    f.write(f"{i}\t{ms:.2f}\n")
+            print(f"[i] Đã ghi log: {log_path}")
 
 
 if __name__ == "__main__":

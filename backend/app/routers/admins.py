@@ -10,6 +10,7 @@ from app.core.deps import require_roles
 from app.core.errors import ApiError
 from app.core.security import hash_password
 from app.models.admin import Admin
+from app.models.audit_log import AuditLog
 from app.schemas.admin import AdminCreateRequest, AdminStatusRequest
 
 router = APIRouter(prefix="/admins", tags=["Admin Management"])
@@ -40,11 +41,18 @@ def list_admins(
                 "full_name": a.full_name,
                 "role": a.role,
                 "is_active": a.is_active,
+                "must_change_password": a.must_change_password,
             }
             for a in rows
         ],
         "meta": {"page": page, "limit": limit, "total": total},
     }
+
+
+@router.get("/audit-logs", dependencies=[Depends(require_roles("super_admin"))])
+def list_audit_logs(limit: int = Query(default=100, ge=1, le=500), db: Session = Depends(get_db)):
+    rows = db.scalars(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(limit)).all()
+    return {"data": [{column.name: getattr(row, column.name) for column in AuditLog.__table__.columns} for row in rows]}
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_roles("super_admin"))])
@@ -60,6 +68,7 @@ def create_admin(payload: AdminCreateRequest, db: Session = Depends(get_db)):
         email=payload.email,
         full_name=payload.full_name,
         role=payload.role,
+        must_change_password=True,
     )
     db.add(admin)
     try:

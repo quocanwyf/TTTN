@@ -12,3 +12,11 @@ export function logout(refreshToken: string) {
 export function changePassword(oldPassword: string, newPassword: string) {
   return apiClient.patch("/auth/password", { old_password: oldPassword, new_password: newPassword });
 }
+
+export function forgotPassword(email: string) {
+  return apiClient.post("/auth/forgot-password", { email }).then((response) => response.data);
+}
+
+export function resetPassword(token: string, newPassword: string) {
+  return apiClient.post("/auth/reset-password", { token, new_password: newPassword });
+}

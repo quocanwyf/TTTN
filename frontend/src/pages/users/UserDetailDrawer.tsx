@@ -1,5 +1,5 @@
 import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
-import { Button, Descriptions, Drawer, Form, Input, List, Popconfirm, Space, Tag, Typography, Upload, message } from "antd";
+import { Button, Descriptions, Drawer, Form, Input, List, Popconfirm, Select, Space, Tag, Typography, Upload, message } from "antd";
 import type { UploadFile } from "antd/es/upload/interface";
 import { useEffect, useState } from "react";
 import { extractErrorMessage } from "../../api/errors";
@@ -16,6 +16,7 @@ interface UserDetailDrawerProps {
 interface EditFormValues {
   full_name: string;
   email?: string;
+  role: "resident" | "staff" | "contractor";
 }
 
 export default function UserDetailDrawer({ userId, onClose, onChanged }: UserDetailDrawerProps) {
@@ -32,7 +33,7 @@ export default function UserDetailDrawer({ userId, onClose, onChanged }: UserDet
     try {
       const data = await getUser(id);
       setDetail(data);
-      form.setFieldsValue({ full_name: data.full_name, email: data.email ?? undefined });
+      form.setFieldsValue({ full_name: data.full_name, email: data.email ?? undefined, role: data.role });
     } catch (err) {
       message.error(extractErrorMessage(err, "Không tải được thông tin người dùng"));
     } finally {
@@ -55,7 +56,7 @@ export default function UserDetailDrawer({ userId, onClose, onChanged }: UserDet
     const values = await form.validateFields();
     setSaving(true);
     try {
-      await updateUser(detail.user_id, { full_name: values.full_name, email: values.email });
+      await updateUser(detail.user_id, { full_name: values.full_name, email: values.email, role: values.role });
       message.success("Cập nhật thành công");
       await fetchDetail(detail.user_id);
       onChanged();
@@ -141,6 +142,11 @@ export default function UserDetailDrawer({ userId, onClose, onChanged }: UserDet
               </Tag>
             </Descriptions.Item>
             <Descriptions.Item label="Ngày tạo">{new Date(detail.created_at).toLocaleString("vi-VN")}</Descriptions.Item>
+            <Descriptions.Item label="Vai trò (Role)">
+              <Tag color={detail.role === "staff" ? "blue" : detail.role === "contractor" ? "orange" : "default"}>
+                {detail.role.toUpperCase()}
+              </Tag>
+            </Descriptions.Item>
           </Descriptions>
 
           <Form form={form} layout="vertical" disabled={!detail.is_active}>
@@ -150,6 +156,17 @@ export default function UserDetailDrawer({ userId, onClose, onChanged }: UserDet
             <Form.Item name="email" label="Email" rules={[{ type: "email" }]}>
               <Input />
             </Form.Item>
+            {role === "super_admin" && (
+              <Form.Item name="role" label="Vai trò" rules={[{ required: true }]}>
+                <Select
+                  options={[
+                    { value: "resident", label: "Cư dân/Nhân viên thường" },
+                    { value: "staff", label: "Staff (Ban quản lý)" },
+                    { value: "contractor", label: "Contractor (Nhà thầu/Khách VIP)" },
+                  ]}
+                />
+              </Form.Item>
+            )}
             <Button type="primary" onClick={handleSave} loading={saving} disabled={!detail.is_active}>
               Lưu thay đổi
             </Button>

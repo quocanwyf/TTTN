@@ -1,0 +1,44 @@
+{
+  "tag": "adaface_scrfd_landmark_mixed_hard",
+  "created_at": "2026-07-31 00:23:38",
+  "detector": "scrfd",
+  "aligner": "landmark",
+  "embedder": "adaface_ir50_ms1mv2",
+  "degrade": "mixed_hard",
+  "batch_size": 32,
+  "sanity_check": {
+    "embedder": "adaface_ir50_ms1mv2",
+    "detector": "scrfd",
+    "aligner": "landmark",
+    "intra_mean": 0.6618956004579862,
+    "inter_mean": 0.008113268022670558,
+    "gap": 0.6537823324353157,
+    "n_intra": 60,
+    "n_inter": 190,
+    "suspect_preprocessing": false
+  },
+  "counts": {
+    "enrollment": {
+      "images": 100,
+      "detected": 100
+    },
+    "test": {
+      "images": 804,
+      "detected": 702
+    },
+    "stranger": {
+      "images": 64,
+      "detected": 54
+    }
+  },
+  "gallery_vectors": 100,
+  "timing_ms": {
+    "detect_ms_mean": 22.862,
+    "detect_ms_median": 22.718,
+    "detect_ms_p90": 24.303,
+    "embed_ms_per_image_mean": 4.885,
+    "total_pipeline_ms_mean": 27.748,
+    "n_images": 968,
+    "note": "embed đo theo LÔ (batch) rồi chia đều — thấp hơn chế độ realtime 1 ảnh/lần của webcam"
+  }
+}

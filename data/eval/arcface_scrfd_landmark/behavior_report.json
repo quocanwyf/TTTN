@@ -1,0 +1,35 @@
+{
+  "tag": "arcface_scrfd_landmark",
+  "created_at": "2026-07-31 09:09:13",
+  "threshold": 0.35,
+  "separation": {
+    "intra_mean": 0.7383,
+    "intra_min": 0.063,
+    "inter_mean": 0.0416,
+    "inter_max": 0.2351,
+    "auc": 0.999236
+  },
+  "quality_signal": {
+    "r_norm_vs_own_similarity": 0.1163,
+    "r_detscore_vs_own_similarity": 0.0667,
+    "r_product_vs_own_similarity": 0.1557,
+    "r_detscore_vs_norm": -0.3071,
+    "verdict": "ủng hộ YẾU"
+  },
+  "by_condition": [],
+  "n_errors": 2,
+  "error_breakdown": {
+    "DETECT_TRUOT": 0,
+    "TU_CHOI_NHAM": 2,
+    "NHAN_SAI_DANH_TINH": 0,
+    "NHAN_NHAM_NGUOI_LA": 0
+  },
+  "n_detect_missed": 0,
+  "macro_f1_at_threshold": 0.9975,
+  "figures": [
+    "C:\\Programming\\TTTN\\data\\eval\\figures\\arcface_scrfd_landmark_distribution.png",
+    "C:\\Programming\\TTTN\\data\\eval\\figures\\arcface_scrfd_landmark_roc.png",
+    "C:\\Programming\\TTTN\\data\\eval\\figures\\arcface_scrfd_landmark_tsne.png",
+    "C:\\Programming\\TTTN\\data\\eval\\figures\\arcface_scrfd_landmark_threshold.png"
+  ]
+}

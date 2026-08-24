@@ -1,0 +1,103 @@
+{
+  "created_at": "2026-07-31 14:53:52",
+  "experiment": "6C-D2 — phân kỳ activation theo tầng",
+  "model": "AdaFace IR-50 (MS1MV2)",
+  "n_images_requested": 200,
+  "n_images_used": 200,
+  "seed": 42,
+  "metric": "‖a_sạch − a_suygiảm‖_F / ‖a_sạch‖_F, trung bình trên các ảnh",
+  "align_note": "landmark lấy từ ảnh SẠCH, dùng chung cho cả bản suy giảm — chỉ pixel khác nhau",
+  "conditions": {
+    "blur13": {
+      "role": "đối chứng — recall 0.9943, biết là vô hại",
+      "input_divergence": 0.1584,
+      "stage_divergence": {
+        "stem": 0.1081,
+        "stage1": 0.397,
+        "stage2": 0.6566,
+        "stage3": 0.4897,
+        "stage4": 0.6001
+      },
+      "stage_divergence_std": {
+        "stem": 0.022,
+        "stage1": 0.0502,
+        "stage2": 0.0566,
+        "stage3": 0.0483,
+        "stage4": 0.0827
+      },
+      "amplification_vs_input": {
+        "stem": 0.6827,
+        "stage1": 2.5067,
+        "stage2": 4.1456,
+        "stage3": 3.0919,
+        "stage4": 3.7892
+      },
+      "embedding_cos_mean": 0.8779,
+      "embedding_cos_std": 0.0324
+    },
+    "small28": {
+      "role": "hỏng vừa",
+      "input_divergence": 0.2913,
+      "stage_divergence": {
+        "stem": 0.1793,
+        "stage1": 0.5667,
+        "stage2": 0.9793,
+        "stage3": 0.8838,
+        "stage4": 1.1539
+      },
+      "stage_divergence_std": {
+        "stem": 0.0322,
+        "stage1": 0.0496,
+        "stage2": 0.0537,
+        "stage3": 0.0544,
+        "stage4": 0.1089
+      },
+      "amplification_vs_input": {
+        "stem": 0.6154,
+        "stage1": 1.9452,
+        "stage2": 3.3616,
+        "stage3": 3.0336,
+        "stage4": 3.9608
+      },
+      "embedding_cos_mean": 0.4288,
+      "embedding_cos_std": 0.0944
+    },
+    "small24_blur7": {
+      "role": "hỏng nặng — đối tượng điều tra",
+      "input_divergence": 0.3262,
+      "stage_divergence": {
+        "stem": 0.1954,
+        "stage1": 0.5963,
+        "stage2": 1.0364,
+        "stage3": 0.9538,
+        "stage4": 1.2325
+      },
+      "stage_divergence_std": {
+        "stem": 0.0347,
+        "stage1": 0.0499,
+        "stage2": 0.0492,
+        "stage3": 0.0529,
+        "stage4": 0.115
+      },
+      "amplification_vs_input": {
+        "stem": 0.599,
+        "stage1": 1.8277,
+        "stage2": 3.1768,
+        "stage3": 2.9236,
+        "stage4": 3.778
+      },
+      "embedding_cos_mean": 0.3133,
+      "embedding_cos_std": 0.0953
+    }
+  },
+  "discriminators": {
+    "ratio_stage4_target_over_control": 2.0538,
+    "shape_growth_target": 2.0671,
+    "shape_growth_control": 1.5116,
+    "input_divergence_ratio_target_over_control": 2.0593,
+    "amplification_stage4_target_over_control": 0.997
+  },
+  "verdict": "Nghiêng H_info — nhiễu loạn bị KHUẾCH ĐẠI theo độ sâu, khác hẳn dạng của đối chứng blur13",
+  "verdict_rule": "Quy tắc phán định được viết TRƯỚC khi chạy và KHÔNG sửa sau khi thấy số (<1.2× = không phân giải được; shape_growth mục tiêu > 1.15× đối chứng = H_info; còn lại = H_shift).",
+  "unanticipated_observation": "Không nằm trong dự đoán đăng ký trước: hệ số khuếch đại ở stage cuối GẦN NHƯ BẰNG NHAU cho cả ba điều kiện, và tỉ số phân kỳ ở stage cuối gần đúng bằng tỉ số phân kỳ ngay tại ĐẦU VÀO. Nghĩa là mạng KHÔNG phản ứng đặc biệt với mặt nhỏ — nó khuếch đại mọi nhiễu loạn theo cùng một hệ số; toàn bộ chênh lệch đã có sẵn ở mức pixel. Quan sát này KHÔNG được dùng để đổi phán định ở trên; nó là dữ liệu bổ sung, và câu hỏi H_info/H_shift vẫn phải do D3 (hiệu chỉnh BN) trả lời."
+}

@@ -5,6 +5,7 @@
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 
 
 class ApiError(Exception):
@@ -36,4 +37,12 @@ def register_error_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
             content=_error_body("VALIDATION_ERROR", "Dữ liệu gửi lên không hợp lệ", details),
+        )
+
+    @app.exception_handler(OperationalError)
+    def _handle_db_down(request: Request, exc: OperationalError):
+        """AC#8 — DB down phải trả lỗi có kiểm soát (503), không để lộ traceback/500 trần."""
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content=_error_body("DATABASE_UNAVAILABLE", "Không kết nối được cơ sở dữ liệu, vui lòng thử lại sau"),
         )

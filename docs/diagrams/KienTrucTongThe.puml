@@ -1,0 +1,87 @@
+@startuml KienTrucTongThe_Hinh2_1
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam backgroundColor White
+skinparam component {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+skinparam actor {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam database {
+  BackgroundColor White
+  BorderColor Black
+}
+
+title Hình 2.1 — Kiến trúc tổng thể hệ thống SmartGate
+
+actor "Admin / Staff" as Admin
+actor "Cư dân\n(tự đăng ký)" as Resident
+actor "Người đi qua cổng" as Passerby
+node "ESP32-CAM" as Esp32
+
+package "Tầng giao diện (React + TypeScript)" {
+  [Dashboard quản trị\n(CRUD, thống kê, duyệt)] as AdminUI
+  [Trang tự đăng ký\n(liveness MediaPipe)] as SelfServiceUI
+}
+
+package "Tầng ứng dụng (FastAPI)" {
+  component "Xác thực & phân quyền\n(JWT, RBAC)" as Auth
+  component "Quản lý người dùng /\nkhách vãng lai / hàng đợi đăng ký" as BizLogic
+
+  package "Lõi nhận dạng (độc lập nguồn ảnh)" {
+    [Phát hiện + Căn chỉnh\n(SCRFD)] as Detect
+    [Trích đặc trưng\n(ArcFace)] as Embed
+    [So khớp\n(EmbeddingCache,\nmax similarity)] as Match
+    Detect -down-> Embed
+    Embed -down-> Match
+  }
+
+  component "3 lớp chống nhiễu\n(n-frame, presence, cooldown)" as Guards
+  component "Dashboard Stats /\nXuất Excel" as Stats
+
+  Match -right-> Guards
+}
+
+database "PostgreSQL + pgvector" as DB
+
+' ==== Luồng REST (CRUD/thống kê) ====
+Admin -down-> AdminUI
+AdminUI -down-> Auth : REST
+Auth -down-> BizLogic
+BizLogic -down-> DB
+Stats -down-> DB
+
+' ==== Luồng WebSocket (nhận dạng thời gian thực) ====
+AdminUI .down.> Detect : WebSocket\n(webcam / Demo Mode)
+
+' ==== Luồng đăng ký tự phục vụ (public) ====
+Resident -down-> SelfServiceUI
+SelfServiceUI -down-> BizLogic : REST (public,\nkhông auth)
+
+' ==== Luồng phần cứng ====
+Passerby -right-> Esp32
+Esp32 .down.> Detect : HTTP POST /upload\n(ảnh JPEG tĩnh)
+
+Guards -down-> DB : ghi AccessLog /\nUnknownLog
+
+note bottom of Detect
+  Lõi nhận dạng nhận ảnh từ
+  BẤT KỲ nguồn nào (WebSocket,
+  ESP32-CAM, ảnh enrollment) qua
+  cùng một hàm xử lý — không phân
+  biệt nguồn ảnh (§2.6c).
+end note
+
+note right of DB
+  embedding_vector: VECTOR(512)
+  (pgvector) — lưu trữ bền vững;
+  so khớp thời gian thực chạy
+  trên cache RAM (§2.6a), không
+  query DB mỗi khung hình.
+end note
+
+@enduml

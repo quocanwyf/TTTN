@@ -1,4 +1,7 @@
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
@@ -19,7 +22,30 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173"]
 
     # Media storage (ảnh enrollment / unknown capture)
-    media_root: str = "../data"
+    media_root: str = str(PROJECT_ROOT / "data")
+    invitation_expire_hours: int = 24
+    public_submit_rate_limit: int = 10
+    demo_mode: bool = False
+    password_reset_expire_minutes: int = 30
+    password_reset_debug_return_token: bool = False
+    password_reset_base_url: str = "http://localhost:5173/reset-password"
+    smtp_enabled: bool = False
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_from_email: str | None = None
+    smtp_use_tls: bool = True
+    anti_spoof_enabled: bool = False
+    anti_spoof_mode: str = "monitor"
+    anti_spoof_model_path: str | None = None
+    anti_spoof_threshold: float = 0.5
+    telegram_enabled: bool = False
+    telegram_bot_token: str | None = None
+    telegram_chat_id: str | None = None
+    telegram_max_retries: int = 3
+    esp32_device_token: str | None = None
+    insightface_root: str = str(Path.home() / ".insightface")
 
 
 settings = Settings()

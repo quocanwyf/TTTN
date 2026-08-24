@@ -1,0 +1,2767 @@
+{
+  "created_at": "2026-07-30 23:09:21",
+  "seed": 42,
+  "source": "lfw-funneled.tgz tai qua sklearn.datasets._lfw (funneled=True, co kiem SHA256); mirror thuc te: https://ndownloader.figshare.com/files/5976015 - bo du lieu goc: LFW, University of Massachusetts Amherst (https://vis-www.cs.umass.edu/lfw/, khong truy cap duoc tu mang may nay)",
+  "lfw_dir_used": "data\\raw\\lfw\\lfw_home\\lfw_funneled",
+  "verify_faces": true,
+  "params": {
+    "num_identities": 20,
+    "images_per_enrollment": 5,
+    "min_images": 15,
+    "num_strangers": 50,
+    "min_stranger_images": 1,
+    "max_stranger_images": 3
+  },
+  "stats": {
+    "total_lfw_identities": 5749,
+    "enrollment_identities": 20,
+    "test_identities": 20,
+    "stranger_identities": 50,
+    "enrollment_images": 100,
+    "test_images": 804,
+    "stranger_images": 64,
+    "identities_rejected_by_verify": 26,
+    "images_rejected_total": 233,
+    "enroll_candidates_skipped_after_verify": 7
+  },
+  "enrollment": {
+    "LFW001": {
+      "full_name": "Bill Gates",
+      "lfw_name": "Bill_Gates",
+      "images": [
+        "Bill_Gates_0001.jpg",
+        "Bill_Gates_0002.jpg",
+        "Bill_Gates_0003.jpg",
+        "Bill_Gates_0004.jpg",
+        "Bill_Gates_0005.jpg"
+      ]
+    },
+    "LFW002": {
+      "full_name": "John Negroponte",
+      "lfw_name": "John_Negroponte",
+      "images": [
+        "John_Negroponte_0001.jpg",
+        "John_Negroponte_0003.jpg",
+        "John_Negroponte_0005.jpg",
+        "John_Negroponte_0006.jpg",
+        "John_Negroponte_0007.jpg"
+      ]
+    },
+    "LFW003": {
+      "full_name": "Tony Blair",
+      "lfw_name": "Tony_Blair",
+      "images": [
+        "Tony_Blair_0002.jpg",
+        "Tony_Blair_0003.jpg",
+        "Tony_Blair_0004.jpg",
+        "Tony_Blair_0005.jpg",
+        "Tony_Blair_0006.jpg"
+      ]
+    },
+    "LFW004": {
+      "full_name": "Junichiro Koizumi",
+      "lfw_name": "Junichiro_Koizumi",
+      "images": [
+        "Junichiro_Koizumi_0002.jpg",
+        "Junichiro_Koizumi_0003.jpg",
+        "Junichiro_Koizumi_0004.jpg",
+        "Junichiro_Koizumi_0005.jpg",
+        "Junichiro_Koizumi_0006.jpg"
+      ]
+    },
+    "LFW005": {
+      "full_name": "Gerhard Schroeder",
+      "lfw_name": "Gerhard_Schroeder",
+      "images": [
+        "Gerhard_Schroeder_0001.jpg",
+        "Gerhard_Schroeder_0002.jpg",
+        "Gerhard_Schroeder_0003.jpg",
+        "Gerhard_Schroeder_0005.jpg",
+        "Gerhard_Schroeder_0006.jpg"
+      ]
+    },
+    "LFW006": {
+      "full_name": "Jennifer Lopez",
+      "lfw_name": "Jennifer_Lopez",
+      "images": [
+        "Jennifer_Lopez_0001.jpg",
+        "Jennifer_Lopez_0002.jpg",
+        "Jennifer_Lopez_0003.jpg",
+        "Jennifer_Lopez_0004.jpg",
+        "Jennifer_Lopez_0005.jpg"
+      ]
+    },
+    "LFW007": {
+      "full_name": "Michael Schumacher",
+      "lfw_name": "Michael_Schumacher",
+      "images": [
+        "Michael_Schumacher_0001.jpg",
+        "Michael_Schumacher_0002.jpg",
+        "Michael_Schumacher_0003.jpg",
+        "Michael_Schumacher_0004.jpg",
+        "Michael_Schumacher_0006.jpg"
+      ]
+    },
+    "LFW008": {
+      "full_name": "Atal Bihari Vajpayee",
+      "lfw_name": "Atal_Bihari_Vajpayee",
+      "images": [
+        "Atal_Bihari_Vajpayee_0001.jpg",
+        "Atal_Bihari_Vajpayee_0002.jpg",
+        "Atal_Bihari_Vajpayee_0004.jpg",
+        "Atal_Bihari_Vajpayee_0005.jpg",
+        "Atal_Bihari_Vajpayee_0006.jpg"
+      ]
+    },
+    "LFW009": {
+      "full_name": "Vicente Fox",
+      "lfw_name": "Vicente_Fox",
+      "images": [
+        "Vicente_Fox_0001.jpg",
+        "Vicente_Fox_0003.jpg",
+        "Vicente_Fox_0004.jpg",
+        "Vicente_Fox_0005.jpg",
+        "Vicente_Fox_0006.jpg"
+      ]
+    },
+    "LFW010": {
+      "full_name": "Megawati Sukarnoputri",
+      "lfw_name": "Megawati_Sukarnoputri",
+      "images": [
+        "Megawati_Sukarnoputri_0002.jpg",
+        "Megawati_Sukarnoputri_0004.jpg",
+        "Megawati_Sukarnoputri_0007.jpg",
+        "Megawati_Sukarnoputri_0008.jpg",
+        "Megawati_Sukarnoputri_0009.jpg"
+      ]
+    },
+    "LFW011": {
+      "full_name": "Donald Rumsfeld",
+      "lfw_name": "Donald_Rumsfeld",
+      "images": [
+        "Donald_Rumsfeld_0001.jpg",
+        "Donald_Rumsfeld_0002.jpg",
+        "Donald_Rumsfeld_0003.jpg",
+        "Donald_Rumsfeld_0004.jpg",
+        "Donald_Rumsfeld_0005.jpg"
+      ]
+    },
+    "LFW012": {
+      "full_name": "Carlos Moya",
+      "lfw_name": "Carlos_Moya",
+      "images": [
+        "Carlos_Moya_0001.jpg",
+        "Carlos_Moya_0002.jpg",
+        "Carlos_Moya_0003.jpg",
+        "Carlos_Moya_0004.jpg",
+        "Carlos_Moya_0005.jpg"
+      ]
+    },
+    "LFW013": {
+      "full_name": "Jacques Chirac",
+      "lfw_name": "Jacques_Chirac",
+      "images": [
+        "Jacques_Chirac_0001.jpg",
+        "Jacques_Chirac_0002.jpg",
+        "Jacques_Chirac_0003.jpg",
+        "Jacques_Chirac_0004.jpg",
+        "Jacques_Chirac_0005.jpg"
+      ]
+    },
+    "LFW014": {
+      "full_name": "Paul Bremer",
+      "lfw_name": "Paul_Bremer",
+      "images": [
+        "Paul_Bremer_0001.jpg",
+        "Paul_Bremer_0002.jpg",
+        "Paul_Bremer_0003.jpg",
+        "Paul_Bremer_0004.jpg",
+        "Paul_Bremer_0005.jpg"
+      ]
+    },
+    "LFW015": {
+      "full_name": "Kofi Annan",
+      "lfw_name": "Kofi_Annan",
+      "images": [
+        "Kofi_Annan_0001.jpg",
+        "Kofi_Annan_0002.jpg",
+        "Kofi_Annan_0003.jpg",
+        "Kofi_Annan_0006.jpg",
+        "Kofi_Annan_0008.jpg"
+      ]
+    },
+    "LFW016": {
+      "full_name": "Lleyton Hewitt",
+      "lfw_name": "Lleyton_Hewitt",
+      "images": [
+        "Lleyton_Hewitt_0001.jpg",
+        "Lleyton_Hewitt_0002.jpg",
+        "Lleyton_Hewitt_0003.jpg",
+        "Lleyton_Hewitt_0004.jpg",
+        "Lleyton_Hewitt_0005.jpg"
+      ]
+    },
+    "LFW017": {
+      "full_name": "Pervez Musharraf",
+      "lfw_name": "Pervez_Musharraf",
+      "images": [
+        "Pervez_Musharraf_0001.jpg",
+        "Pervez_Musharraf_0002.jpg",
+        "Pervez_Musharraf_0003.jpg",
+        "Pervez_Musharraf_0004.jpg",
+        "Pervez_Musharraf_0006.jpg"
+      ]
+    },
+    "LFW018": {
+      "full_name": "Colin Powell",
+      "lfw_name": "Colin_Powell",
+      "images": [
+        "Colin_Powell_0001.jpg",
+        "Colin_Powell_0002.jpg",
+        "Colin_Powell_0003.jpg",
+        "Colin_Powell_0004.jpg",
+        "Colin_Powell_0005.jpg"
+      ]
+    },
+    "LFW019": {
+      "full_name": "Naomi Watts",
+      "lfw_name": "Naomi_Watts",
+      "images": [
+        "Naomi_Watts_0001.jpg",
+        "Naomi_Watts_0003.jpg",
+        "Naomi_Watts_0004.jpg",
+        "Naomi_Watts_0005.jpg",
+        "Naomi_Watts_0006.jpg"
+      ]
+    },
+    "LFW020": {
+      "full_name": "Winona Ryder",
+      "lfw_name": "Winona_Ryder",
+      "images": [
+        "Winona_Ryder_0001.jpg",
+        "Winona_Ryder_0002.jpg",
+        "Winona_Ryder_0004.jpg",
+        "Winona_Ryder_0005.jpg",
+        "Winona_Ryder_0006.jpg"
+      ]
+    }
+  },
+  "test": {
+    "LFW001": {
+      "full_name": "Bill Gates",
+      "lfw_name": "Bill_Gates",
+      "images": [
+        "Bill_Gates_0006.jpg",
+        "Bill_Gates_0007.jpg",
+        "Bill_Gates_0008.jpg",
+        "Bill_Gates_0009.jpg",
+        "Bill_Gates_0010.jpg",
+        "Bill_Gates_0011.jpg",
+        "Bill_Gates_0012.jpg",
+        "Bill_Gates_0013.jpg",
+        "Bill_Gates_0014.jpg",
+        "Bill_Gates_0015.jpg",
+        "Bill_Gates_0016.jpg",
+        "Bill_Gates_0017.jpg"
+      ]
+    },
+    "LFW002": {
+      "full_name": "John Negroponte",
+      "lfw_name": "John_Negroponte",
+      "images": [
+        "John_Negroponte_0008.jpg",
+        "John_Negroponte_0009.jpg",
+        "John_Negroponte_0010.jpg",
+        "John_Negroponte_0013.jpg",
+        "John_Negroponte_0014.jpg",
+        "John_Negroponte_0016.jpg",
+        "John_Negroponte_0018.jpg",
+        "John_Negroponte_0019.jpg",
+        "John_Negroponte_0020.jpg",
+        "John_Negroponte_0021.jpg",
+        "John_Negroponte_0022.jpg",
+        "John_Negroponte_0023.jpg",
+        "John_Negroponte_0024.jpg",
+        "John_Negroponte_0025.jpg",
+        "John_Negroponte_0026.jpg",
+        "John_Negroponte_0027.jpg",
+        "John_Negroponte_0028.jpg",
+        "John_Negroponte_0030.jpg",
+        "John_Negroponte_0031.jpg"
+      ]
+    },
+    "LFW003": {
+      "full_name": "Tony Blair",
+      "lfw_name": "Tony_Blair",
+      "images": [
+        "Tony_Blair_0007.jpg",
+        "Tony_Blair_0008.jpg",
+        "Tony_Blair_0009.jpg",
+        "Tony_Blair_0010.jpg",
+        "Tony_Blair_0011.jpg",
+        "Tony_Blair_0012.jpg",
+        "Tony_Blair_0013.jpg",
+        "Tony_Blair_0014.jpg",
+        "Tony_Blair_0017.jpg",
+        "Tony_Blair_0018.jpg",
+        "Tony_Blair_0019.jpg",
+        "Tony_Blair_0020.jpg",
+        "Tony_Blair_0021.jpg",
+        "Tony_Blair_0024.jpg",
+        "Tony_Blair_0025.jpg",
+        "Tony_Blair_0028.jpg",
+        "Tony_Blair_0029.jpg",
+        "Tony_Blair_0030.jpg",
+        "Tony_Blair_0031.jpg",
+        "Tony_Blair_0032.jpg",
+        "Tony_Blair_0033.jpg",
+        "Tony_Blair_0034.jpg",
+        "Tony_Blair_0035.jpg",
+        "Tony_Blair_0037.jpg",
+        "Tony_Blair_0039.jpg",
+        "Tony_Blair_0040.jpg",
+        "Tony_Blair_0041.jpg",
+        "Tony_Blair_0042.jpg",
+        "Tony_Blair_0043.jpg",
+        "Tony_Blair_0044.jpg",
+        "Tony_Blair_0045.jpg",
+        "Tony_Blair_0046.jpg",
+        "Tony_Blair_0047.jpg",
+        "Tony_Blair_0048.jpg",
+        "Tony_Blair_0049.jpg",
+        "Tony_Blair_0050.jpg",
+        "Tony_Blair_0051.jpg",
+        "Tony_Blair_0052.jpg",
+        "Tony_Blair_0053.jpg",
+        "Tony_Blair_0054.jpg",
+        "Tony_Blair_0055.jpg",
+        "Tony_Blair_0056.jpg",
+        "Tony_Blair_0057.jpg",
+        "Tony_Blair_0059.jpg",
+        "Tony_Blair_0060.jpg",
+        "Tony_Blair_0061.jpg",
+        "Tony_Blair_0062.jpg",
+        "Tony_Blair_0063.jpg",
+        "Tony_Blair_0064.jpg",
+        "Tony_Blair_0065.jpg",
+        "Tony_Blair_0067.jpg",
+        "Tony_Blair_0068.jpg",
+        "Tony_Blair_0069.jpg",
+        "Tony_Blair_0070.jpg",
+        "Tony_Blair_0071.jpg",
+        "Tony_Blair_0072.jpg",
+        "Tony_Blair_0073.jpg",
+        "Tony_Blair_0074.jpg",
+        "Tony_Blair_0075.jpg",
+        "Tony_Blair_0076.jpg",
+        "Tony_Blair_0077.jpg",
+        "Tony_Blair_0078.jpg",
+        "Tony_Blair_0079.jpg",
+        "Tony_Blair_0080.jpg",
+        "Tony_Blair_0081.jpg",
+        "Tony_Blair_0082.jpg",
+        "Tony_Blair_0083.jpg",
+        "Tony_Blair_0085.jpg",
+        "Tony_Blair_0086.jpg",
+        "Tony_Blair_0088.jpg",
+        "Tony_Blair_0089.jpg",
+        "Tony_Blair_0090.jpg",
+        "Tony_Blair_0091.jpg",
+        "Tony_Blair_0092.jpg",
+        "Tony_Blair_0093.jpg",
+        "Tony_Blair_0094.jpg",
+        "Tony_Blair_0097.jpg",
+        "Tony_Blair_0098.jpg",
+        "Tony_Blair_0099.jpg",
+        "Tony_Blair_0100.jpg",
+        "Tony_Blair_0101.jpg",
+        "Tony_Blair_0102.jpg",
+        "Tony_Blair_0103.jpg",
+        "Tony_Blair_0104.jpg",
+        "Tony_Blair_0105.jpg",
+        "Tony_Blair_0106.jpg",
+        "Tony_Blair_0108.jpg",
+        "Tony_Blair_0109.jpg",
+        "Tony_Blair_0110.jpg",
+        "Tony_Blair_0111.jpg",
+        "Tony_Blair_0112.jpg",
+        "Tony_Blair_0113.jpg",
+        "Tony_Blair_0114.jpg",
+        "Tony_Blair_0115.jpg",
+        "Tony_Blair_0116.jpg",
+        "Tony_Blair_0117.jpg",
+        "Tony_Blair_0118.jpg",
+        "Tony_Blair_0119.jpg",
+        "Tony_Blair_0120.jpg",
+        "Tony_Blair_0121.jpg",
+        "Tony_Blair_0122.jpg",
+        "Tony_Blair_0123.jpg",
+        "Tony_Blair_0124.jpg",
+        "Tony_Blair_0126.jpg",
+        "Tony_Blair_0127.jpg",
+        "Tony_Blair_0128.jpg",
+        "Tony_Blair_0129.jpg",
+        "Tony_Blair_0130.jpg",
+        "Tony_Blair_0131.jpg",
+        "Tony_Blair_0132.jpg",
+        "Tony_Blair_0134.jpg",
+        "Tony_Blair_0135.jpg",
+        "Tony_Blair_0136.jpg",
+        "Tony_Blair_0137.jpg",
+        "Tony_Blair_0138.jpg",
+        "Tony_Blair_0139.jpg",
+        "Tony_Blair_0140.jpg",
+        "Tony_Blair_0141.jpg",
+        "Tony_Blair_0142.jpg"
+      ]
+    },
+    "LFW004": {
+      "full_name": "Junichiro Koizumi",
+      "lfw_name": "Junichiro_Koizumi",
+      "images": [
+        "Junichiro_Koizumi_0007.jpg",
+        "Junichiro_Koizumi_0008.jpg",
+        "Junichiro_Koizumi_0009.jpg",
+        "Junichiro_Koizumi_0010.jpg",
+        "Junichiro_Koizumi_0011.jpg",
+        "Junichiro_Koizumi_0012.jpg",
+        "Junichiro_Koizumi_0013.jpg",
+        "Junichiro_Koizumi_0014.jpg",
+        "Junichiro_Koizumi_0015.jpg",
+        "Junichiro_Koizumi_0016.jpg",
+        "Junichiro_Koizumi_0019.jpg",
+        "Junichiro_Koizumi_0020.jpg",
+        "Junichiro_Koizumi_0021.jpg",
+        "Junichiro_Koizumi_0022.jpg",
+        "Junichiro_Koizumi_0023.jpg",
+        "Junichiro_Koizumi_0024.jpg",
+        "Junichiro_Koizumi_0025.jpg",
+        "Junichiro_Koizumi_0026.jpg",
+        "Junichiro_Koizumi_0027.jpg",
+        "Junichiro_Koizumi_0028.jpg",
+        "Junichiro_Koizumi_0032.jpg",
+        "Junichiro_Koizumi_0033.jpg",
+        "Junichiro_Koizumi_0034.jpg",
+        "Junichiro_Koizumi_0035.jpg",
+        "Junichiro_Koizumi_0036.jpg",
+        "Junichiro_Koizumi_0037.jpg",
+        "Junichiro_Koizumi_0038.jpg",
+        "Junichiro_Koizumi_0040.jpg",
+        "Junichiro_Koizumi_0041.jpg",
+        "Junichiro_Koizumi_0042.jpg",
+        "Junichiro_Koizumi_0043.jpg",
+        "Junichiro_Koizumi_0044.jpg",
+        "Junichiro_Koizumi_0045.jpg",
+        "Junichiro_Koizumi_0046.jpg",
+        "Junichiro_Koizumi_0047.jpg",
+        "Junichiro_Koizumi_0048.jpg",
+        "Junichiro_Koizumi_0049.jpg",
+        "Junichiro_Koizumi_0050.jpg",
+        "Junichiro_Koizumi_0051.jpg",
+        "Junichiro_Koizumi_0052.jpg",
+        "Junichiro_Koizumi_0053.jpg",
+        "Junichiro_Koizumi_0054.jpg",
+        "Junichiro_Koizumi_0055.jpg",
+        "Junichiro_Koizumi_0056.jpg",
+        "Junichiro_Koizumi_0057.jpg",
+        "Junichiro_Koizumi_0058.jpg",
+        "Junichiro_Koizumi_0059.jpg",
+        "Junichiro_Koizumi_0060.jpg"
+      ]
+    },
+    "LFW005": {
+      "full_name": "Gerhard Schroeder",
+      "lfw_name": "Gerhard_Schroeder",
+      "images": [
+        "Gerhard_Schroeder_0007.jpg",
+        "Gerhard_Schroeder_0008.jpg",
+        "Gerhard_Schroeder_0009.jpg",
+        "Gerhard_Schroeder_0010.jpg",
+        "Gerhard_Schroeder_0011.jpg",
+        "Gerhard_Schroeder_0012.jpg",
+        "Gerhard_Schroeder_0013.jpg",
+        "Gerhard_Schroeder_0015.jpg",
+        "Gerhard_Schroeder_0016.jpg",
+        "Gerhard_Schroeder_0017.jpg",
+        "Gerhard_Schroeder_0018.jpg",
+        "Gerhard_Schroeder_0019.jpg",
+        "Gerhard_Schroeder_0022.jpg",
+        "Gerhard_Schroeder_0024.jpg",
+        "Gerhard_Schroeder_0025.jpg",
+        "Gerhard_Schroeder_0027.jpg",
+        "Gerhard_Schroeder_0028.jpg",
+        "Gerhard_Schroeder_0031.jpg",
+        "Gerhard_Schroeder_0032.jpg",
+        "Gerhard_Schroeder_0033.jpg",
+        "Gerhard_Schroeder_0034.jpg",
+        "Gerhard_Schroeder_0035.jpg",
+        "Gerhard_Schroeder_0036.jpg",
+        "Gerhard_Schroeder_0037.jpg",
+        "Gerhard_Schroeder_0038.jpg",
+        "Gerhard_Schroeder_0040.jpg",
+        "Gerhard_Schroeder_0041.jpg",
+        "Gerhard_Schroeder_0043.jpg",
+        "Gerhard_Schroeder_0044.jpg",
+        "Gerhard_Schroeder_0045.jpg",
+        "Gerhard_Schroeder_0047.jpg",
+        "Gerhard_Schroeder_0048.jpg",
+        "Gerhard_Schroeder_0050.jpg",
+        "Gerhard_Schroeder_0051.jpg",
+        "Gerhard_Schroeder_0052.jpg",
+        "Gerhard_Schroeder_0053.jpg",
+        "Gerhard_Schroeder_0054.jpg",
+        "Gerhard_Schroeder_0055.jpg",
+        "Gerhard_Schroeder_0056.jpg",
+        "Gerhard_Schroeder_0058.jpg",
+        "Gerhard_Schroeder_0059.jpg",
+        "Gerhard_Schroeder_0060.jpg",
+        "Gerhard_Schroeder_0062.jpg",
+        "Gerhard_Schroeder_0063.jpg",
+        "Gerhard_Schroeder_0064.jpg",
+        "Gerhard_Schroeder_0065.jpg",
+        "Gerhard_Schroeder_0066.jpg",
+        "Gerhard_Schroeder_0067.jpg",
+        "Gerhard_Schroeder_0068.jpg",
+        "Gerhard_Schroeder_0069.jpg",
+        "Gerhard_Schroeder_0070.jpg",
+        "Gerhard_Schroeder_0072.jpg",
+        "Gerhard_Schroeder_0074.jpg",
+        "Gerhard_Schroeder_0078.jpg",
+        "Gerhard_Schroeder_0079.jpg",
+        "Gerhard_Schroeder_0080.jpg",
+        "Gerhard_Schroeder_0081.jpg",
+        "Gerhard_Schroeder_0082.jpg",
+        "Gerhard_Schroeder_0083.jpg",
+        "Gerhard_Schroeder_0084.jpg",
+        "Gerhard_Schroeder_0085.jpg",
+        "Gerhard_Schroeder_0086.jpg",
+        "Gerhard_Schroeder_0087.jpg",
+        "Gerhard_Schroeder_0088.jpg",
+        "Gerhard_Schroeder_0089.jpg",
+        "Gerhard_Schroeder_0090.jpg",
+        "Gerhard_Schroeder_0091.jpg",
+        "Gerhard_Schroeder_0092.jpg",
+        "Gerhard_Schroeder_0094.jpg",
+        "Gerhard_Schroeder_0095.jpg",
+        "Gerhard_Schroeder_0096.jpg",
+        "Gerhard_Schroeder_0097.jpg",
+        "Gerhard_Schroeder_0098.jpg",
+        "Gerhard_Schroeder_0099.jpg",
+        "Gerhard_Schroeder_0102.jpg",
+        "Gerhard_Schroeder_0103.jpg",
+        "Gerhard_Schroeder_0104.jpg",
+        "Gerhard_Schroeder_0105.jpg",
+        "Gerhard_Schroeder_0107.jpg",
+        "Gerhard_Schroeder_0108.jpg",
+        "Gerhard_Schroeder_0109.jpg"
+      ]
+    },
+    "LFW006": {
+      "full_name": "Jennifer Lopez",
+      "lfw_name": "Jennifer_Lopez",
+      "images": [
+        "Jennifer_Lopez_0006.jpg",
+        "Jennifer_Lopez_0007.jpg",
+        "Jennifer_Lopez_0008.jpg",
+        "Jennifer_Lopez_0009.jpg",
+        "Jennifer_Lopez_0010.jpg",
+        "Jennifer_Lopez_0011.jpg",
+        "Jennifer_Lopez_0012.jpg",
+        "Jennifer_Lopez_0013.jpg",
+        "Jennifer_Lopez_0014.jpg",
+        "Jennifer_Lopez_0015.jpg",
+        "Jennifer_Lopez_0016.jpg",
+        "Jennifer_Lopez_0017.jpg",
+        "Jennifer_Lopez_0018.jpg",
+        "Jennifer_Lopez_0019.jpg"
+      ]
+    },
+    "LFW007": {
+      "full_name": "Michael Schumacher",
+      "lfw_name": "Michael_Schumacher",
+      "images": [
+        "Michael_Schumacher_0007.jpg",
+        "Michael_Schumacher_0008.jpg",
+        "Michael_Schumacher_0009.jpg",
+        "Michael_Schumacher_0010.jpg",
+        "Michael_Schumacher_0011.jpg",
+        "Michael_Schumacher_0012.jpg",
+        "Michael_Schumacher_0013.jpg",
+        "Michael_Schumacher_0014.jpg",
+        "Michael_Schumacher_0016.jpg",
+        "Michael_Schumacher_0017.jpg",
+        "Michael_Schumacher_0018.jpg"
+      ]
+    },
+    "LFW008": {
+      "full_name": "Atal Bihari Vajpayee",
+      "lfw_name": "Atal_Bihari_Vajpayee",
+      "images": [
+        "Atal_Bihari_Vajpayee_0007.jpg",
+        "Atal_Bihari_Vajpayee_0008.jpg",
+        "Atal_Bihari_Vajpayee_0009.jpg",
+        "Atal_Bihari_Vajpayee_0010.jpg",
+        "Atal_Bihari_Vajpayee_0011.jpg",
+        "Atal_Bihari_Vajpayee_0013.jpg",
+        "Atal_Bihari_Vajpayee_0014.jpg",
+        "Atal_Bihari_Vajpayee_0016.jpg",
+        "Atal_Bihari_Vajpayee_0017.jpg",
+        "Atal_Bihari_Vajpayee_0018.jpg",
+        "Atal_Bihari_Vajpayee_0019.jpg",
+        "Atal_Bihari_Vajpayee_0020.jpg",
+        "Atal_Bihari_Vajpayee_0021.jpg",
+        "Atal_Bihari_Vajpayee_0023.jpg",
+        "Atal_Bihari_Vajpayee_0024.jpg"
+      ]
+    },
+    "LFW009": {
+      "full_name": "Vicente Fox",
+      "lfw_name": "Vicente_Fox",
+      "images": [
+        "Vicente_Fox_0008.jpg",
+        "Vicente_Fox_0009.jpg",
+        "Vicente_Fox_0010.jpg",
+        "Vicente_Fox_0012.jpg",
+        "Vicente_Fox_0013.jpg",
+        "Vicente_Fox_0014.jpg",
+        "Vicente_Fox_0015.jpg",
+        "Vicente_Fox_0018.jpg",
+        "Vicente_Fox_0019.jpg",
+        "Vicente_Fox_0020.jpg",
+        "Vicente_Fox_0021.jpg",
+        "Vicente_Fox_0022.jpg",
+        "Vicente_Fox_0023.jpg",
+        "Vicente_Fox_0024.jpg",
+        "Vicente_Fox_0025.jpg",
+        "Vicente_Fox_0026.jpg",
+        "Vicente_Fox_0027.jpg",
+        "Vicente_Fox_0029.jpg",
+        "Vicente_Fox_0030.jpg",
+        "Vicente_Fox_0031.jpg",
+        "Vicente_Fox_0032.jpg"
+      ]
+    },
+    "LFW010": {
+      "full_name": "Megawati Sukarnoputri",
+      "lfw_name": "Megawati_Sukarnoputri",
+      "images": [
+        "Megawati_Sukarnoputri_0010.jpg",
+        "Megawati_Sukarnoputri_0011.jpg",
+        "Megawati_Sukarnoputri_0014.jpg",
+        "Megawati_Sukarnoputri_0016.jpg",
+        "Megawati_Sukarnoputri_0017.jpg",
+        "Megawati_Sukarnoputri_0019.jpg",
+        "Megawati_Sukarnoputri_0020.jpg",
+        "Megawati_Sukarnoputri_0021.jpg",
+        "Megawati_Sukarnoputri_0022.jpg",
+        "Megawati_Sukarnoputri_0023.jpg",
+        "Megawati_Sukarnoputri_0024.jpg",
+        "Megawati_Sukarnoputri_0026.jpg",
+        "Megawati_Sukarnoputri_0028.jpg",
+        "Megawati_Sukarnoputri_0032.jpg",
+        "Megawati_Sukarnoputri_0033.jpg"
+      ]
+    },
+    "LFW011": {
+      "full_name": "Donald Rumsfeld",
+      "lfw_name": "Donald_Rumsfeld",
+      "images": [
+        "Donald_Rumsfeld_0006.jpg",
+        "Donald_Rumsfeld_0007.jpg",
+        "Donald_Rumsfeld_0008.jpg",
+        "Donald_Rumsfeld_0009.jpg",
+        "Donald_Rumsfeld_0010.jpg",
+        "Donald_Rumsfeld_0011.jpg",
+        "Donald_Rumsfeld_0012.jpg",
+        "Donald_Rumsfeld_0014.jpg",
+        "Donald_Rumsfeld_0016.jpg",
+        "Donald_Rumsfeld_0017.jpg",
+        "Donald_Rumsfeld_0020.jpg",
+        "Donald_Rumsfeld_0021.jpg",
+        "Donald_Rumsfeld_0022.jpg",
+        "Donald_Rumsfeld_0023.jpg",
+        "Donald_Rumsfeld_0024.jpg",
+        "Donald_Rumsfeld_0025.jpg",
+        "Donald_Rumsfeld_0026.jpg",
+        "Donald_Rumsfeld_0027.jpg",
+        "Donald_Rumsfeld_0028.jpg",
+        "Donald_Rumsfeld_0029.jpg",
+        "Donald_Rumsfeld_0030.jpg",
+        "Donald_Rumsfeld_0031.jpg",
+        "Donald_Rumsfeld_0032.jpg",
+        "Donald_Rumsfeld_0033.jpg",
+        "Donald_Rumsfeld_0034.jpg",
+        "Donald_Rumsfeld_0035.jpg",
+        "Donald_Rumsfeld_0037.jpg",
+        "Donald_Rumsfeld_0038.jpg",
+        "Donald_Rumsfeld_0039.jpg",
+        "Donald_Rumsfeld_0040.jpg",
+        "Donald_Rumsfeld_0042.jpg",
+        "Donald_Rumsfeld_0043.jpg",
+        "Donald_Rumsfeld_0046.jpg",
+        "Donald_Rumsfeld_0047.jpg",
+        "Donald_Rumsfeld_0048.jpg",
+        "Donald_Rumsfeld_0049.jpg",
+        "Donald_Rumsfeld_0050.jpg",
+        "Donald_Rumsfeld_0051.jpg",
+        "Donald_Rumsfeld_0052.jpg",
+        "Donald_Rumsfeld_0054.jpg",
+        "Donald_Rumsfeld_0055.jpg",
+        "Donald_Rumsfeld_0056.jpg",
+        "Donald_Rumsfeld_0058.jpg",
+        "Donald_Rumsfeld_0059.jpg",
+        "Donald_Rumsfeld_0060.jpg",
+        "Donald_Rumsfeld_0061.jpg",
+        "Donald_Rumsfeld_0062.jpg",
+        "Donald_Rumsfeld_0063.jpg",
+        "Donald_Rumsfeld_0064.jpg",
+        "Donald_Rumsfeld_0065.jpg",
+        "Donald_Rumsfeld_0066.jpg",
+        "Donald_Rumsfeld_0067.jpg",
+        "Donald_Rumsfeld_0068.jpg",
+        "Donald_Rumsfeld_0069.jpg",
+        "Donald_Rumsfeld_0070.jpg",
+        "Donald_Rumsfeld_0071.jpg",
+        "Donald_Rumsfeld_0072.jpg",
+        "Donald_Rumsfeld_0073.jpg",
+        "Donald_Rumsfeld_0075.jpg",
+        "Donald_Rumsfeld_0076.jpg",
+        "Donald_Rumsfeld_0077.jpg",
+        "Donald_Rumsfeld_0078.jpg",
+        "Donald_Rumsfeld_0079.jpg",
+        "Donald_Rumsfeld_0081.jpg",
+        "Donald_Rumsfeld_0083.jpg",
+        "Donald_Rumsfeld_0084.jpg",
+        "Donald_Rumsfeld_0085.jpg",
+        "Donald_Rumsfeld_0087.jpg",
+        "Donald_Rumsfeld_0088.jpg",
+        "Donald_Rumsfeld_0089.jpg",
+        "Donald_Rumsfeld_0090.jpg",
+        "Donald_Rumsfeld_0091.jpg",
+        "Donald_Rumsfeld_0092.jpg",
+        "Donald_Rumsfeld_0093.jpg",
+        "Donald_Rumsfeld_0094.jpg",
+        "Donald_Rumsfeld_0095.jpg",
+        "Donald_Rumsfeld_0096.jpg",
+        "Donald_Rumsfeld_0097.jpg",
+        "Donald_Rumsfeld_0098.jpg",
+        "Donald_Rumsfeld_0099.jpg",
+        "Donald_Rumsfeld_0100.jpg",
+        "Donald_Rumsfeld_0102.jpg",
+        "Donald_Rumsfeld_0103.jpg",
+        "Donald_Rumsfeld_0104.jpg",
+        "Donald_Rumsfeld_0107.jpg",
+        "Donald_Rumsfeld_0108.jpg",
+        "Donald_Rumsfeld_0109.jpg",
+        "Donald_Rumsfeld_0110.jpg",
+        "Donald_Rumsfeld_0111.jpg",
+        "Donald_Rumsfeld_0112.jpg",
+        "Donald_Rumsfeld_0113.jpg",
+        "Donald_Rumsfeld_0114.jpg",
+        "Donald_Rumsfeld_0115.jpg",
+        "Donald_Rumsfeld_0116.jpg",
+        "Donald_Rumsfeld_0118.jpg",
+        "Donald_Rumsfeld_0119.jpg",
+        "Donald_Rumsfeld_0120.jpg",
+        "Donald_Rumsfeld_0121.jpg"
+      ]
+    },
+    "LFW012": {
+      "full_name": "Carlos Moya",
+      "lfw_name": "Carlos_Moya",
+      "images": [
+        "Carlos_Moya_0006.jpg",
+        "Carlos_Moya_0007.jpg",
+        "Carlos_Moya_0008.jpg",
+        "Carlos_Moya_0009.jpg",
+        "Carlos_Moya_0010.jpg",
+        "Carlos_Moya_0011.jpg",
+        "Carlos_Moya_0012.jpg",
+        "Carlos_Moya_0013.jpg",
+        "Carlos_Moya_0014.jpg",
+        "Carlos_Moya_0015.jpg",
+        "Carlos_Moya_0017.jpg",
+        "Carlos_Moya_0018.jpg",
+        "Carlos_Moya_0019.jpg"
+      ]
+    },
+    "LFW013": {
+      "full_name": "Jacques Chirac",
+      "lfw_name": "Jacques_Chirac",
+      "images": [
+        "Jacques_Chirac_0006.jpg",
+        "Jacques_Chirac_0007.jpg",
+        "Jacques_Chirac_0008.jpg",
+        "Jacques_Chirac_0009.jpg",
+        "Jacques_Chirac_0010.jpg",
+        "Jacques_Chirac_0012.jpg",
+        "Jacques_Chirac_0013.jpg",
+        "Jacques_Chirac_0014.jpg",
+        "Jacques_Chirac_0015.jpg",
+        "Jacques_Chirac_0016.jpg",
+        "Jacques_Chirac_0017.jpg",
+        "Jacques_Chirac_0018.jpg",
+        "Jacques_Chirac_0019.jpg",
+        "Jacques_Chirac_0020.jpg",
+        "Jacques_Chirac_0021.jpg",
+        "Jacques_Chirac_0022.jpg",
+        "Jacques_Chirac_0024.jpg",
+        "Jacques_Chirac_0025.jpg",
+        "Jacques_Chirac_0026.jpg",
+        "Jacques_Chirac_0028.jpg",
+        "Jacques_Chirac_0029.jpg",
+        "Jacques_Chirac_0030.jpg",
+        "Jacques_Chirac_0031.jpg",
+        "Jacques_Chirac_0032.jpg",
+        "Jacques_Chirac_0033.jpg",
+        "Jacques_Chirac_0034.jpg",
+        "Jacques_Chirac_0035.jpg",
+        "Jacques_Chirac_0036.jpg",
+        "Jacques_Chirac_0037.jpg",
+        "Jacques_Chirac_0038.jpg",
+        "Jacques_Chirac_0039.jpg",
+        "Jacques_Chirac_0040.jpg",
+        "Jacques_Chirac_0041.jpg",
+        "Jacques_Chirac_0043.jpg",
+        "Jacques_Chirac_0044.jpg",
+        "Jacques_Chirac_0045.jpg",
+        "Jacques_Chirac_0047.jpg",
+        "Jacques_Chirac_0048.jpg",
+        "Jacques_Chirac_0049.jpg",
+        "Jacques_Chirac_0050.jpg",
+        "Jacques_Chirac_0051.jpg",
+        "Jacques_Chirac_0052.jpg"
+      ]
+    },
+    "LFW014": {
+      "full_name": "Paul Bremer",
+      "lfw_name": "Paul_Bremer",
+      "images": [
+        "Paul_Bremer_0006.jpg",
+        "Paul_Bremer_0007.jpg",
+        "Paul_Bremer_0008.jpg",
+        "Paul_Bremer_0009.jpg",
+        "Paul_Bremer_0010.jpg",
+        "Paul_Bremer_0011.jpg",
+        "Paul_Bremer_0012.jpg",
+        "Paul_Bremer_0014.jpg",
+        "Paul_Bremer_0015.jpg",
+        "Paul_Bremer_0016.jpg",
+        "Paul_Bremer_0017.jpg",
+        "Paul_Bremer_0018.jpg",
+        "Paul_Bremer_0019.jpg",
+        "Paul_Bremer_0020.jpg"
+      ]
+    },
+    "LFW015": {
+      "full_name": "Kofi Annan",
+      "lfw_name": "Kofi_Annan",
+      "images": [
+        "Kofi_Annan_0009.jpg",
+        "Kofi_Annan_0011.jpg",
+        "Kofi_Annan_0012.jpg",
+        "Kofi_Annan_0013.jpg",
+        "Kofi_Annan_0014.jpg",
+        "Kofi_Annan_0015.jpg",
+        "Kofi_Annan_0017.jpg",
+        "Kofi_Annan_0018.jpg",
+        "Kofi_Annan_0019.jpg",
+        "Kofi_Annan_0020.jpg",
+        "Kofi_Annan_0021.jpg",
+        "Kofi_Annan_0022.jpg",
+        "Kofi_Annan_0023.jpg",
+        "Kofi_Annan_0024.jpg",
+        "Kofi_Annan_0025.jpg",
+        "Kofi_Annan_0026.jpg",
+        "Kofi_Annan_0027.jpg",
+        "Kofi_Annan_0028.jpg",
+        "Kofi_Annan_0029.jpg",
+        "Kofi_Annan_0030.jpg",
+        "Kofi_Annan_0031.jpg",
+        "Kofi_Annan_0032.jpg"
+      ]
+    },
+    "LFW016": {
+      "full_name": "Lleyton Hewitt",
+      "lfw_name": "Lleyton_Hewitt",
+      "images": [
+        "Lleyton_Hewitt_0006.jpg",
+        "Lleyton_Hewitt_0007.jpg",
+        "Lleyton_Hewitt_0008.jpg",
+        "Lleyton_Hewitt_0009.jpg",
+        "Lleyton_Hewitt_0010.jpg",
+        "Lleyton_Hewitt_0011.jpg",
+        "Lleyton_Hewitt_0012.jpg",
+        "Lleyton_Hewitt_0013.jpg",
+        "Lleyton_Hewitt_0014.jpg",
+        "Lleyton_Hewitt_0015.jpg",
+        "Lleyton_Hewitt_0016.jpg",
+        "Lleyton_Hewitt_0017.jpg",
+        "Lleyton_Hewitt_0018.jpg",
+        "Lleyton_Hewitt_0019.jpg",
+        "Lleyton_Hewitt_0020.jpg",
+        "Lleyton_Hewitt_0021.jpg",
+        "Lleyton_Hewitt_0022.jpg",
+        "Lleyton_Hewitt_0023.jpg",
+        "Lleyton_Hewitt_0024.jpg",
+        "Lleyton_Hewitt_0025.jpg",
+        "Lleyton_Hewitt_0026.jpg",
+        "Lleyton_Hewitt_0027.jpg",
+        "Lleyton_Hewitt_0028.jpg",
+        "Lleyton_Hewitt_0029.jpg",
+        "Lleyton_Hewitt_0030.jpg",
+        "Lleyton_Hewitt_0031.jpg",
+        "Lleyton_Hewitt_0032.jpg",
+        "Lleyton_Hewitt_0033.jpg",
+        "Lleyton_Hewitt_0034.jpg",
+        "Lleyton_Hewitt_0035.jpg",
+        "Lleyton_Hewitt_0036.jpg",
+        "Lleyton_Hewitt_0037.jpg",
+        "Lleyton_Hewitt_0038.jpg",
+        "Lleyton_Hewitt_0039.jpg",
+        "Lleyton_Hewitt_0040.jpg"
+      ]
+    },
+    "LFW017": {
+      "full_name": "Pervez Musharraf",
+      "lfw_name": "Pervez_Musharraf",
+      "images": [
+        "Pervez_Musharraf_0007.jpg",
+        "Pervez_Musharraf_0008.jpg",
+        "Pervez_Musharraf_0009.jpg",
+        "Pervez_Musharraf_0010.jpg",
+        "Pervez_Musharraf_0011.jpg",
+        "Pervez_Musharraf_0012.jpg",
+        "Pervez_Musharraf_0014.jpg",
+        "Pervez_Musharraf_0015.jpg",
+        "Pervez_Musharraf_0016.jpg",
+        "Pervez_Musharraf_0017.jpg",
+        "Pervez_Musharraf_0018.jpg"
+      ]
+    },
+    "LFW018": {
+      "full_name": "Colin Powell",
+      "lfw_name": "Colin_Powell",
+      "images": [
+        "Colin_Powell_0006.jpg",
+        "Colin_Powell_0007.jpg",
+        "Colin_Powell_0008.jpg",
+        "Colin_Powell_0009.jpg",
+        "Colin_Powell_0012.jpg",
+        "Colin_Powell_0013.jpg",
+        "Colin_Powell_0014.jpg",
+        "Colin_Powell_0016.jpg",
+        "Colin_Powell_0018.jpg",
+        "Colin_Powell_0019.jpg",
+        "Colin_Powell_0020.jpg",
+        "Colin_Powell_0021.jpg",
+        "Colin_Powell_0022.jpg",
+        "Colin_Powell_0023.jpg",
+        "Colin_Powell_0024.jpg",
+        "Colin_Powell_0025.jpg",
+        "Colin_Powell_0026.jpg",
+        "Colin_Powell_0028.jpg",
+        "Colin_Powell_0029.jpg",
+        "Colin_Powell_0030.jpg",
+        "Colin_Powell_0031.jpg",
+        "Colin_Powell_0032.jpg",
+        "Colin_Powell_0033.jpg",
+        "Colin_Powell_0035.jpg",
+        "Colin_Powell_0037.jpg",
+        "Colin_Powell_0038.jpg",
+        "Colin_Powell_0039.jpg",
+        "Colin_Powell_0040.jpg",
+        "Colin_Powell_0041.jpg",
+        "Colin_Powell_0043.jpg",
+        "Colin_Powell_0044.jpg",
+        "Colin_Powell_0045.jpg",
+        "Colin_Powell_0048.jpg",
+        "Colin_Powell_0050.jpg",
+        "Colin_Powell_0051.jpg",
+        "Colin_Powell_0052.jpg",
+        "Colin_Powell_0053.jpg",
+        "Colin_Powell_0054.jpg",
+        "Colin_Powell_0055.jpg",
+        "Colin_Powell_0056.jpg",
+        "Colin_Powell_0057.jpg",
+        "Colin_Powell_0058.jpg",
+        "Colin_Powell_0059.jpg",
+        "Colin_Powell_0060.jpg",
+        "Colin_Powell_0061.jpg",
+        "Colin_Powell_0062.jpg",
+        "Colin_Powell_0063.jpg",
+        "Colin_Powell_0064.jpg",
+        "Colin_Powell_0065.jpg",
+        "Colin_Powell_0067.jpg",
+        "Colin_Powell_0071.jpg",
+        "Colin_Powell_0072.jpg",
+        "Colin_Powell_0073.jpg",
+        "Colin_Powell_0075.jpg",
+        "Colin_Powell_0077.jpg",
+        "Colin_Powell_0078.jpg",
+        "Colin_Powell_0079.jpg",
+        "Colin_Powell_0080.jpg",
+        "Colin_Powell_0081.jpg",
+        "Colin_Powell_0082.jpg",
+        "Colin_Powell_0083.jpg",
+        "Colin_Powell_0085.jpg",
+        "Colin_Powell_0086.jpg",
+        "Colin_Powell_0087.jpg",
+        "Colin_Powell_0088.jpg",
+        "Colin_Powell_0089.jpg",
+        "Colin_Powell_0090.jpg",
+        "Colin_Powell_0091.jpg",
+        "Colin_Powell_0092.jpg",
+        "Colin_Powell_0094.jpg",
+        "Colin_Powell_0096.jpg",
+        "Colin_Powell_0097.jpg",
+        "Colin_Powell_0098.jpg",
+        "Colin_Powell_0100.jpg",
+        "Colin_Powell_0101.jpg",
+        "Colin_Powell_0102.jpg",
+        "Colin_Powell_0104.jpg",
+        "Colin_Powell_0105.jpg",
+        "Colin_Powell_0106.jpg",
+        "Colin_Powell_0108.jpg",
+        "Colin_Powell_0109.jpg",
+        "Colin_Powell_0110.jpg",
+        "Colin_Powell_0111.jpg",
+        "Colin_Powell_0112.jpg",
+        "Colin_Powell_0113.jpg",
+        "Colin_Powell_0115.jpg",
+        "Colin_Powell_0116.jpg",
+        "Colin_Powell_0117.jpg",
+        "Colin_Powell_0118.jpg",
+        "Colin_Powell_0119.jpg",
+        "Colin_Powell_0120.jpg",
+        "Colin_Powell_0121.jpg",
+        "Colin_Powell_0122.jpg",
+        "Colin_Powell_0123.jpg",
+        "Colin_Powell_0124.jpg",
+        "Colin_Powell_0125.jpg",
+        "Colin_Powell_0126.jpg",
+        "Colin_Powell_0128.jpg",
+        "Colin_Powell_0129.jpg",
+        "Colin_Powell_0130.jpg",
+        "Colin_Powell_0131.jpg",
+        "Colin_Powell_0132.jpg",
+        "Colin_Powell_0133.jpg",
+        "Colin_Powell_0134.jpg",
+        "Colin_Powell_0136.jpg",
+        "Colin_Powell_0137.jpg",
+        "Colin_Powell_0138.jpg",
+        "Colin_Powell_0139.jpg",
+        "Colin_Powell_0140.jpg",
+        "Colin_Powell_0141.jpg",
+        "Colin_Powell_0142.jpg",
+        "Colin_Powell_0143.jpg",
+        "Colin_Powell_0144.jpg",
+        "Colin_Powell_0145.jpg",
+        "Colin_Powell_0146.jpg",
+        "Colin_Powell_0147.jpg",
+        "Colin_Powell_0148.jpg",
+        "Colin_Powell_0149.jpg",
+        "Colin_Powell_0150.jpg",
+        "Colin_Powell_0151.jpg",
+        "Colin_Powell_0152.jpg",
+        "Colin_Powell_0153.jpg",
+        "Colin_Powell_0154.jpg",
+        "Colin_Powell_0156.jpg",
+        "Colin_Powell_0158.jpg",
+        "Colin_Powell_0159.jpg",
+        "Colin_Powell_0160.jpg",
+        "Colin_Powell_0161.jpg",
+        "Colin_Powell_0162.jpg",
+        "Colin_Powell_0163.jpg",
+        "Colin_Powell_0164.jpg",
+        "Colin_Powell_0165.jpg",
+        "Colin_Powell_0166.jpg",
+        "Colin_Powell_0167.jpg",
+        "Colin_Powell_0168.jpg",
+        "Colin_Powell_0169.jpg",
+        "Colin_Powell_0170.jpg",
+        "Colin_Powell_0172.jpg",
+        "Colin_Powell_0173.jpg",
+        "Colin_Powell_0174.jpg",
+        "Colin_Powell_0176.jpg",
+        "Colin_Powell_0177.jpg",
+        "Colin_Powell_0179.jpg",
+        "Colin_Powell_0180.jpg",
+        "Colin_Powell_0181.jpg",
+        "Colin_Powell_0182.jpg",
+        "Colin_Powell_0183.jpg",
+        "Colin_Powell_0184.jpg",
+        "Colin_Powell_0185.jpg",
+        "Colin_Powell_0186.jpg",
+        "Colin_Powell_0187.jpg",
+        "Colin_Powell_0188.jpg",
+        "Colin_Powell_0190.jpg",
+        "Colin_Powell_0191.jpg",
+        "Colin_Powell_0192.jpg",
+        "Colin_Powell_0193.jpg",
+        "Colin_Powell_0195.jpg",
+        "Colin_Powell_0196.jpg",
+        "Colin_Powell_0198.jpg",
+        "Colin_Powell_0200.jpg",
+        "Colin_Powell_0201.jpg",
+        "Colin_Powell_0202.jpg",
+        "Colin_Powell_0203.jpg",
+        "Colin_Powell_0204.jpg",
+        "Colin_Powell_0205.jpg",
+        "Colin_Powell_0207.jpg",
+        "Colin_Powell_0208.jpg",
+        "Colin_Powell_0209.jpg",
+        "Colin_Powell_0210.jpg",
+        "Colin_Powell_0211.jpg",
+        "Colin_Powell_0212.jpg",
+        "Colin_Powell_0213.jpg",
+        "Colin_Powell_0214.jpg",
+        "Colin_Powell_0216.jpg",
+        "Colin_Powell_0218.jpg",
+        "Colin_Powell_0219.jpg",
+        "Colin_Powell_0221.jpg",
+        "Colin_Powell_0223.jpg",
+        "Colin_Powell_0224.jpg",
+        "Colin_Powell_0225.jpg",
+        "Colin_Powell_0226.jpg",
+        "Colin_Powell_0228.jpg",
+        "Colin_Powell_0229.jpg",
+        "Colin_Powell_0230.jpg",
+        "Colin_Powell_0231.jpg",
+        "Colin_Powell_0232.jpg",
+        "Colin_Powell_0233.jpg",
+        "Colin_Powell_0234.jpg",
+        "Colin_Powell_0235.jpg",
+        "Colin_Powell_0236.jpg"
+      ]
+    },
+    "LFW019": {
+      "full_name": "Naomi Watts",
+      "lfw_name": "Naomi_Watts",
+      "images": [
+        "Naomi_Watts_0007.jpg",
+        "Naomi_Watts_0008.jpg",
+        "Naomi_Watts_0009.jpg",
+        "Naomi_Watts_0011.jpg",
+        "Naomi_Watts_0012.jpg",
+        "Naomi_Watts_0013.jpg",
+        "Naomi_Watts_0015.jpg",
+        "Naomi_Watts_0016.jpg",
+        "Naomi_Watts_0017.jpg",
+        "Naomi_Watts_0018.jpg",
+        "Naomi_Watts_0019.jpg",
+        "Naomi_Watts_0020.jpg",
+        "Naomi_Watts_0021.jpg",
+        "Naomi_Watts_0022.jpg"
+      ]
+    },
+    "LFW020": {
+      "full_name": "Winona Ryder",
+      "lfw_name": "Winona_Ryder",
+      "images": [
+        "Winona_Ryder_0008.jpg",
+        "Winona_Ryder_0009.jpg",
+        "Winona_Ryder_0011.jpg",
+        "Winona_Ryder_0012.jpg",
+        "Winona_Ryder_0013.jpg",
+        "Winona_Ryder_0014.jpg",
+        "Winona_Ryder_0017.jpg",
+        "Winona_Ryder_0019.jpg",
+        "Winona_Ryder_0020.jpg",
+        "Winona_Ryder_0024.jpg"
+      ]
+    }
+  },
+  "strangers": {
+    "STR001": {
+      "full_name": "Robert Altman",
+      "lfw_name": "Robert_Altman",
+      "images": [
+        "Robert_Altman_0001.jpg"
+      ]
+    },
+    "STR002": {
+      "full_name": "Mukesh Ambani",
+      "lfw_name": "Mukesh_Ambani",
+      "images": [
+        "Mukesh_Ambani_0001.jpg"
+      ]
+    },
+    "STR003": {
+      "full_name": "Jeffery Strelzin",
+      "lfw_name": "Jeffery_Strelzin",
+      "images": [
+        "Jeffery_Strelzin_0001.jpg"
+      ]
+    },
+    "STR004": {
+      "full_name": "Antje Buschschulte",
+      "lfw_name": "Antje_Buschschulte",
+      "images": [
+        "Antje_Buschschulte_0001.jpg"
+      ]
+    },
+    "STR005": {
+      "full_name": "Rick Husband",
+      "lfw_name": "Rick_Husband",
+      "images": [
+        "Rick_Husband_0001.jpg"
+      ]
+    },
+    "STR006": {
+      "full_name": "Christiane Wulff",
+      "lfw_name": "Christiane_Wulff",
+      "images": [
+        "Christiane_Wulff_0001.jpg"
+      ]
+    },
+    "STR007": {
+      "full_name": "John Ashcroft",
+      "lfw_name": "John_Ashcroft",
+      "images": [
+        "John_Ashcroft_0001.jpg",
+        "John_Ashcroft_0004.jpg",
+        "John_Ashcroft_0005.jpg"
+      ]
+    },
+    "STR008": {
+      "full_name": "Scott Peterson",
+      "lfw_name": "Scott_Peterson",
+      "images": [
+        "Scott_Peterson_0002.jpg",
+        "Scott_Peterson_0003.jpg",
+        "Scott_Peterson_0004.jpg"
+      ]
+    },
+    "STR009": {
+      "full_name": "John Garamendi",
+      "lfw_name": "John_Garamendi",
+      "images": [
+        "John_Garamendi_0001.jpg",
+        "John_Garamendi_0002.jpg"
+      ]
+    },
+    "STR010": {
+      "full_name": "Rick Barnes",
+      "lfw_name": "Rick_Barnes",
+      "images": [
+        "Rick_Barnes_0001.jpg",
+        "Rick_Barnes_0002.jpg",
+        "Rick_Barnes_0003.jpg"
+      ]
+    },
+    "STR011": {
+      "full_name": "Glenn Tilton",
+      "lfw_name": "Glenn_Tilton",
+      "images": [
+        "Glenn_Tilton_0001.jpg"
+      ]
+    },
+    "STR012": {
+      "full_name": "Ishaq Shahryar",
+      "lfw_name": "Ishaq_Shahryar",
+      "images": [
+        "Ishaq_Shahryar_0002.jpg"
+      ]
+    },
+    "STR013": {
+      "full_name": "Izzat Ibrahim",
+      "lfw_name": "Izzat_Ibrahim",
+      "images": [
+        "Izzat_Ibrahim_0001.jpg"
+      ]
+    },
+    "STR014": {
+      "full_name": "John Gordnick",
+      "lfw_name": "John_Gordnick",
+      "images": [
+        "John_Gordnick_0001.jpg"
+      ]
+    },
+    "STR015": {
+      "full_name": "John Herrington",
+      "lfw_name": "John_Herrington",
+      "images": [
+        "John_Herrington_0001.jpg"
+      ]
+    },
+    "STR016": {
+      "full_name": "Shafal Mosed",
+      "lfw_name": "Shafal_Mosed",
+      "images": [
+        "Shafal_Mosed_0001.jpg"
+      ]
+    },
+    "STR017": {
+      "full_name": "William Cocksedge",
+      "lfw_name": "William_Cocksedge",
+      "images": [
+        "William_Cocksedge_0001.jpg"
+      ]
+    },
+    "STR018": {
+      "full_name": "Martha Burk",
+      "lfw_name": "Martha_Burk",
+      "images": [
+        "Martha_Burk_0001.jpg",
+        "Martha_Burk_0002.jpg"
+      ]
+    },
+    "STR019": {
+      "full_name": "Amanda Coetzer",
+      "lfw_name": "Amanda_Coetzer",
+      "images": [
+        "Amanda_Coetzer_0001.jpg"
+      ]
+    },
+    "STR020": {
+      "full_name": "Maura Tierney",
+      "lfw_name": "Maura_Tierney",
+      "images": [
+        "Maura_Tierney_0001.jpg"
+      ]
+    },
+    "STR021": {
+      "full_name": "Job Cohen",
+      "lfw_name": "Job_Cohen",
+      "images": [
+        "Job_Cohen_0001.jpg"
+      ]
+    },
+    "STR022": {
+      "full_name": "David Anderson",
+      "lfw_name": "David_Anderson",
+      "images": [
+        "David_Anderson_0001.jpg"
+      ]
+    },
+    "STR023": {
+      "full_name": "Danny Elfman",
+      "lfw_name": "Danny_Elfman",
+      "images": [
+        "Danny_Elfman_0001.jpg"
+      ]
+    },
+    "STR024": {
+      "full_name": "Martin Cauchon",
+      "lfw_name": "Martin_Cauchon",
+      "images": [
+        "Martin_Cauchon_0001.jpg",
+        "Martin_Cauchon_0002.jpg"
+      ]
+    },
+    "STR025": {
+      "full_name": "Jon Voight",
+      "lfw_name": "Jon_Voight",
+      "images": [
+        "Jon_Voight_0002.jpg",
+        "Jon_Voight_0003.jpg"
+      ]
+    },
+    "STR026": {
+      "full_name": "Nona Gaye",
+      "lfw_name": "Nona_Gaye",
+      "images": [
+        "Nona_Gaye_0001.jpg"
+      ]
+    },
+    "STR027": {
+      "full_name": "Martin Verkerk",
+      "lfw_name": "Martin_Verkerk",
+      "images": [
+        "Martin_Verkerk_0001.jpg"
+      ]
+    },
+    "STR028": {
+      "full_name": "Emmanuel Filiberto",
+      "lfw_name": "Emmanuel_Filiberto",
+      "images": [
+        "Emmanuel_Filiberto_0001.jpg"
+      ]
+    },
+    "STR029": {
+      "full_name": "Dawna LoPiccolo",
+      "lfw_name": "Dawna_LoPiccolo",
+      "images": [
+        "Dawna_LoPiccolo_0001.jpg"
+      ]
+    },
+    "STR030": {
+      "full_name": "Abner Martinez",
+      "lfw_name": "Abner_Martinez",
+      "images": [
+        "Abner_Martinez_0001.jpg"
+      ]
+    },
+    "STR031": {
+      "full_name": "Simon Yam",
+      "lfw_name": "Simon_Yam",
+      "images": [
+        "Simon_Yam_0001.jpg"
+      ]
+    },
+    "STR032": {
+      "full_name": "Rainer Schuettler",
+      "lfw_name": "Rainer_Schuettler",
+      "images": [
+        "Rainer_Schuettler_0001.jpg",
+        "Rainer_Schuettler_0002.jpg"
+      ]
+    },
+    "STR033": {
+      "full_name": "Malcolm Wild",
+      "lfw_name": "Malcolm_Wild",
+      "images": [
+        "Malcolm_Wild_0001.jpg"
+      ]
+    },
+    "STR034": {
+      "full_name": "Pauline Landers",
+      "lfw_name": "Pauline_Landers",
+      "images": [
+        "Pauline_Landers_0001.jpg"
+      ]
+    },
+    "STR035": {
+      "full_name": "Ty Votaw",
+      "lfw_name": "Ty_Votaw",
+      "images": [
+        "Ty_Votaw_0001.jpg"
+      ]
+    },
+    "STR036": {
+      "full_name": "Natasa Micic",
+      "lfw_name": "Natasa_Micic",
+      "images": [
+        "Natasa_Micic_0001.jpg"
+      ]
+    },
+    "STR037": {
+      "full_name": "Khalid Khannouchi",
+      "lfw_name": "Khalid_Khannouchi",
+      "images": [
+        "Khalid_Khannouchi_0001.jpg"
+      ]
+    },
+    "STR038": {
+      "full_name": "Shane Reynolds",
+      "lfw_name": "Shane_Reynolds",
+      "images": [
+        "Shane_Reynolds_0001.jpg"
+      ]
+    },
+    "STR039": {
+      "full_name": "Michael Capellas",
+      "lfw_name": "Michael_Capellas",
+      "images": [
+        "Michael_Capellas_0001.jpg",
+        "Michael_Capellas_0002.jpg"
+      ]
+    },
+    "STR040": {
+      "full_name": "William Donaldson",
+      "lfw_name": "William_Donaldson",
+      "images": [
+        "William_Donaldson_0001.jpg"
+      ]
+    },
+    "STR041": {
+      "full_name": "Mohammed Mehdi Saleh",
+      "lfw_name": "Mohammed_Mehdi_Saleh",
+      "images": [
+        "Mohammed_Mehdi_Saleh_0001.jpg"
+      ]
+    },
+    "STR042": {
+      "full_name": "Marc-Andre Fleury",
+      "lfw_name": "Marc-Andre_Fleury",
+      "images": [
+        "Marc-Andre_Fleury_0001.jpg",
+        "Marc-Andre_Fleury_0002.jpg"
+      ]
+    },
+    "STR043": {
+      "full_name": "Khatol Mohammad Zai",
+      "lfw_name": "Khatol_Mohammad_Zai",
+      "images": [
+        "Khatol_Mohammad_Zai_0001.jpg"
+      ]
+    },
+    "STR044": {
+      "full_name": "Charlie Zaa",
+      "lfw_name": "Charlie_Zaa",
+      "images": [
+        "Charlie_Zaa_0001.jpg"
+      ]
+    },
+    "STR045": {
+      "full_name": "Grady Irvin Jr",
+      "lfw_name": "Grady_Irvin_Jr",
+      "images": [
+        "Grady_Irvin_Jr_0001.jpg",
+        "Grady_Irvin_Jr_0002.jpg"
+      ]
+    },
+    "STR046": {
+      "full_name": "Stephen Oake",
+      "lfw_name": "Stephen_Oake",
+      "images": [
+        "Stephen_Oake_0001.jpg"
+      ]
+    },
+    "STR047": {
+      "full_name": "James Young",
+      "lfw_name": "James_Young",
+      "images": [
+        "James_Young_0001.jpg"
+      ]
+    },
+    "STR048": {
+      "full_name": "Greg Ostertag",
+      "lfw_name": "Greg_Ostertag",
+      "images": [
+        "Greg_Ostertag_0002.jpg"
+      ]
+    },
+    "STR049": {
+      "full_name": "Nathan Smith",
+      "lfw_name": "Nathan_Smith",
+      "images": [
+        "Nathan_Smith_0001.jpg"
+      ]
+    },
+    "STR050": {
+      "full_name": "Imad Moustapha",
+      "lfw_name": "Imad_Moustapha",
+      "images": [
+        "Imad_Moustapha_0001.jpg"
+      ]
+    }
+  },
+  "rejected_images_enrollment_pool": {
+    "John_Negroponte": {
+      "kept": 24,
+      "total_raw": 31,
+      "rejected": [
+        {
+          "file": "John_Negroponte_0002.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Negroponte_0004.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Negroponte_0011.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Negroponte_0012.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Negroponte_0015.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Negroponte_0017.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Negroponte_0029.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Tony_Blair": {
+      "kept": 124,
+      "total_raw": 144,
+      "rejected": [
+        {
+          "file": "Tony_Blair_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0015.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0016.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0022.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0023.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0026.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0027.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0036.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0038.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0058.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0066.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0084.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0087.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0095.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0096.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0107.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0125.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0133.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0143.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Tony_Blair_0144.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Junichiro_Koizumi": {
+      "kept": 53,
+      "total_raw": 60,
+      "rejected": [
+        {
+          "file": "Junichiro_Koizumi_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Junichiro_Koizumi_0017.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Junichiro_Koizumi_0018.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Junichiro_Koizumi_0029.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Junichiro_Koizumi_0030.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Junichiro_Koizumi_0031.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Junichiro_Koizumi_0039.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Trent_Lott": {
+      "kept": 11,
+      "total_raw": 16,
+      "rejected": [
+        {
+          "file": "Trent_Lott_0002.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Trent_Lott_0006.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Trent_Lott_0008.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Trent_Lott_0009.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Trent_Lott_0010.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Jean_Charest": {
+      "kept": 13,
+      "total_raw": 17,
+      "rejected": [
+        {
+          "file": "Jean_Charest_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Jean_Charest_0004.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Jean_Charest_0005.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Jean_Charest_0014.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Gerhard_Schroeder": {
+      "kept": 86,
+      "total_raw": 109,
+      "rejected": [
+        {
+          "file": "Gerhard_Schroeder_0004.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0014.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0020.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0021.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0023.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0026.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0029.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0030.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0039.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0042.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0046.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0049.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0057.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0061.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0071.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0073.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0075.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0076.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0077.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0093.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0100.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0101.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Gerhard_Schroeder_0106.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Jennifer_Lopez": {
+      "kept": 19,
+      "total_raw": 21,
+      "rejected": [
+        {
+          "file": "Jennifer_Lopez_0020.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Jennifer_Lopez_0021.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Michael_Schumacher": {
+      "kept": 16,
+      "total_raw": 18,
+      "rejected": [
+        {
+          "file": "Michael_Schumacher_0005.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Michael_Schumacher_0015.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Atal_Bihari_Vajpayee": {
+      "kept": 20,
+      "total_raw": 24,
+      "rejected": [
+        {
+          "file": "Atal_Bihari_Vajpayee_0003.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Atal_Bihari_Vajpayee_0012.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Atal_Bihari_Vajpayee_0015.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Atal_Bihari_Vajpayee_0022.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Vicente_Fox": {
+      "kept": 26,
+      "total_raw": 32,
+      "rejected": [
+        {
+          "file": "Vicente_Fox_0002.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Vicente_Fox_0007.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Vicente_Fox_0011.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Vicente_Fox_0016.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Vicente_Fox_0017.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Vicente_Fox_0028.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Megawati_Sukarnoputri": {
+      "kept": 20,
+      "total_raw": 33,
+      "rejected": [
+        {
+          "file": "Megawati_Sukarnoputri_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0003.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0005.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0006.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0012.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0013.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0015.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0018.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0025.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0027.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0029.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0030.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Megawati_Sukarnoputri_0031.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Julianne_Moore": {
+      "kept": 14,
+      "total_raw": 19,
+      "rejected": [
+        {
+          "file": "Julianne_Moore_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Julianne_Moore_0005.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Julianne_Moore_0006.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Julianne_Moore_0008.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Julianne_Moore_0016.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Donald_Rumsfeld": {
+      "kept": 103,
+      "total_raw": 121,
+      "rejected": [
+        {
+          "file": "Donald_Rumsfeld_0013.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0015.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0018.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0019.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0036.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0041.jpg",
+          "reason": "NO_FACE_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0044.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0045.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0053.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0057.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0074.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0080.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0082.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0086.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0101.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0105.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0106.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Donald_Rumsfeld_0117.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "John_Snow": {
+      "kept": 14,
+      "total_raw": 17,
+      "rejected": [
+        {
+          "file": "John_Snow_0005.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Snow_0006.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Snow_0007.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Carlos_Moya": {
+      "kept": 18,
+      "total_raw": 19,
+      "rejected": [
+        {
+          "file": "Carlos_Moya_0016.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Jacques_Chirac": {
+      "kept": 47,
+      "total_raw": 52,
+      "rejected": [
+        {
+          "file": "Jacques_Chirac_0011.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Jacques_Chirac_0023.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Jacques_Chirac_0027.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Jacques_Chirac_0042.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Jacques_Chirac_0046.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Paul_Bremer": {
+      "kept": 19,
+      "total_raw": 20,
+      "rejected": [
+        {
+          "file": "Paul_Bremer_0013.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Kofi_Annan": {
+      "kept": 27,
+      "total_raw": 32,
+      "rejected": [
+        {
+          "file": "Kofi_Annan_0004.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Kofi_Annan_0005.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Kofi_Annan_0007.jpg",
+          "reason": "NO_FACE_DETECTED"
+        },
+        {
+          "file": "Kofi_Annan_0010.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Kofi_Annan_0016.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Abdullah_Gul": {
+      "kept": 12,
+      "total_raw": 19,
+      "rejected": [
+        {
+          "file": "Abdullah_Gul_0003.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Abdullah_Gul_0006.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Abdullah_Gul_0008.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Abdullah_Gul_0009.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Abdullah_Gul_0010.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Abdullah_Gul_0011.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Abdullah_Gul_0016.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Lleyton_Hewitt": {
+      "kept": 40,
+      "total_raw": 41,
+      "rejected": [
+        {
+          "file": "Lleyton_Hewitt_0041.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Pervez_Musharraf": {
+      "kept": 16,
+      "total_raw": 18,
+      "rejected": [
+        {
+          "file": "Pervez_Musharraf_0005.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Pervez_Musharraf_0013.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Halle_Berry": {
+      "kept": 11,
+      "total_raw": 16,
+      "rejected": [
+        {
+          "file": "Halle_Berry_0005.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Halle_Berry_0006.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Halle_Berry_0009.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Halle_Berry_0010.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Halle_Berry_0015.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Colin_Powell": {
+      "kept": 195,
+      "total_raw": 236,
+      "rejected": [
+        {
+          "file": "Colin_Powell_0010.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0011.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0015.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0017.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0027.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0034.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0036.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0042.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0046.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0047.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0049.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0066.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0068.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0069.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0070.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0074.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0076.jpg",
+          "reason": "NO_FACE_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0084.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0093.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0095.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0099.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0103.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0107.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0114.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0127.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0135.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0155.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0157.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0171.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0175.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0178.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0189.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0194.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0197.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0199.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0206.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0215.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0217.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0220.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0222.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Colin_Powell_0227.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Naomi_Watts": {
+      "kept": 19,
+      "total_raw": 22,
+      "rejected": [
+        {
+          "file": "Naomi_Watts_0002.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Naomi_Watts_0010.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Naomi_Watts_0014.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Joschka_Fischer": {
+      "kept": 13,
+      "total_raw": 19,
+      "rejected": [
+        {
+          "file": "Joschka_Fischer_0003.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Joschka_Fischer_0005.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Joschka_Fischer_0015.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Joschka_Fischer_0017.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Joschka_Fischer_0018.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Joschka_Fischer_0019.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    "Winona_Ryder": {
+      "kept": 15,
+      "total_raw": 24,
+      "rejected": [
+        {
+          "file": "Winona_Ryder_0003.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Winona_Ryder_0007.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Winona_Ryder_0010.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Winona_Ryder_0015.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Winona_Ryder_0016.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Winona_Ryder_0018.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Winona_Ryder_0021.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Winona_Ryder_0022.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Winona_Ryder_0023.jpg",
+          "reason": "NO_FACE_DETECTED"
+        }
+      ]
+    }
+  },
+  "rejected_images_stranger_pool": [
+    {
+      "name": "John_Ashcroft",
+      "rejected": [
+        {
+          "file": "John_Ashcroft_0002.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Ashcroft_0003.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Ashcroft_0007.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Ashcroft_0008.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Ashcroft_0019.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Ashcroft_0020.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Ashcroft_0022.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Ashcroft_0027.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Ashcroft_0040.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "John_Ashcroft_0052.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Scott_Peterson",
+      "rejected": [
+        {
+          "file": "Scott_Peterson_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Ishaq_Shahryar",
+      "rejected": [
+        {
+          "file": "Ishaq_Shahryar_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Martha_Burk",
+      "rejected": [
+        {
+          "file": "Martha_Burk_0004.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Job_Cohen",
+      "rejected": [
+        {
+          "file": "Job_Cohen_0002.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "David_Anderson",
+      "rejected": [
+        {
+          "file": "David_Anderson_0003.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Hedayat_Amin_Arsala",
+      "rejected": [
+        {
+          "file": "Hedayat_Amin_Arsala_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Jon_Voight",
+      "rejected": [
+        {
+          "file": "Jon_Voight_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Mitsou_Gelinas",
+      "rejected": [
+        {
+          "file": "Mitsou_Gelinas_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Harriet_Lessy",
+      "rejected": [
+        {
+          "file": "Harriet_Lessy_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Rainer_Schuettler",
+      "rejected": [
+        {
+          "file": "Rainer_Schuettler_0004.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        },
+        {
+          "file": "Rainer_Schuettler_0005.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Pat_DAmuro",
+      "rejected": [
+        {
+          "file": "Pat_DAmuro_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "John_Dallager",
+      "rejected": [
+        {
+          "file": "John_Dallager_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Randy_Jackson",
+      "rejected": [
+        {
+          "file": "Randy_Jackson_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Frank_Abagnale_Jr",
+      "rejected": [
+        {
+          "file": "Frank_Abagnale_Jr_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Greg_Ostertag",
+      "rejected": [
+        {
+          "file": "Greg_Ostertag_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Joseph_Ganim",
+      "rejected": [
+        {
+          "file": "Joseph_Ganim_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    },
+    {
+      "name": "Jim_Spinoza",
+      "rejected": [
+        {
+          "file": "Jim_Spinoza_0001.jpg",
+          "reason": "MULTIPLE_FACES_DETECTED"
+        }
+      ]
+    }
+  ],
+  "enroll_candidates_skipped_after_verify": [
+    {
+      "name": "Trent_Lott",
+      "raw_count": 16,
+      "valid_count": 11,
+      "reason": "còn lại < min_images sau khi verify-faces"
+    },
+    {
+      "name": "Jean_Charest",
+      "raw_count": 17,
+      "valid_count": 13,
+      "reason": "còn lại < min_images sau khi verify-faces"
+    },
+    {
+      "name": "Julianne_Moore",
+      "raw_count": 19,
+      "valid_count": 14,
+      "reason": "còn lại < min_images sau khi verify-faces"
+    },
+    {
+      "name": "John_Snow",
+      "raw_count": 17,
+      "valid_count": 14,
+      "reason": "còn lại < min_images sau khi verify-faces"
+    },
+    {
+      "name": "Abdullah_Gul",
+      "raw_count": 19,
+      "valid_count": 12,
+      "reason": "còn lại < min_images sau khi verify-faces"
+    },
+    {
+      "name": "Halle_Berry",
+      "raw_count": 16,
+      "valid_count": 11,
+      "reason": "còn lại < min_images sau khi verify-faces"
+    },
+    {
+      "name": "Joschka_Fischer",
+      "raw_count": 19,
+      "valid_count": 13,
+      "reason": "còn lại < min_images sau khi verify-faces"
+    }
+  ]
+}

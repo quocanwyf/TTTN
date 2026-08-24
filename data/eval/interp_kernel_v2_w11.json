@@ -1,0 +1,91 @@
+{
+  "created_at": "2026-07-31 15:25:08",
+  "experiment": "6C-D4 — cùng nút cổ chai thông tin (24 px, INTER_AREA), khác cách phóng lại",
+  "model": "AdaFace IR-50 (MS1MV2)",
+  "target_width": 11,
+  "stage": "crop",
+  "design_note": "Mọi cánh dùng CHUNG một phép thu nhỏ INTER_AREA về 24 px => lượng thông tin như nhau. Chỉ khác cách phóng lại => chỉ khác thống kê tầng thấp. Đây là biến độc lập duy nhất.",
+  "arms": {
+    "clean_reference": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.2004,
+      "genuine_mean": 0.7385,
+      "auc": 0.9999,
+      "macro_recall": 0.9952,
+      "macro_f1": 0.9975,
+      "threshold": 0.27
+    },
+    "nearest": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.2712,
+      "genuine_mean": 0.1485,
+      "auc": 0.8875,
+      "macro_recall": 0.447,
+      "macro_f1": 0.364,
+      "threshold": 0.105
+    },
+    "linear": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1739,
+      "genuine_mean": 0.1997,
+      "auc": 0.9632,
+      "macro_recall": 0.6898,
+      "macro_f1": 0.6537,
+      "threshold": 0.13
+    },
+    "cubic": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1731,
+      "genuine_mean": 0.2172,
+      "auc": 0.9691,
+      "macro_recall": 0.7369,
+      "macro_f1": 0.7284,
+      "threshold": 0.145
+    },
+    "lanczos4": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1729,
+      "genuine_mean": 0.2117,
+      "auc": 0.9643,
+      "macro_recall": 0.7475,
+      "macro_f1": 0.7346,
+      "threshold": 0.135
+    },
+    "linear_unsharp": {
+      "n_detected": 868,
+      "n_probe": 868,
+      "detect_rate": 1.0,
+      "high_freq_ratio": 0.1838,
+      "genuine_mean": 0.1897,
+      "auc": 0.9567,
+      "macro_recall": 0.6771,
+      "macro_f1": 0.6263,
+      "threshold": 0.125
+    }
+  },
+  "arms_with_no_detection": [],
+  "discriminators": {
+    "kernels_compared": [
+      "nearest",
+      "linear",
+      "cubic",
+      "lanczos4",
+      "linear_unsharp"
+    ],
+    "auc_spread_across_kernels": 0.0816,
+    "genuine_spread_across_kernels": 0.0687,
+    "unsharp_minus_linear_genuine": -0.01,
+    "high_freq_ratio_spread": 0.0983
+  },
+  "verdict": "H_shift còn sống — kết quả phụ thuộc mạnh vào cách nội suy, tức phần lớn là chuyện thống kê"
+}

@@ -8,6 +8,9 @@ from app.models.system_config import SystemConfig
 from app.models.evaluation_result import EvaluationResult
 from app.models.password_reset_token import PasswordResetToken
 from app.models.benchmark_report import BenchmarkReport
+from app.models.refresh_session import RefreshSession
+from app.models.audit_log import AuditLog
+from app.models.enrollment_request import EnrollmentInvitation, EnrollmentRequest, EnrollmentRequestImage
 
 __all__ = [
     "Admin",
@@ -20,4 +23,9 @@ __all__ = [
     "EvaluationResult",
     "PasswordResetToken",
     "BenchmarkReport",
+    "RefreshSession",
+    "AuditLog",
+    "EnrollmentInvitation",
+    "EnrollmentRequest",
+    "EnrollmentRequestImage",
 ]
